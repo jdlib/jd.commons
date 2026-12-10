@@ -13,6 +13,8 @@
 package jd.commons.config;
 
 
+import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import jd.commons.check.Check;
 
@@ -58,6 +60,20 @@ class PrefixedConfig extends ProxyConfig
 	private String fullKey(String key)
 	{
 		return prefix_ + key;
+	}
+
+
+	/**
+	 * Removes all keys.
+	 * @return this
+	 */
+	@Override
+	public Config clear()
+	{
+		List<String> keysToRemove = wrapped_.keys().filter(s -> s.startsWith(prefix_)).collect(Collectors.toList());
+		for (String key : keysToRemove)
+			wrapped_.remove(key);
+		return this;
 	}
 
 

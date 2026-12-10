@@ -87,7 +87,10 @@ public class MapConfig extends Config
 	{
 		if (immutable_)
 			throw createImmutableException();
-		map_.put(key, value);
+		if (value == null)
+			map_.remove(key);
+		else
+			map_.put(key, value);
 	}
 
 

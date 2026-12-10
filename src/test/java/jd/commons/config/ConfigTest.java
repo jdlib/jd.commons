@@ -17,6 +17,7 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
 import java.io.ByteArrayOutputStream;
+import java.util.HashMap;
 import java.util.Map;
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -151,6 +152,24 @@ public class ConfigTest
 
 
 	@Test
+	public void testMapConfigSetNullRemoves()
+	{
+		Map<String,String> backingMap = new HashMap<>();
+		backingMap.put("a", "1");
+		backingMap.put("b", "2");
+
+		MapConfig c = new MapConfig(backingMap, false);
+		expectTrue(c.contains("a"));
+		c.remove("a");
+		expectFalse(c.contains("a"));
+
+		expectTrue(c.contains("b"));
+		c.setValue("b", null);
+		expectFalse(c.contains("v"));
+	}
+
+
+	@Test
 	public void testPrefixedConfig()
 	{
 		Config mc = new MapConfig();
@@ -172,6 +191,24 @@ public class ConfigTest
 			.get("1", null)
 			.toString("Config[\"1.1.\"->map]");
 	}
+
+
+	@Test
+	public void testPrefixedConfigClear()
+	{
+		Config mc = new MapConfig();
+		mc.setValue("a.x", "1").setValue("b.y", "2");
+
+		Config pa = mc.prefix("a.");
+
+		expectThat(mc.keys()).elems$("a.x", "b.y");
+		expectThat(pa.keys()).elems$("x");
+
+		pa.clear();
+		expectThat(mc.keys()).elems$("b.y");
+		expectThat(pa.keys()).elems$();
+	}
+
 
 
 	@Test

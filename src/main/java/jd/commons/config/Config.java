@@ -144,8 +144,6 @@ public abstract class Config
 	 * Sets the value of a key.
 	 * @param key the key
 	 * @param value the value. If null, the key will be removed.
-	 * 		If not null, its toString() method will be called to
-	 * 		convert it into a string.
 	 * @return this
 	 */
 	public Config setValue(String key, String value)
@@ -175,6 +173,10 @@ public abstract class Config
 	}
 
 
+	/**
+	 * Removes all keys.
+	 * @return this
+	 */
 	public abstract Config clear();
 
 
@@ -189,6 +191,8 @@ public abstract class Config
 	 * 		Config s2 = new Config2(s1, "one.");<br>
 	 * 		assert s1.getKey("one.two") == s2.getKey("two")
 	 * 		</code>
+	 * 		Calling {@link #clear()} on a prefixed config only removes the keys from the backing config
+	 * 		that start with the prefix.
 	 */
 	@CheckReturnValue
 	public Config prefix(String prefix)
