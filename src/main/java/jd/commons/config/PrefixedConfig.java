@@ -64,7 +64,7 @@ class PrefixedConfig extends ProxyConfig
 
 
 	/**
-	 * Removes all keys.
+	 * Removes all keys from the backing config that start with the prefix.
 	 * @return this
 	 */
 	@Override
