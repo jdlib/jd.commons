@@ -54,7 +54,7 @@ public interface CharSource extends CharWritable
 	public default CharSource wrap(Function<Reader,? extends Reader> wrapper)
 	{
 		Check.notNull(wrapper, "wrapper");
-		return () -> wrapper.apply(getReader());
+		return () -> IOHelper.wrapOrClose(getReader(), wrapper);
 	}
 
 

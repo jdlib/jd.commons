@@ -82,6 +82,6 @@ public interface ByteTarget extends AsCharset<CharTarget>
 	public default ByteTarget wrap(Function<OutputStream,? extends OutputStream> wrapper)
 	{
 		Check.notNull(wrapper, "wrapper");
-		return () -> wrapper.apply(getOutputStream());
+		return () -> IOHelper.wrapOrClose(getOutputStream(), wrapper);
 	}
 }

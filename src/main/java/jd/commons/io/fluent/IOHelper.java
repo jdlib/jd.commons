@@ -14,9 +14,11 @@ package jd.commons.io.fluent;
 
 
 import java.io.BufferedReader;
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.util.function.Function;
 import jd.commons.check.Check;
 import jd.commons.io.lib.AppendableWriter;
 import jd.commons.util.function.XSupplier;
@@ -48,5 +50,31 @@ interface IOHelper
 			return () -> { throw new IOException((Exception)def); };
 		else
 			return () -> { throw new IOException(String.valueOf(def)); };
+	}
+
+
+	/**
+	 * Given a Closeable resource, invokes and returns the wrapper function.
+	 * If the wrapper function throws an exception, the resource is closed.
+	 */
+	public static <T extends Closeable> T wrapOrClose(T resource, Function<T, ? extends T> wrapper)
+	{
+		try
+		{
+			return Check.notNull(wrapper.apply(resource), "wrapped result");
+		}
+		catch (RuntimeException | Error e)
+		{
+			try
+			{
+				resource.close();
+			}
+			catch (IOException | RuntimeException | Error closeError)
+			{
+				if (closeError != e)
+					e.addSuppressed(closeError);
+			}
+			throw e;
+		}
 	}
 }

@@ -53,7 +53,7 @@ public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 	public default ByteSource wrap(Function<InputStream,? extends InputStream> wrapper)
 	{
 		Check.notNull(wrapper, "wrapper");
-		return () -> wrapper.apply(getInputStream());
+		return () -> IOHelper.wrapOrClose(getInputStream(), wrapper);
 	}
 
 
