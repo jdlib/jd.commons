@@ -362,14 +362,14 @@ public class FileTree implements Cloneable
 					@Override
 					public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 					{
+						targetResolve(dir).createDirectories();
 						return FileVisitResult.CONTINUE;
 					}
 
 					@Override
 					public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
 					{
-						FilePath rel = relativeTo.relativize(file);
-						FilePath targetFile = target.resolve(rel);
+						FilePath targetFile = targetResolve(file);
 						targetFile.getParent().createDirectories();
 						file.copy(options).to(targetFile);
 						return FileVisitResult.CONTINUE;
@@ -387,6 +387,11 @@ public class FileTree implements Cloneable
 						if (e != null)
 							throw e;
 						return FileVisitResult.CONTINUE;
+					}
+
+					private FilePath targetResolve(FilePath path)
+					{
+						return target.resolve(relativeTo.relativize(path));
 					}
 				});
 			}
