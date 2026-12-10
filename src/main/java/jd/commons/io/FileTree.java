@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -610,6 +611,7 @@ public class FileTree implements Cloneable
 	private class FilterProxy implements FileVisitor<FilePath>
 	{
 		private final FileVisitor<FilePath> inner_;
+		private final Set<FilePath> filteredDirectories_ = new HashSet<>();
 
 
 		public FilterProxy(FileVisitor<FilePath> inner)
@@ -627,7 +629,13 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 		{
-			return filter(dir, attrs) ? inner_.preVisitDirectory(dir, attrs) : FileVisitResult.CONTINUE;
+			if (filter(dir, attrs))
+				return inner_.preVisitDirectory(dir, attrs);
+			else
+			{
+				filteredDirectories_.add(dir);
+				return FileVisitResult.CONTINUE; // filter does not skip subtrees
+			}
 		}
 
 
@@ -648,7 +656,8 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
 		{
-			return inner_.postVisitDirectory(dir, e);
+			boolean filtered = filteredDirectories_.remove(dir);
+			return filtered && (e == null) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
 		}
 	}
 

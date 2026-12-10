@@ -165,8 +165,18 @@ public class FileTreeTest
 		expectTrue(sub.exists());
 		expectTrue(sub_b_txt.exists());
 
-		tree.delete();
+		expectEqual(4, tree.delete()); // <tempdir>/sub/b.txt, <tempdir>/sub/, <tempdir>/b.txt, <tempdir>/
 		expectFalse(root.exists());
+	}
+
+	@Test
+	public void testDeleteFiltered(@TempDir File temp) throws IOException
+	{
+		FilePath root = FilePath.of(temp);
+		FilePath sub  = root.resolve("sub").createDirectory();
+		FileTree tree = FileTree.of(root).setExcludeRoot().addDirFilter((fp,attr) -> false);
+		expectEqual(0, tree.delete());
+		expectTrue(sub.existsNoFollowLinks());
 	}
 
 
