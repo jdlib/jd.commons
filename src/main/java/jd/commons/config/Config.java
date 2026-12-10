@@ -213,7 +213,7 @@ public abstract class Config
 	public abstract boolean isImmutable();
 
 
-	protected UnsupportedOperationException createImmutableEx()
+	protected UnsupportedOperationException createImmutableException()
 	{
 		return new UnsupportedOperationException("immutable");
 	}

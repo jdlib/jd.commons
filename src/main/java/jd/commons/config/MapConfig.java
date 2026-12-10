@@ -86,7 +86,7 @@ public class MapConfig extends Config
 	protected void setInternal(String key, String value)
 	{
 		if (immutable_)
-			throw createImmutableEx();
+			throw createImmutableException();
 		map_.put(key, value);
 	}
 
@@ -95,7 +95,7 @@ public class MapConfig extends Config
 	public Config clear()
 	{
 		if (immutable_)
-			throw createImmutableEx();
+			throw createImmutableException();
 		map_.clear();
 		return this;
 	}

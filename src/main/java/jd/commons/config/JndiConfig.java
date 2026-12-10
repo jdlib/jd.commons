@@ -107,14 +107,14 @@ public class JndiConfig extends Config
 
 	@Override protected void setInternal(String key, String value)
 	{
-		throw createImmutableEx();
+		throw createImmutableException();
 	}
 
 
 	@Override
 	public Config clear()
 	{
-		throw createImmutableEx();
+		throw createImmutableException();
 	}
 
 
