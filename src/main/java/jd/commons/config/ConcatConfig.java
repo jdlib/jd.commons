@@ -24,7 +24,7 @@ class ConcatConfig extends Config
 
 	public ConcatConfig(Config... configs)
 	{
-		Check.elems(configs, "configs").notEmpty().noneNull();
+		Check.elems(configs, "configs").noneNull();
 		configs_ = configs;
 	}
 

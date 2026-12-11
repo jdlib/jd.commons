@@ -93,10 +93,6 @@ public class ConfigTest
 		Config c3 = new MapConfig();
 		c3.setValue("c", "c3");
 
-		expectNull(Config.concat(null, null));
-		expectSame(c1, Config.concat(c1, null));
-		expectSame(c2, Config.concat(null, c2));
-
 		ConfigActual.of(Config.concat(c1, c2))
 			.immutable(true)
 			.contains("a", true)
@@ -110,11 +106,6 @@ public class ConfigTest
 		ConfigActual.of(Config.concat(c2, c1))
 			.get("a", "a2")
 			.get("b", "b2");
-
-		expectNull(Config.concat((Config[])null));
-		expectNull(Config.concat());
-		expectNull(Config.concat((Config)null));
-		expectSame(c1, Config.concat(c1));
 
 		ConfigActual.of(Config.concat(c1, c2, c3))
 			.immutable(true)
@@ -135,6 +126,9 @@ public class ConfigTest
 		MapConfig c = MapConfig.env();
 		expectNotNull(c.getMap()); 		// covers .getMap()
 		expectTrue(c.isImmutable());
+		Map.Entry<String,String> envEntry = System.getenv().entrySet().iterator().next();
+		expectEqual(envEntry.getValue(), c.getValue(envEntry.getKey()));
+		expectFalse(c.contains(envEntry.getKey() + "sillysuffix"));
 
 		ConfigActual.of(new MapConfig().set("a").to(1))
 			.get("a", "1")

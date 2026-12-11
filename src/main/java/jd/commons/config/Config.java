@@ -38,34 +38,14 @@ import jd.commons.util.SetString;
 public abstract class Config
 {
 	/**
-	 * Concatenates Configs. The returned Config object returns the value from the first
+	 * Concatenates Configs. The returned Config object is immutable and returns the value from the first
 	 * config which contains the key.
-	 * @param configs some configs
-	 * @return the concatenated config, can be null if all provided configs are null
+	 * @param configs some configs, none must be null
+	 * @return the concatenated config
 	 */
 	public static Config concat(Config... configs)
 	{
-		if (configs == null)
-			return null;
-		switch (configs.length)
-		{
-			case 0: return null;
-			case 1: return configs[0];
-			case 2:
-				Config c0 = configs[0];
-				Config c1 = configs[1];
-				if (c0 == null)
-					return c1;
-				else if (c1 == null)
-					return c0;
-				else
-					return new ConcatConfig(c0, c1);
-			default:
-				Config concat = configs[0];
-				for (int i=1; i<configs.length; i++)
-					concat = concat(concat, configs[i]);
-				return concat;
-		}
+		return new ConcatConfig(configs);
 	}
 
 
