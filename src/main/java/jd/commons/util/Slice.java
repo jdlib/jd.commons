@@ -141,36 +141,36 @@ public class Slice
 	private int calcStart(int len, int step)
 	{
 		int start;
-	    	if (this.start != null)
-	    		start = this.start.intValue();
-	    	else
-	    		start = step >= 0 ? 0 : len - 1;
-	    	// normalize
-	    	return start >= 0 ? start : len + start;
+		if (this.start != null)
+			start = this.start.intValue();
+		else
+			start = step >= 0 ? 0 : len - 1;
+		// normalize
+		return start >= 0 ? start : len + start;
 	}
 
 
 	private int calcEnd(int len, int step)
 	{
 		int end;
-	    	if (this.end != null)
-	    		end = this.end.intValue();
-	    	else
-	    		end = step >= 0 ? len : -len - 1;
-	    	// normalize
-	    	return end >= 0 ? end : len + end;
+		if (this.end != null)
+			end = this.end.intValue();
+		else
+			end = step >= 0 ? len : -len - 1;
+		// normalize
+		return end >= 0 ? end : len + end;
 	}
 
 
 	public Indexes indexes(int len)
 	{
-	    if (len <= 0)
-		    return Indexes.EMPTY;
+		if (len <= 0)
+			return Indexes.EMPTY;
 
-	    int step = this.step != null ? this.step.intValue() : 1;
-        	int start = calcStart(len, step);
-        	int end   = calcEnd(len, step);
-        	return indexes(len, start, end, step);
+		int step = this.step != null ? this.step.intValue() : 1;
+		int start = calcStart(len, step);
+		int end = calcEnd(len, step);
+		return indexes(len, start, end, step);
 	}
 
 
@@ -260,34 +260,34 @@ public class Slice
 
 		public void forEach(SliceConsumer consumer)
 		{
-            if (step >= 0)
-                forEachForward(consumer);
-            else
-            	forEachBackward(consumer);
+			if (step >= 0)
+				forEachForward(consumer);
+			else
+				forEachBackward(consumer);
 		}
 
 
 		private void forEachForward(SliceConsumer consumer)
 		{
-		    int src = lower;
-		    int dest = 0;
-		    while (src < upper)
-		    {
-		    	consumer.accept(src, dest++);
-		    	src += step;
-		    }
+			int src = lower;
+			int dest = 0;
+			while (src < upper)
+			{
+				consumer.accept(src, dest++);
+				src += step;
+			}
 		}
 
 
 		private void forEachBackward(SliceConsumer consumer)
 		{
-		    int i = upper;
-		    int dest = 0;
-		    while (lower < i)
-		    {
-		    	consumer.accept(i, dest++);
-		        i += step;
-		    }
+			int i = upper;
+			int dest = 0;
+			while (lower < i)
+			{
+				consumer.accept(i, dest++);
+				i += step;
+			}
 		}
 	}
 
@@ -317,13 +317,13 @@ public class Slice
 	public String toString()
 	{
 		StringBuilder sb = new StringBuilder();
-	    if (start != null)
-	        sb.append(start);
-	    sb.append(':');
-	    if (end != null)
-	        sb.append(end);
-	    if (step != null)
-	        sb.append(':').append(step);
-	    return sb.toString();
+		if (start != null)
+			sb.append(start);
+		sb.append(':');
+		if (end != null)
+			sb.append(end);
+		if (step != null)
+			sb.append(':').append(step);
+		return sb.toString();
 	}
 }
