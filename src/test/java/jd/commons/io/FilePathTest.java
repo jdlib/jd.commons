@@ -369,6 +369,7 @@ public class FilePathTest
 	public void testProps() throws Exception
 	{
 		expectEqual(0, tempFile.compareTo(tempFile));
+		expectThat(tempFile.compareTo(tempFile.getParent())).not().equal(0);
 		expectFalse(tempFile.equals(""));
 		expectTrue(tempFile.endsWith(FilePath.of(tempFile.getName())));
 		expectTrue(tempFile.endsWith(tempFile.getName()));
@@ -389,6 +390,7 @@ public class FilePathTest
 		expectFalse(tempFile.isHidden());
 		expectTrue(tempFile.isReadable());
 		expectTrue(tempFile.isSameFile(tempLink));
+		expectFalse(tempFile.isSameFile(tempDir));
 		expectTrue(tempFile.isWritable());
 		expectFalse(tempFile.isSymbolicLink());
 		expectFalse(tempFile.notExists());
@@ -398,6 +400,7 @@ public class FilePathTest
 		expectEqual(tempFile, tempFile.toRealPath());
 		expectTrue(tempFile.startsWith(tempDir.toString()));
 		expectTrue(tempFile.toAbsolutePath().isAbsolute());
+		expectFalse(FilePath.of("relative").isAbsolute());
 		expectEqual(tempFile.toNioPath().toString(), tempFile.toString());
 	}
 

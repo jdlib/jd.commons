@@ -32,6 +32,7 @@ public class FileNameTest
 		expectEqual(List.of("tar", "gz"), fn.getExtensions());
 		expectEqual("gz", fn.getExtension());
 		expectTrue(fn.hasExtension("gz"));
+		expectFalse(fn.hasExtension("zip"));
 	}
 
 
