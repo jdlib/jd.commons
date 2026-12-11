@@ -2,6 +2,7 @@ package jd.commons.util;
 
 
 import static deepdive.ExpectStatic.*;
+import static deepdive.ExpectThat.*;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -92,6 +93,15 @@ public class SliceTest
 		StringBuilder s = new StringBuilder();
 		indexes.forEach(n -> s.append(n));
 		expectEqual("01234", s.toString());
+	}
+
+
+	@Test
+	public void testOverflow()
+	{
+		Slice s = new Slice(1, null, Integer.MAX_VALUE);
+		int[] indexes = s.indexes(2).get();
+		expectThat(indexes).elems(1);
 	}
 
 

@@ -211,7 +211,7 @@ public class Slice
 	{
 		/**
 		 * Feeds the next index pair into the conumer
-		 * @param src the index into the source list or arry
+		 * @param src the index into the source list or array
 		 * @param dest the index into the destination. The first dest index
 		 * 		is 0, and in each invocation the dest index is the previous + 1.
 		 */
@@ -260,33 +260,12 @@ public class Slice
 
 		public void forEach(SliceConsumer consumer)
 		{
-			if (step >= 0)
-				forEachForward(consumer);
-			else
-				forEachBackward(consumer);
-		}
-
-
-		private void forEachForward(SliceConsumer consumer)
-		{
-			int src = lower;
-			int dest = 0;
-			while (src < upper)
+			int first = step > 0 ? lower : upper;
+			int src = first;
+			for (int dest = 0; dest < length; dest++)
 			{
-				consumer.accept(src, dest++);
+				consumer.accept(src, dest);
 				src += step;
-			}
-		}
-
-
-		private void forEachBackward(SliceConsumer consumer)
-		{
-			int i = upper;
-			int dest = 0;
-			while (lower < i)
-			{
-				consumer.accept(i, dest++);
-				i += step;
 			}
 		}
 	}
