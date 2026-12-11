@@ -83,6 +83,22 @@ public class IteratorsTest
 
 
 	@Test
+	public void testJoinRemove()
+	{
+		List<String> list1 = new ArrayList<>();
+		list1.add("a");
+		List<String> list2 = new ArrayList<>();
+		list2.add("b");
+		Iterator<String> it = Iterators.join(list1.iterator(), list2.iterator());
+		expectEqual("a", it.next());
+		expectTrue(it.hasNext()); // list1 is exhausted but list2 has a next
+		it.remove(); // this removes "a"
+		expectTrue(it.hasNext()); // list1 is exhausted but list2 has a next
+		expectEqual("b", it.next());
+	}
+
+
+	@Test
 	public void testOptional()
 	{
 		expectThat(Iterators.optional(null)).not().hasNext();

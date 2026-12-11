@@ -191,32 +191,24 @@ class JoinIt<T> implements Iterator<T>
 	public JoinIt(Iterator<T>[] iterators)
 	{
 		iterators_	= Check.notNull(iterators, "iterators");
-		initNext();
+		initCurrent();
 	}
 
 
-	private boolean initNext()
+	private void initCurrent()
 	{
-		if (next_ < iterators_.length)
-		{
-			current_ = iterators_[next_++];
-			return true;
-		}
-		else
-		{
-			current_ = null;
-			return false;
-		}
+		current_ = next_ < iterators_.length ? iterators_[next_++] : null;
 	}
 
 
 	@Override public boolean hasNext()
 	{
-		while(current_ != null)
+		if (current_ != null && current_.hasNext())
+			return true;
+		for (int i=next_; i<iterators_.length; i++)
 		{
-			if (current_.hasNext())
+			if (iterators_[i].hasNext())
 				return true;
-			initNext();
 		}
 		return false;
 	}
@@ -228,7 +220,7 @@ class JoinIt<T> implements Iterator<T>
 		{
 			if (current_.hasNext())
 				return current_.next();
-			initNext();
+			initCurrent();
 		}
 		throw new NoSuchElementException();
 	}
@@ -243,7 +235,7 @@ class JoinIt<T> implements Iterator<T>
 	}
 
 
-	private Iterator<T>[] iterators_;
+	private final Iterator<T>[] iterators_;
 	private Iterator<T> current_;
 	private int next_;
 }
