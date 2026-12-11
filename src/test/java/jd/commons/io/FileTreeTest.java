@@ -192,8 +192,10 @@ public class FileTreeTest
 		expectThat(copies).elems("a.txt", "sub", "sub/b.txt");
 
 		FilePath sub = target.resolve("sub");
-		FileTree.of(sub).copy().toSibling("sub2"); // cover FileTreeTarget.toSibling()
-		expectTrue(target.resolve("sub").exists());
+		FilePath sub2 = FileTree.of(sub).copy().toSibling("sub2"); //cover FileTreeTarget.toSibling()
+		expectTrue(sub.exists());
+		expectTrue(sub2.exists());
+		expectEqual(target.resolve("sub2"), sub2);
 	}
 
 

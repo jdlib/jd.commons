@@ -228,6 +228,6 @@ public class CharsTest
 	{
 		// coverage for EncodeHandler.toString
 		expectEqual("Encode->TransferChars", Chars.fromString("abc").write().asUtf8().handler_.toString());
-		expectThat(Chars.fromString("abc").write().asLatin1().toByteArray()).equal("abc".getBytes());
+		expectThat(Chars.fromString("abc").write().asLatin1().toByteArray()).equal("abc".getBytes(StandardCharsets.ISO_8859_1));
 	}
 }
