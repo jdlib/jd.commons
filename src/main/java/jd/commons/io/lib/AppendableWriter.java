@@ -85,6 +85,9 @@ public class AppendableWriter extends Writer
 	public void write(char[] cbuf, int off, int len) throws IOException
 	{
 		Check.notNull(cbuf, "cbuf");
+		if ((off < 0) || (off > cbuf.length) || (len < 0) || ((off + len) > cbuf.length) || ((off + len) < 0))
+			throw new IndexOutOfBoundsException();
+
 		int max = off + len;
 		for (; off < max; off++)
 			appendable_.append(cbuf[off]);
