@@ -120,6 +120,8 @@ public class FileTreeTest
 			.contains().exactly(root_atxt, root_sub, root_sub_btxt);
 		expectThat(tree.clone().addDirFilter((f,a) -> !f.getName().equals("sub")).toList())
 			.contains().exactly(root, root_atxt, root_sub_btxt);
+		// empty tree
+		expectThat(FileTree.of(root.resolve("doesnotexist")).toList()).empty();
 		// coverage for follow-links filter
 		expectThat(tree.clone().setFollowLinks().addFileFilter((p,a) -> p.getName().equals("a.txt")).toList())
 			.contains().exactly(root, root_atxt, root_sub);

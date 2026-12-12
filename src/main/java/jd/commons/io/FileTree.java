@@ -460,13 +460,19 @@ public class FileTree implements Cloneable
 	 * Returns a Stream, lazily populated with the members of this tree.
 	 * Tree traversal is depth-first, using the {@link #getOptions() options},
 	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion} and
-	 * {@link #getFilter() filter settings} of this tree to enumerate its members..
+	 * {@link #getFilter() filter settings} of this tree to enumerate its members.
+	 * If the root does not exist, an empty stream is returned
 	 * @throws IOException if an I/O error occurs
 	 * @return the stream
 	 */
 	public Stream<FilePath> stream() throws IOException
 	{
-		Stream<FilePath> stream = Files.walk(root_.toNioPath(), maxDepth_, options_.toArray(FileVisitOption[]::new))
+		// return early for non-existents root, Files.walk would fail
+		Path rootPath = root_.toNioPath();
+		if (!Files.exists(rootPath))
+			return Stream.empty();
+
+		Stream<FilePath> stream = Files.walk(rootPath, maxDepth_, options_.toArray(FileVisitOption[]::new))
 			.map(FilePath::of);
 		if (!includeRoot_)
 			stream = stream.filter(fp -> !root_.equals(fp));
