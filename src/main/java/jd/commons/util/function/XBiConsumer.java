@@ -30,53 +30,50 @@ import jd.commons.util.UncheckedException;
 @FunctionalInterface
 public interface XBiConsumer<T, U, E extends Exception>
 {
-    /**
-     * Performs this operation on the given arguments.
-     * @param t the first input argument
-     * @param u the second input argument
-     * @throws E if the operation fails
-     */
-    void accept(T t, U u) throws E;
-
-
-    /**
-     * Returns a composed {@code BiConsumer} that performs, in sequence, this
-     * operation followed by the {@code after} operation. If performing either
-     * operation throws an exception, it is relayed to the caller of the
-     * composed operation.  If performing this operation throws an exception,
-     * the {@code after} operation will not be performed.
-     *
-     * @param after the operation to perform after this operation
-     * @return a composed {@code BiConsumer} that performs in sequence this
-     * operation followed by the {@code after} operation
-     */
-    default XBiConsumer<T, U, E> andThen(XBiConsumer<? super T, ? super U, E> after)
-    {
-    	Check.notNull(after, "after");
-        return (l, r) -> {
-            accept(l, r);
-            after.accept(l, r);
-        };
-    }
+	/**
+	 * Performs this operation on the given arguments.
+	 * @param t the first input argument
+	 * @param u the second input argument
+	 * @throws E if the operation fails
+	 */
+	void accept(T t, U u) throws E;
 
 
 	/**
-	 * Turns this XBiConsumer into a unchecked BiConsumer.
-	 * Any checked exception thrown is
-	 * converted to a {@link UncheckedException}.
+	 * Returns a composed {@code BiConsumer} that performs, in sequence, this operation followed by the
+	 * {@code after} operation. If performing either operation throws an exception, it is relayed to the
+	 * caller of the composed operation. If performing this operation throws an exception, the {@code after}
+	 * operation will not be performed.
+	 * @param after the operation to perform after this operation
+	 * @return a composed {@code BiConsumer} that performs in sequence this operation followed by the
+	 *         {@code after} operation
+	 */
+	default XBiConsumer<T, U, E> andThen(XBiConsumer<? super T, ? super U, E> after)
+	{
+		Check.notNull(after, "after");
+		return (l, r) -> {
+			accept(l, r);
+			after.accept(l, r);
+		};
+	}
+
+
+	/**
+	 * Turns this XBiConsumer into a unchecked BiConsumer. Any checked exception thrown is converted to a
+	 * {@link UncheckedException}.
 	 * @return the unchecked BiConsumer
 	 */
-    default BiConsumer<T,U> unchecked()
-    {
-    	return (T t, U u) -> {
-    		try
-    		{
-    			accept(t, u);
-    		}
-    		catch (Exception e)
-    		{
-    			throw UncheckedException.create(e);
-    		}
-    	};
-    }
+	default BiConsumer<T, U> unchecked()
+	{
+		return (T t, U u) -> {
+			try
+			{
+				accept(t, u);
+			}
+			catch (Exception e)
+			{
+				throw UncheckedException.create(e);
+			}
+		};
+	}
 }

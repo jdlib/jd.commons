@@ -82,13 +82,13 @@ public class CharFactory implements
 		Check.notNull(lines, "lines");
 		return CharWritable.from(w -> {
 			BufferedWriter bw = new BufferedWriter(w);
-	        for (CharSequence line : lines)
-	        {
-	            bw.append(line);
-	            bw.newLine();
-	        }
-	        bw.flush();
-	    });
+			for (CharSequence line : lines)
+			{
+				bw.append(line);
+				bw.newLine();
+			}
+			bw.flush();
+		});
 	}
 
 

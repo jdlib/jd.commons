@@ -28,54 +28,59 @@ import jd.commons.util.UncheckedException;
 public interface XConsumer<T,E extends Exception>
 {
 	/**
-     * Performs this operation on the given argument.
-     * @param value the input argument
-     * @throws E if the operation fails
-     */
+	 * Performs this operation on the given argument.
+	 * @param value the input argument
+	 * @throws E if the operation fails
+	 */
 	public void accept(T value) throws E;
 
 
-    /**
-     * Returns a composed {@code XConsumer} that performs, in sequence, this
-     * operation followed by the {@code after} operation.
-     * @param after another XConsumer
-     * @return the composed consumer
-     */
-    default XConsumer<T,E> andThen(XConsumer<? super T, E> after)
-    {
-        Check.notNull(after, "after");
-        return (T t) -> { accept(t); after.accept(t); };
-    }
+	/**
+	 * Returns a composed {@code XConsumer} that performs, in sequence, this operation followed by the
+	 * {@code after} operation.
+	 * @param after another XConsumer
+	 * @return the composed consumer
+	 */
+	default XConsumer<T, E> andThen(XConsumer<? super T, E> after)
+	{
+		Check.notNull(after, "after");
+		return (T t) -> {
+			accept(t);
+			after.accept(t);
+		};
+	}
 
 
 	/**
-	 * Turns this XConsumer into an unchecked Consumer.
-	 * Any checked exception thrown by the consumer is
+	 * Turns this XConsumer into an unchecked Consumer. Any checked exception thrown by the consumer is
 	 * converted to a {@link UncheckedException}
 	 * @return the unchecked supplier.
 	 */
-    default Consumer<T> unchecked()
-    {
-    	return t -> {
-    		try
-    		{
-    			accept(t);
-    		}
-    		catch (Exception e)
-    		{
-    			throw UncheckedException.create(e);
-    		}
-    	};
-    }
+	default Consumer<T> unchecked()
+	{
+		return t -> {
+			try
+			{
+				accept(t);
+			}
+			catch (Exception e)
+			{
+				throw UncheckedException.create(e);
+			}
+		};
+	}
 
 
-    /**
-     * Turns this XConsumer into a XFunction which always returns null.
-     * @param <R> the result type of the new XFunction
-     * @return the function
-     */
-    public default <R> XFunction<T,R,E> toXFunction()
-    {
-		return t -> { accept(t); return null; };
-    }
+	/**
+	 * Turns this XConsumer into a XFunction which always returns null.
+	 * @param <R> the result type of the new XFunction
+	 * @return the function
+	 */
+	public default <R> XFunction<T, R, E> toXFunction()
+	{
+		return t -> {
+			accept(t);
+			return null;
+		};
+	}
 }

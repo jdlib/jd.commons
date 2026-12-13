@@ -28,71 +28,69 @@ import jd.commons.util.UncheckedException;
 @FunctionalInterface
 public interface XFunction<T, R, E extends Exception>
 {
-    /**
-     * Applies this function to the given argument.
-     * @param t the function argument
-     * @return the function result
-     * @throws E if an error occurs
-     */
-    R apply(T t) throws E;
-
-
-    /**
-     * Returns a composed function that first applies this
-     * function to its input, and then applies the next function to the result.
-     * @param <V> the final result type
-     * @param next a next function
-     * @return the composed function
-     */
-    default <V> XFunction<T,V,E> andThen(XFunction<? super R, ? extends V, E> next)
-    {
-        Check.notNull(next, "next");
-        return (T t) -> next.apply(apply(t));
-    }
-
-
-    /**
-     * @param <T> the input type
-     * @return the identity function
-     */
-    static <T> XFunction<T, T, RuntimeException> identity()
-    {
-        return t -> t;
-    }
-
-
-    /**
-     * Returns a XFunction. Convinience method to obtain a XFunction from a lambda
-     * or method handle.
-     * @param fn a XFunction.
-     * @param <T> the input type
-     * @param <R> the result type
-     * @param <E> the exception type
-     * @return the unchecked function
-     */
-	public static <T,R,E extends Exception> XFunction<T,R,E> of(XFunction<T,R,E> fn)
-    {
-    	return Check.notNull(fn, "fn");
-    }
+	/**
+	 * Applies this function to the given argument.
+	 * @param t the function argument
+	 * @return the function result
+	 * @throws E if an error occurs
+	 */
+	R apply(T t) throws E;
 
 
 	/**
-	 * Turn this function into a unchecked function.
-	 * Any checked exception thrown by the function is
-	 * converted to a {@link UncheckedException}
+	 * Returns a composed function that first applies this function to its input, and then applies the next
+	 * function to the result.
+	 * @param <V> the final result type
+	 * @param next a next function
+	 * @return the composed function
+	 */
+	default <V> XFunction<T, V, E> andThen(XFunction<? super R, ? extends V, E> next)
+	{
+		Check.notNull(next, "next");
+		return (T t) -> next.apply(apply(t));
+	}
+
+
+	/**
+	 * @param <T> the input type
+	 * @return the identity function
+	 */
+	static <T> XFunction<T, T, RuntimeException> identity()
+	{
+		return t -> t;
+	}
+
+
+	/**
+	 * Returns a XFunction. Convinience method to obtain a XFunction from a lambda or method handle.
+	 * @param fn a XFunction.
+	 * @param <T> the input type
+	 * @param <R> the result type
+	 * @param <E> the exception type
+	 * @return the unchecked function
+	 */
+	public static <T,R,E extends Exception> XFunction<T, R, E> of(XFunction<T, R, E> fn)
+	{
+		return Check.notNull(fn, "fn");
+	}
+
+
+	/**
+	 * Turn this function into a unchecked function. Any checked exception thrown by the function is converted
+	 * to a {@link UncheckedException}
 	 * @return the unchecked function.
 	 */
-    default Function<T,R> unchecked()
-    {
-    	return (T t) -> {
-    		try
-    		{
-    			return apply(t);
-    		}
-    		catch (Exception e)
-    		{
-    			throw UncheckedException.create(e);
-    		}
-    	};
-    }
+	default Function<T, R> unchecked()
+	{
+		return (T t) -> {
+			try
+			{
+				return apply(t);
+			}
+			catch (Exception e)
+			{
+				throw UncheckedException.create(e);
+			}
+		};
+	}
 }

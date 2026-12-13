@@ -32,53 +32,49 @@ import jd.commons.util.UncheckedException;
 @FunctionalInterface
 public interface XBiFunction<T, U, R, E extends Exception>
 {
-    /**
-     * Applies this function to the given arguments.
-     *
-     * @param t the first function argument
-     * @param u the second function argument
-     * @return the function result
-     * @throws E if the operation fails
-     */
-    R apply(T t, U u) throws E;
-
-    /**
-     * Returns a composed function that first applies this function to
-     * its input, and then applies the {@code after} function to the result.
-     * If evaluation of either function throws an exception, it is relayed to
-     * the caller of the composed function.
-     *
-     * @param <V> the type of output of the {@code after} function, and of the
-     *           composed function
-     * @param after the function to apply after this function is applied
-     * @return a composed function that first applies this function and then
-     * applies the {@code after} function
-     * @throws NullPointerException if after is null
-     */
-    default <V> XBiFunction<T, U, V, E> andThen(XFunction<? super R, ? extends V, E> after)
-    {
-        Check.notNull(after, "after");
-        return (T t, U u) -> after.apply(apply(t, u));
-    }
+	/**
+	 * Applies this function to the given arguments.
+	 * @param t the first function argument
+	 * @param u the second function argument
+	 * @return the function result
+	 * @throws E if the operation fails
+	 */
+	R apply(T t, U u) throws E;
 
 
 	/**
-	 * Turns this XBiFunction into a unchecked BiFunction.
-	 * Any checked exception thrown is
-	 * converted to a {@link UncheckedException}.
+	 * Returns a composed function that first applies this function to its input, and then applies the
+	 * {@code after} function to the result. If evaluation of either function throws an exception, it is
+	 * relayed to the caller of the composed function.
+	 * @param <V> the type of output of the {@code after} function, and of the composed function
+	 * @param after the function to apply after this function is applied
+	 * @return a composed function that first applies this function and then applies the {@code after}
+	 *         function
+	 * @throws NullPointerException if after is null
+	 */
+	default <V> XBiFunction<T, U, V, E> andThen(XFunction<? super R, ? extends V, E> after)
+	{
+		Check.notNull(after, "after");
+		return (T t, U u) -> after.apply(apply(t, u));
+	}
+
+
+	/**
+	 * Turns this XBiFunction into a unchecked BiFunction. Any checked exception thrown is converted to a
+	 * {@link UncheckedException}.
 	 * @return the unchecked BiConsumer
 	 */
-    default BiFunction<T,U,R> unchecked()
-    {
-    	return (T t, U u) -> {
-    		try
-    		{
-    			return apply(t, u);
-    		}
-    		catch (Exception e)
-    		{
-    			throw UncheckedException.create(e);
-    		}
-    	};
-    }
+	default BiFunction<T, U, R> unchecked()
+	{
+		return (T t, U u) -> {
+			try
+			{
+				return apply(t, u);
+			}
+			catch (Exception e)
+			{
+				throw UncheckedException.create(e);
+			}
+		};
+	}
 }

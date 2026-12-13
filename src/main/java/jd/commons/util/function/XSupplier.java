@@ -39,17 +39,17 @@ public interface XSupplier<T,E extends Exception>
 	 * converted to a {@link UncheckedException}
 	 * @return the unchecked supplier.
 	 */
-    default Supplier<T> unchecked()
-    {
-    	return () -> {
-    		try
-    		{
-    			return get();
-    		}
-    		catch (Exception e)
-    		{
-    			throw UncheckedException.create(e);
-    		}
-    	};
-    }
+	default Supplier<T> unchecked()
+	{
+		return () -> {
+			try
+			{
+				return get();
+			}
+			catch (Exception e)
+			{
+				throw UncheckedException.create(e);
+			}
+		};
+	}
 }

@@ -49,12 +49,12 @@ public class Arguments
     }
 
 
-    /**
+	/**
 	 * Creates an Arguments object.
-     * @param args a list of arguments
-     */
-    public Arguments(List<String> args)
-    {
+	 * @param args a list of arguments
+	 */
+	public Arguments(List<String> args)
+	{
 		if (args != null)
 		{
 			for (String arg : args)
@@ -66,68 +66,68 @@ public class Arguments
 	}
 
 
-    /**
-     * Loops over all arguments and replaces any argument starting with "@"
-     * with the content of the associated file.
-     * @return this
-     * @throws IOException if an I/O error occurs
-     */
-    public Arguments resolveIncludes() throws IOException
-    {
-    	return resolveIncludes("@");
-    }
+	/**
+	 * Loops over all arguments and replaces any argument starting with "@" with the content of the associated
+	 * file.
+	 * @return this
+	 * @throws IOException if an I/O error occurs
+	 */
+	public Arguments resolveIncludes() throws IOException
+	{
+		return resolveIncludes("@");
+	}
 
 
-    /**
-     * Loops over all arguments and replaces any argument starting with the given prefix
-     * with the content of the associated file.
-     * @param prefix a prefix
-     * @return this
-     * @throws IOException if an I/O error occurs
-     */
-    public Arguments resolveIncludes(String prefix) throws IOException
-    {
-    	Check.notNull(prefix, "prefix");
-    	return resolveIncludes(prefix, 0, new HashSet<>());
-    }
+	/**
+	 * Loops over all arguments and replaces any argument starting with the given prefix with the content of
+	 * the associated file.
+	 * @param prefix a prefix
+	 * @return this
+	 * @throws IOException if an I/O error occurs
+	 */
+	public Arguments resolveIncludes(String prefix) throws IOException
+	{
+		Check.notNull(prefix, "prefix");
+		return resolveIncludes(prefix, 0, new HashSet<>());
+	}
 
 
-    private Arguments resolveIncludes(String prefix, int i, Set<File> seen) throws IOException
-    {
-    	while (i < args_.size())
-    	{
-    		String arg = args_.get(i);
-    		if (!arg.startsWith(prefix))
-    			i++;
-    		else
-    		{
-    			File file = new File(arg.substring(prefix.length())).getAbsoluteFile();
-    			if (seen.contains(file))
-    				throw new IllegalArgumentException("circular inclusion of file " + file);
-    			seen.add(file);
+	private Arguments resolveIncludes(String prefix, int i, Set<File> seen) throws IOException
+	{
+		while (i < args_.size())
+		{
+			String arg = args_.get(i);
+			if (!arg.startsWith(prefix))
+				i++;
+			else
+			{
+				File file = new File(arg.substring(prefix.length())).getAbsoluteFile();
+				if (seen.contains(file))
+					throw new IllegalArgumentException("circular inclusion of file " + file);
+				seen.add(file);
 
-    			List<String> includeArgs = readIncludeArgs(Bytes.from(file).asUtf8());
-    			args_.remove(i);
-   				args_.addAll(i, includeArgs);
-    		}
-    	}
-    	return this;
-    }
+				List<String> includeArgs = readIncludeArgs(Bytes.from(file).asUtf8());
+				args_.remove(i);
+				args_.addAll(i, includeArgs);
+			}
+		}
+		return this;
+	}
 
 
-    private List<String> readIncludeArgs(CharSource source) throws IOException
-    {
-    	List<String> result = new ArrayList<>();
-    	for (String line : source.read().lines().trim().removeBlank().toList())
-    	{
-    		if (!line.startsWith("#"))
-    		{
-    			String[] args = line.split("\\s+");
-    			Collections.addAll(result, args);
-    		}
-    	}
+	private List<String> readIncludeArgs(CharSource source) throws IOException
+	{
+		List<String> result = new ArrayList<>();
+		for (String line : source.read().lines().trim().removeBlank().toList())
+		{
+			if (!line.startsWith("#"))
+			{
+				String[] args = line.split("\\s+");
+				Collections.addAll(result, args);
+			}
+		}
 		return result;
-    }
+	}
 
 
 	/**
@@ -196,9 +196,9 @@ public class Arguments
 	}
 
 
-    /**
-	 * @return if the next argument matches the given string. If true, the string is consumed, i.e.
-	 * the arguments list advances to the next argument.
+	/**
+	 * @return if the next argument matches the given string. If true, the string is consumed, i.e. the
+	 *         arguments list advances to the next argument.
 	 * @param s a string
 	 */
 	public boolean consume(String s)
@@ -213,7 +213,7 @@ public class Arguments
 	}
 
 
-    /**
+	/**
 	 * @return if the current argument matches any of the given strings. If yes the argument is consumed
 	 * @param any the strings
 	 */

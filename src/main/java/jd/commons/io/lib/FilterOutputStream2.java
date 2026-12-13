@@ -33,53 +33,53 @@ import jd.commons.check.Check;
  */
 public class FilterOutputStream2 extends OutputStream
 {
-    /**
-     * The underlying output stream to be filtered.
-     */
-    protected OutputStream out_;
+	/**
+	 * The underlying output stream to be filtered.
+	 */
+	protected OutputStream out_;
 
 
-    /**
-     * Creates a FilterOutputStream2.
-     * @param out the wrapped OutputStream.
-     */
-    public FilterOutputStream2(OutputStream out)
-    {
-        out_ = Check.notNull(out, "out");
-    }
+	/**
+	 * Creates a FilterOutputStream2.
+	 * @param out the wrapped OutputStream.
+	 */
+	public FilterOutputStream2(OutputStream out)
+	{
+		out_ = Check.notNull(out, "out");
+	}
 
 
-    @Override
-    public void write(int b) throws IOException
-    {
-        out_.write(b);
-    }
+	@Override
+	public void write(int b) throws IOException
+	{
+		out_.write(b);
+	}
 
 
-    @Override
-    public void write(byte[] b) throws IOException
-    {
-        write(b, 0, b.length);
-    }
+	@Override
+	public void write(byte[] b) throws IOException
+	{
+		write(b, 0, b.length);
+	}
 
 
-    @Override
-    public void write(byte[] b, int off, int len) throws IOException
-    {
-    	out_.write(b, off, len);
-    }
+	@Override
+	public void write(byte[] b, int off, int len) throws IOException
+	{
+		out_.write(b, off, len);
+	}
 
 
-    @Override
-    public void flush() throws IOException
-    {
-        out_.flush();
-    }
+	@Override
+	public void flush() throws IOException
+	{
+		out_.flush();
+	}
 
 
-    @Override
-    public void close() throws IOException
-    {
-    	out_.close();
-    }
+	@Override
+	public void close() throws IOException
+	{
+		out_.close();
+	}
 }

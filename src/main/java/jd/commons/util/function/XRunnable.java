@@ -36,17 +36,17 @@ public interface XRunnable<E extends Exception>
 	 * converted to a {@link UncheckedException}
 	 * @return the unchecked supplier.
 	 */
-    default Runnable unchecked()
-    {
-    	return () -> {
-    		try
-    		{
-    			run();
-    		}
-    		catch (Exception e)
-    		{
-    			throw UncheckedException.create(e);
-    		}
-    	};
-    }
+	default Runnable unchecked()
+	{
+		return () -> {
+			try
+			{
+				run();
+			}
+			catch (Exception e)
+			{
+				throw UncheckedException.create(e);
+			}
+		};
+	}
 }

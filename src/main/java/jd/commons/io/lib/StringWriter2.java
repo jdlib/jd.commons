@@ -26,163 +26,164 @@ import jd.commons.check.Check;
  */
 public class StringWriter2 extends Writer
 {
-    private final StringBuilder builder_;
+	private final StringBuilder builder_;
 
 
-    public static String readAll(Reader reader) throws IOException
-    {
-    	Check.notNull(reader, "reader");
-    	StringWriter2 sw = new StringWriter2();
-    	reader.transferTo(sw);
-    	return sw.toString();
-    }
+	public static String readAll(Reader reader) throws IOException
+	{
+		Check.notNull(reader, "reader");
+		StringWriter2 sw = new StringWriter2();
+		reader.transferTo(sw);
+		return sw.toString();
+	}
 
 
-    public static StringBuilder readAll(Reader reader, StringBuilder sb) throws IOException
-    {
-    	Check.notNull(reader, "reader");
-    	StringWriter2 sw = new StringWriter2(sb);
-    	reader.transferTo(sw);
-    	return sw.getBuilder(); // sb could be null
-    }
+	public static StringBuilder readAll(Reader reader, StringBuilder sb) throws IOException
+	{
+		Check.notNull(reader, "reader");
+		StringWriter2 sw = new StringWriter2(sb);
+		reader.transferTo(sw);
+		return sw.getBuilder(); // sb could be null
+	}
 
 
-    /**
-     * Constructs a new StringWriter2.
-     */
-    public StringWriter2()
-    {
-        this(null);
-    }
-
-    /**
-     * Constructs a new StringWriter2.
-     * @param capacity initial capacity of StringBuilder
-     */
-    public StringWriter2(int capacity)
-    {
-        this(new StringBuilder(capacity));
-    }
+	/**
+	 * Constructs a new StringWriter2.
+	 */
+	public StringWriter2()
+	{
+		this(null);
+	}
 
 
-    /**
-     * Constructs a new StringWriter2.
-     * @param builder the StringBuilder, if null a new instance will be created
-     */
-    public StringWriter2(StringBuilder builder)
-    {
-        builder_ = builder != null ? builder : new StringBuilder();
-    }
-
-    /**
-     * @return the internal builder
-     */
-    public StringBuilder getBuilder()
-    {
-        return builder_;
-    }
+	/**
+	 * Constructs a new StringWriter2.
+	 * @param capacity initial capacity of StringBuilder
+	 */
+	public StringWriter2(int capacity)
+	{
+		this(new StringBuilder(capacity));
+	}
 
 
+	/**
+	 * Constructs a new StringWriter2.
+	 * @param builder the StringBuilder, if null a new instance will be created
+	 */
+	public StringWriter2(StringBuilder builder)
+	{
+		builder_ = builder != null ? builder : new StringBuilder();
+	}
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
+
+	/**
+	 * @return the internal builder
+	 */
+	public StringBuilder getBuilder()
+	{
+		return builder_;
+	}
+
+
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
 	public void write(int c)
-    {
-    	builder_.append((char)c);
-    }
+	{
+		builder_.append((char)c);
+	}
 
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
 	public void write(char cbuf[], int off, int len)
-    {
-    	builder_.append(cbuf, off, len);
-    }
+	{
+		builder_.append(cbuf, off, len);
+	}
 
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
 	public void write(String str)
-    {
-    	builder_.append(str);
-    }
+	{
+		builder_.append(str);
+	}
 
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
 	public void write(String str, int off, int len)
-    {
-    	builder_.append(str, off, off + len);
-    }
+	{
+		builder_.append(str, off, off + len);
+	}
 
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Writer append(char c)
-    {
-        builder_.append(c);
-        return this;
-    }
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public Writer append(char c)
+	{
+		builder_.append(c);
+		return this;
+	}
 
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Writer append(CharSequence csq)
-    {
-        builder_.append(csq);
-        return this;
-    }
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public Writer append(CharSequence csq)
+	{
+		builder_.append(csq);
+		return this;
+	}
 
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Writer append(CharSequence csq, int start, int end)
-    {
-        builder_.append(csq, start, end);
-        return this;
-    }
+	/**
+	 * {@inheritDoc}
+	 */
+	@Override
+	public Writer append(CharSequence csq, int start, int end)
+	{
+		builder_.append(csq, start, end);
+		return this;
+	}
 
 
-    /**
-     * Does nothing.
-     */
-    @Override
-    public void flush()
-    {
-        // does nothing
-    }
+	/**
+	 * Does nothing.
+	 */
+	@Override
+	public void flush()
+	{
+		// does nothing
+	}
 
 
-    /**
-     * Does nothing.
-     */
-    @Override
-    public void close()
-    {
-        // does nothing
-    }
+	/**
+	 * Does nothing.
+	 */
+	@Override
+	public void close()
+	{
+		// does nothing
+	}
 
 
-    /**
-     * @return the StringBuilder turned into a String.
-     */
-    @Override
-    public String toString()
-    {
-        return builder_.toString();
-    }
+	/**
+	 * @return the StringBuilder turned into a String.
+	 */
+	@Override
+	public String toString()
+	{
+		return builder_.toString();
+	}
 }

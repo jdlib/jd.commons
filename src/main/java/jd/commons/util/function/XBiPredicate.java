@@ -28,69 +28,67 @@ import jd.commons.util.UncheckedException;
 @FunctionalInterface
 public interface XBiPredicate<T, U, E extends Exception>
 {
-    /**
-     * Evaluates this predicate on the given arguments.
-     * @param t the first input argument
-     * @param u the second input argument
-     * @return do the input arguments match the predicate?
+	/**
+	 * Evaluates this predicate on the given arguments.
+	 * @param t the first input argument
+	 * @param u the second input argument
+	 * @return do the input arguments match the predicate?
 	 * @throws E thrown if the operation fails
-     */
-    boolean test(T t, U u) throws E;
-
-
-    /**
-     * Returns a composed predicate that represents a short-circuiting logical
-     * AND of this predicate and another.
-     * @param other another predicate
-     * @return a composed predicate
-     */
-    default XBiPredicate<T,U,E> and(XBiPredicate<? super T,? super U,E> other)
-    {
-        Check.notNull(other, "other");
-        return (T t, U u) -> test(t, u) && other.test(t, u);
-    }
-
-
-    /**
-     * @return a predicate that represents the logical negation of this
-     * predicate.
-     */
-    default XBiPredicate<T,U,E> negate()
-    {
-        return (T t, U u) -> !test(t, u);
-    }
-
-
-    /**
-     * Returns a composed predicate that represents a short-circuiting logical
-     * OR of this predicate and another.
-     * @param other another predicate
-     * @return the composed predicate
-     */
-    default XBiPredicate<T,U,E> or(XBiPredicate<? super T,? super U,E> other)
-    {
-        Check.notNull(other, "other");
-        return (T t, U u) -> test(t, u) || other.test(t, u);
-    }
+	 */
+	boolean test(T t, U u) throws E;
 
 
 	/**
-	 * Turn this XBiPredicate into a unchecked BiPredicate.
-	 * Any checked exception thrown by the function is
+	 * Returns a composed predicate that represents a short-circuiting logical AND of this predicate and
+	 * another.
+	 * @param other another predicate
+	 * @return a composed predicate
+	 */
+	default XBiPredicate<T, U, E> and(XBiPredicate<? super T, ? super U, E> other)
+	{
+		Check.notNull(other, "other");
+		return (T t, U u) -> test(t, u) && other.test(t, u);
+	}
+
+
+	/**
+	 * @return a predicate that represents the logical negation of this predicate.
+	 */
+	default XBiPredicate<T, U, E> negate()
+	{
+		return (T t, U u) -> !test(t, u);
+	}
+
+
+	/**
+	 * Returns a composed predicate that represents a short-circuiting logical OR of this predicate and
+	 * another.
+	 * @param other another predicate
+	 * @return the composed predicate
+	 */
+	default XBiPredicate<T, U, E> or(XBiPredicate<? super T, ? super U, E> other)
+	{
+		Check.notNull(other, "other");
+		return (T t, U u) -> test(t, u) || other.test(t, u);
+	}
+
+
+	/**
+	 * Turn this XBiPredicate into a unchecked BiPredicate. Any checked exception thrown by the function is
 	 * converted to a {@link UncheckedException}.
 	 * @return the unchecked BiPredicate
 	 */
-    default BiPredicate<T,U> unchecked()
-    {
-    	return (T t, U u) -> {
-    		try
-    		{
-    			return test(t, u);
-    		}
-    		catch (Exception e)
-    		{
-    			throw UncheckedException.create(e);
-    		}
-    	};
-    }
+	default BiPredicate<T, U> unchecked()
+	{
+		return (T t, U u) -> {
+			try
+			{
+				return test(t, u);
+			}
+			catch (Exception e)
+			{
+				throw UncheckedException.create(e);
+			}
+		};
+	}
 }
