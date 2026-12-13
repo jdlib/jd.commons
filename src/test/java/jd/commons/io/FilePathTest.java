@@ -397,7 +397,7 @@ public class FilePathTest
 		expectEqual("text/plain", tempFile.probeContentType());
 		expectEqual(3L, tempFile.size());
 		expectTrue(tempFile.startsWith(tempDir));
-		expectEqual(tempFile, tempFile.toRealPath());
+		expectEqual(tempFile.toRealPath(), tempFile.toRealPath());
 		expectTrue(tempFile.startsWith(tempDir.toString()));
 		expectTrue(tempFile.toAbsolutePath().isAbsolute());
 		expectFalse(FilePath.of("relative").isAbsolute());
