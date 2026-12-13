@@ -6,8 +6,8 @@ Here is a coding challenge for all Java developers. How many lines of code do yo
 2. Given a `java.nio.file.Path`, read the first n bytes of it into a byte array.
 3. Given a `java.io.InputStream`, decode the stream content as UTF-8 and append to a `StringBuilder`.
 4. Given a `java.net.URL`, read the content, decode as UTF-8, and return as a list of lines.
-5. Given a `java.net.Socket`, read the content, decode as ISO-8891-1 and return as a list of trimmed lines.
-6. Given a `java.io.File` source and `java.io.File` target, read the source, decode as UTF-8, encode as ISO-8891-1 and write to the target.
+5. Given a `java.net.Socket`, read the content, decode as ISO_8859_1 and return as a list of trimmed lines.
+6. Given a `java.io.File` source and `java.io.File` target, read the source, decode as UTF-8, encode as ISO_8859_1 and write to the target.
 7. Given a `java.io.Reader` and a `java.io.File`, write the Reader content as UTF-8 bytes to the file.
 8. Given a `java.io.File` read all bytes and only throw RuntimeExceptions.
 9. Given a `java.io.Reader` and a `java.io.File`, write the Reader content as UTF-8 bytes to the file, catch and log any exception thrown to a SLF4J logger.
@@ -28,8 +28,8 @@ This is how you implement these tasks using `jd.commons`:
 	List<String> result = Bytes.from(url).asUtf8().read().lines().toList(); // 4
 	List<String> result = Bytes.from(socket).as(ISO_8859_1).read().lines().trim().toList(); // 5
 	Bytes.from(inFile).asUtf8().write().as(ISO_8859_1).to(outFile); // 6
-	Chars.from(reader).write().asUtf8().to(file) // 7
+	Chars.from(reader).write().asUtf8().to(file); // 7
 	byte[] result = Bytes.from(file).read().unchecked().all(); // 8
 	Chars.from(reader).write().asUtf8().silent(e -> log.error("error", e)).to(file); // 9
-	Chars.from(string).write().asUtf8().silent(log:error).to(file);
+	Chars.fromString(string).write().asUtf8().silent(log:error).to(file);
 	String result = Resource.of(name).asUtf8().read().all(); // 10

@@ -33,7 +33,7 @@ provides easy class loading:
 
 a [slice operator](https://www.rfc-editor.org/rfc/rfc9535#name-array-slice-selector) for Java:
 
-	import jd.common.util.Slice;
+	import jd.commons.util.Slice;
 	
 	Slice slice = Slice.build().start(5).end(1).step(-2).create();
 	List<String> input = ...
@@ -44,17 +44,17 @@ a [slice operator](https://www.rfc-editor.org/rfc/rfc9535#name-array-slice-selec
 
 allows to process command-line arguments passed to the `main` method:
 
-	import jd.common.util.Arguments;
+	import jd.commons.util.Arguments;
 	
 	Arguments args = new Arguments();
 	boolean showHelp = args.consumeAny("-?", "-h", "--help");
-	File inputFile = args.next("inputFile").required().asFile();
+	File inputFile = args.next("inputFile").notNull().asFile();
 	
 ## jd.commons.util.Unbox
 
 provides safe conversion methods from Numbers, Characters and Boolean objects to primitive values:
 
-	import jd.common.util.Unbox;
+	import jd.commons.util.Unbox;
 	
 	Number n = ...
 	double d = Unbox.toDouble(n);

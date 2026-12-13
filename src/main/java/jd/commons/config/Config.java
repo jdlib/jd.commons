@@ -167,9 +167,9 @@ public abstract class Config
 	 * 		Example:
 	 * 		<code>
 	 * 		Config s1 = ...;<br>
-	 * 		assert s1.hasKey("one.two")<br>
-	 * 		Config s2 = new Config2(s1, "one.");<br>
-	 * 		assert s1.getKey("one.two") == s2.getKey("two")
+	 * 		assert s1.contains("one.two")<br>
+	 * 		Config s2 = s1.prefix("one.");<br>
+	 * 		assert s1.getValue("one.two") == s2.getValue("two")
 	 * 		</code>
 	 * 		Calling {@link #clear()} on a prefixed config only removes the keys from the backing config
 	 * 		that start with the prefix.

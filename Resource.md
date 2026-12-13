@@ -36,4 +36,4 @@ Reading resource content is easy since `Resource` itself is a `ByteSource` (see 
 
     byte[] testdata = Resource.of("testdata.bin").read().all();
     List<String> examples = Resource.of("examples").asUtf8().read().lines().toList();  
-    PropsConfig appProps = PropsConfig.read().from(Resource.of(META-INF/app.properties"));
+    PropsConfig appProps = PropsConfig.readProps().from(Resource.of("META-INF/app.properties"));

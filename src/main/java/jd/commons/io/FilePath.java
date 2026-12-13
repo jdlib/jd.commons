@@ -1539,7 +1539,7 @@ public class FilePath implements Comparable<FilePath>
 		 * Returns a {@link CharWriteData} to write the bytes of this source encoded with
 		 * a certain charset.
 		 * @param charset a charset, not null
-		 * @return t the CharWriteData
+		 * @return the CharWriteData
 		 */
 		@CheckReturnValue
 		@Override

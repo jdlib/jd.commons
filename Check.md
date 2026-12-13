@@ -26,7 +26,7 @@ Here is how the Check class can help you
  On validation failure a `IllegalArgumentException` would be thrown with error messages like:
  
 	"id is null"
-	"names contain null"
+	"names contains null"
 	"percent is 110.0, expected to be <= 100.0"
 	
 Typically you only pass a variable value to a Check method plus the variable name which is enough to construct a meaningful error message if a validation fails.
@@ -41,7 +41,7 @@ The following list shows the methods provided by `Check` for *simple* argument c
 * `Check.notNull(Object, String what)`
 * `Check.notEmpty(CharSequence|Array|Collection|Map, String what)`
 * `Check.notBlank(CharSequence, String what)`
-* `Check.notEquals(Object, Object)`
+* `Check.notEqual(Object, Object)`
 * `Check.notSame(Object, Object)`
 * `Check.equal(Object, Object)`
 * `Check.same(Object, Object)`
@@ -55,7 +55,7 @@ Additionally `Check` provides methods which return a specialized `Check` object 
 * `Check.elems(Array|Iterable)`,
 * `Check.file(File)`
 * `Check.index(int)`
-* `Check.length(long|CharSequence|Array|File|List)`
+* `Check.length(long|CharSequence|Array|Filet)`
 * `Check.path(Path|FilePath)`
 * `Check.size(long|Collection|Map)`
 * `Check.value(double|int|long)`
@@ -92,7 +92,7 @@ A pure Java solution:
 	public void calculate(String id, List<String> names, double percent) {
 		Objects.requireNonNull(id, "id");
 		Objects.requireNonNull(names, "names");
-		if (names.isEmpty()))
+		if (names.isEmpty())
 			throw new IllegalArgumentException("names is empty");
 		if (names.stream().anyMatch(Objects::isNull))
 			throw new IllegalArgumentException("names contains null elements");

@@ -23,9 +23,10 @@ import jd.commons.util.function.XConsumer;
 import jd.commons.util.function.XFunction;
 
 
-// TODO javadoc
 /**
- * CharWriteData is a builder class to specify what to write to {@link CharTarget}.
+ * CharWriteData allows to specify what to write to a {@link CharTarget}.
+ * @param<R> the result type of any write operation
+ * @param<E> the exception thrown by any write operation
  */
 public class CharWriteData<R,E extends Exception>
 {
@@ -33,6 +34,11 @@ public class CharWriteData<R,E extends Exception>
 	protected final ErrorFunction<?,R,E> error_;
 
 
+	/**
+	 * Creates a new CharWriteData instance.
+	 * @param target the target to write to, not null
+	 * @param error handles errors, not null
+	 */
 	public CharWriteData(CharTarget target, ErrorFunction<?,R,E> error)
 	{
 		target_ = Check.notNull(target, "target");
@@ -40,12 +46,21 @@ public class CharWriteData<R,E extends Exception>
 	}
 
 
+	/**
+	 * Writes the given CharSequence to the target.
+	 * @param s the CharSequence
+	 * @return the write result
+	 * @throws E thrown if an error occurs
+	 */
 	public R string(CharSequence s) throws E
 	{
 		return apply(writer -> writer.append(s));
 	}
 
 
+	/**
+	 * Forwards to {@link #lines(Iterable)}.
+	 */
 	public R lines(CharSequence... lines) throws E
 	{
 		Check.notNull(lines, "lines");
@@ -53,6 +68,13 @@ public class CharWriteData<R,E extends Exception>
 	}
 
 
+	/**
+	 * Writes the given CharSequence as lines to the target. <code>System.lineSeparator()<code>
+	 * is used as line separator
+	 * @param lines the lines, not null
+	 * @return the write result
+	 * @throws E thrown if an error occurs
+	 */
 	public R lines(Iterable<? extends CharSequence> lines) throws E
 	{
 		Check.notNull(lines, "lines");
@@ -66,6 +88,12 @@ public class CharWriteData<R,E extends Exception>
 	}
 
 
+	/**
+	 * Writes the chars of this CharWriteData to a Writer consumer.
+	 * @param consumer a consumer of a Writer
+	 * @return the write result
+	 * @throws E thrown if an error occurs
+	 */
 	public R apply(XConsumer<Writer,?> consumer) throws E
 	{
 		Check.notNull(consumer, "consumer");
@@ -81,6 +109,11 @@ public class CharWriteData<R,E extends Exception>
 	}
 
 
+	/**
+	 * @return a new CharWriteData which catches any exception and returns it as result of the
+	 *     operation. No checked exceptions are thrown by the new CharWriteData.
+	 */
+	@CheckReturnValue
 	public CharWriteData<Exception,RuntimeException> silent(Consumer<Exception> log)
 	{
 		return new CharWriteData<>(target_, ErrorFunction.silent(log));

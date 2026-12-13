@@ -13,7 +13,7 @@ methods in an easy to use interface
 
 	import java.nio.file.attribute.BasicFileAttributes;
 	import java.nio.file.attribute.FileTime;
-	jd.commons.io.FilePath;
+	import jd.commons.io.FilePath;
 	
 	FilePath dir = FilePath.of("/some/dir");
 	FilePath file = dir.resolve("test.txt");
@@ -34,11 +34,11 @@ Creating directories, files and links:
 	
 	dir.createDirectories();
 	file.createFile();
-	file.createLink().to("other.txt");
+	file.createLink().toSibling("other.txt");
 	
 Accessing children:
 
-	int count = dir.children().count();
+	long count = dir.children().size();
 	List<FilePath> children = dir.children().toList();
 	dir.children().glob("*.txt").delete();
 

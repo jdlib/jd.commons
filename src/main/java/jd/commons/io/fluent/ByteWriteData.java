@@ -46,9 +46,9 @@ public class ByteWriteData<R,E extends Exception>
 
 
 	/**
-	 * Writes the bytes of this ByteWriteData to the target.
+	 * Writes the given bytes to the target.
 	 * @param bytes the bytes, not null
-	 * @return t the write result
+	 * @return the write result
 	 * @throws E thrown if an error occurs
 	 */
 	public R bytes(byte... bytes) throws E
@@ -61,7 +61,7 @@ public class ByteWriteData<R,E extends Exception>
 	/**
 	 * Writes the bytes of this ByteWriteData to a OutputStream consumer.
 	 * @param consumer a consumer of an OutputStream
-	 * @return t the write result
+	 * @return the write result
 	 * @throws E thrown if an error occurs
 	 */
 	public R apply(XConsumer<OutputStream,?> consumer) throws E
@@ -79,7 +79,11 @@ public class ByteWriteData<R,E extends Exception>
 	}
 
 
-	// TODO
+	/**
+	 * @return a new ByteWriteData which catches any exception and returns it as result of the
+	 *     operation. No checked exceptions are thrown by the new ByteWriteData.
+	 */
+	@CheckReturnValue
 	public ByteWriteData<Exception,RuntimeException> silent(Consumer<Exception> log)
 	{
 		return new ByteWriteData<>(target_, ErrorFunction.silent(log));

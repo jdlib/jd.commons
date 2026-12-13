@@ -28,8 +28,8 @@ It allows:
 
 Replace missing primitive values by defaults:
 
-	itemCount = config.get("itemCount").asInt(); // fails for missing value
-	itemCount = config.get("itemCount").asInt(0); // returns 0 if value missing
+	itemCount = config.get("itemCount").asInt();    // fails for missing value
+	itemCount = config.get("itemCount").asIntOr(0); // returns 0 if value missing
 	
 Provoke exceptions for missing values:
 
@@ -105,7 +105,7 @@ by other configs to provide default values:
 	
 	assert concat.contains("price");
 	// is the same as
-	assert config1.contains("price") || config2.cotains("price")
+	assert config1.contains("price") || config2.contains("price")
 
 
 ### Prefixed Configs
