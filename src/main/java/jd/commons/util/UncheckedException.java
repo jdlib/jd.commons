@@ -43,10 +43,10 @@ public class UncheckedException extends RuntimeException
 	 * an exception of the provided exception type.
 	 * It
 	 * <ul>
-	 * <li>throws the original exception if it is derived from the provided type
-	 * <li>throws the exception cause if the exception is a {@link UncheckedException} and the cause is derived from the provided type
-	 * <li>as RuntimeException if the exception is a RuntimeException,
-	 * <li>else as an Exception of the provided type if it is derived from that type
+	 * <li>throws e if it is an instance of exceptionType
+	 * <li>throws e.getCause() if e is an {@link UncheckedException} whose cause is an instance of exceptionType
+	 * <li>throws e if it is a RuntimeException
+	 * <li>else throws a new UncheckedException wrapping e (see {@link #create(Exception)}
 	 * </ul>
 	 * @param e an exception
 	 * @param exceptionType the exception type
