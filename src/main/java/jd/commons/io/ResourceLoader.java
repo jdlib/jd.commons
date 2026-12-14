@@ -95,7 +95,7 @@ public interface ResourceLoader
 
 	// think ServletContext
 	/**
-	 * @return a ResourceLoader which is based the given functions to
+	 * @return a ResourceLoader which is based on the given functions to
 	 * 		return an InputStream and URL for a resource.
 	 * @param name a name for the ResourceLoader (used in its toString() method)
 	 * @param inputStream a function which returns an InputStream for a resource name or null if the resource does not exist
@@ -317,20 +317,6 @@ class GenericResLoader implements ResourceLoader
 	public URL getURL(String name)
 	{
 		return url_.apply(name);
-	}
-
-
-	@Override
-	public int hashCode()
-	{
-		return name_.hashCode();
-	}
-
-
-	@Override
-	public boolean equals(Object other)
-	{
-		return other instanceof GenericResLoader && ((GenericResLoader)other).name_.equals(name_);
 	}
 
 

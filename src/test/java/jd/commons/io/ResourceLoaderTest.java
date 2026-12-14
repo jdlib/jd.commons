@@ -27,10 +27,8 @@ public class ResourceLoaderTest
 	{
 		ResourceLoader nop = ResourceLoader.nop();
 		expectEqual("Loader['nop']", nop.toString());
-		expectEqual("nop".hashCode(), nop.hashCode());
 		expectEqual(nop, nop);
-		expectEqual(nop, ResourceLoader.of("nop", s -> null, s -> null));
-		assertNotEquals(nop, "nop");
+		not().expectEqual(nop, ResourceLoader.of("nop", s -> null, s -> null));
 
 		Resource res = Resource.of().path("dummy.txt").loadBy(nop);
 		expectError(() -> res.getInputStream()).message("resource 'dummy.txt' not found");
