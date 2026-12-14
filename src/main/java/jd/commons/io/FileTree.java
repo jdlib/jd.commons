@@ -533,14 +533,14 @@ public class FileTree implements Cloneable
 
 	private static BasicFileAttributes readAttributesNoFollowLinks(FilePath path)
 	{
-	    try
-	    {
-	        return Files.readAttributes(path.toNioPath(), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-	    }
-	    catch (IOException e)
-	    {
-	    		throw UncheckedException.create(e);
-	    }
+		try
+		{
+			return Files.readAttributes(path.toNioPath(), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+		}
+		catch (IOException e)
+		{
+			throw UncheckedException.create(e);
+		}
 	}
 
 
