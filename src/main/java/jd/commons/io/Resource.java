@@ -76,11 +76,17 @@ public class Resource implements ByteSource
 	/**
 	 * @return a Resource for the class file of the given class.
 	 * @param c a class, not null
+	 * @throws IllegalArgumentException if the class is a primitive type, an array class or a hidden class
 	 */
 	@CheckReturnValue
 	public static Resource ofClassFile(Class<?> c)
 	{
 		Check.notNull(c, "class");
+		if (c.isArray() || c.isPrimitive())
+			throw new IllegalArgumentException(c + ": array or primitive class");
+		if (c.getName().indexOf('/') >= 0) // Class.isHidden() in Java 15+
+			throw new IllegalArgumentException(c + " has no class file");
+
 		// two caveats:
 		// - use a ResourceLoader based on the class not its ClassLoader
 		//   since for classes loaded by the bootstrap ClassLoader
@@ -113,7 +119,7 @@ public class Resource implements ByteSource
 	{
 		Check.notNull(context, "context");
 		Class<?> c = context instanceof Class ? (Class<?>)context : context.getClass();
-		return path(Utils.packageName(c).replace('.', '/'));
+		return path(c.getPackageName().replace('.', '/'));
 	}
 
 

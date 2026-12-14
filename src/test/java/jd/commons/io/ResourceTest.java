@@ -66,6 +66,10 @@ public class ResourceTest
 
 		// test with inner classes
 		Resource.ofClassFile(InnerClass.class).checkExists();
+
+		// reject primitive or array classes
+		expectThrows(IllegalArgumentException.class, () -> Resource.ofClassFile(int.class));
+		expectThrows(IllegalArgumentException.class, () -> Resource.ofClassFile(new int[0].getClass()));
 	}
 
 
@@ -79,6 +83,10 @@ public class ResourceTest
 
 		expectEqual("a/b", Resource.of().path("a/", "/b").getName());
 		expectEqual("a/b", Resource.of("a", "b").getName());
+
+		// accepts array or primitive classes
+		expectEqual("java/lang", Resource.of().pathTo(new String[0].getClass()).getName());
+		expectEqual("java/lang", Resource.of().pathTo(int.class).getName());
 	}
 
 
