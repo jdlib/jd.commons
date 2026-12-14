@@ -171,6 +171,8 @@ public class ConfigTest
 		Config p1 = mc.prefix("1.");
 		Config p2 = p1.prefix("1.");
 		ConfigActual.of(p1)
+			.contains("1.2", true)
+			.contains("1.x", false)
 			.immutable(false)
 			.get("1.1", "111")
 			.keys("1.1", "1.2", "2.1")
