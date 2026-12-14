@@ -167,25 +167,25 @@ public class ConfigTest
 	public void testPrefixedConfig()
 	{
 		Config mc = new MapConfig();
-		mc.setValue("1.1.1", "111").setValue("1.1.2", "112").setValue("1.2.1", "121");
-		Config p1 = mc.prefix("1.");
-		Config p2 = p1.prefix("1.");
+		mc.setValue("a.d.g", "adg").setValue("a.d.h", "adh").setValue("a.e.g", "aeg");
+		Config p1 = mc.prefix("a.");
 		ConfigActual.of(p1)
-			.contains("1.2", true)
-			.contains("1.x", false)
+			.contains("d.g", true)
+			.contains("d.x", false)
 			.immutable(false)
-			.get("1.1", "111")
-			.keys("1.1", "1.2", "2.1")
-			.toString("Config[\"1.\"->map]");
+			.get("d.g", "adg")
+			.keys("d.g", "d.h", "e.g")
+			.toString("Config[\"a.\"->map]");
 
+		Config p2 = p1.prefix("d.");
 		ConfigActual.of(p2)
-			.get("1", "111")
-			.set("1", "aaa")
-			.get("1", "aaa")
-			.keys("1", "2")
+			.get("g", "adg")
+			.set("g", "xxx")
+			.get("g", "xxx")
+			.keys("g", "h")
 			.remove("1")
 			.get("1", null)
-			.toString("Config[\"1.1.\"->map]");
+			.toString("Config[\"a.d.\"->map]");
 	}
 
 

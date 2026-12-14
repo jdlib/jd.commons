@@ -32,7 +32,7 @@ class PrefixedConfig extends ProxyConfig
 		{
 			PrefixedConfig ps = (PrefixedConfig)wrapped;
 			wrapped = ps.wrapped_;
-			prefix  = prefix + ps.prefix_;
+			prefix  = ps.prefix_ + prefix;
 		}
 		return new PrefixedConfig(wrapped, prefix);
 	}
