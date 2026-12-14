@@ -103,7 +103,7 @@ public class CharReadData<E extends Exception>
 
 
 	/**
-	 * @return a new CharReadData which catches all exceptions thrown by this CharReadData
+	 * @return a new CharReadData which catches any exception thrown by this CharReadData
 	 * 		and rethrows it as RuntimeException.
 	 */
 	@CheckReturnValue
@@ -241,7 +241,7 @@ public class CharReadData<E extends Exception>
 
 		/**
 		 * Passes a Stream containing all lines to a function and returns the result.
-		 * @param fn a function
+		 * @param fn a function. fn must consume the stream; the reader is closed when fn returns. Do not return the stream or a lazy view of it.
 		 * @param<T> the function result
 		 * @return the function result
 		 * @throws E if an error occurs

@@ -18,7 +18,7 @@ import java.io.OutputStream;
 
 
 /**
- * A FastFilterOutputStream which does not close the underlying stream
+ * A FilterOutputStream which does not close the underlying stream
  * when its {@link #close()} method is called.
  */
 public class OpenOutputStream extends FilterOutputStream2

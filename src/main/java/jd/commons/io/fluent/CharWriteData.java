@@ -137,7 +137,7 @@ public class CharWriteData<R,E extends Exception>
 
 
 	/**
-	 * @return a new CharWriteData which catches all exceptions thrown by this CharWriteData
+	 * @return a new CharWriteData which catches any exception thrown by this CharWriteData
 	 * 		and rethrows it as RuntimeException.
 	 */
 	@CheckReturnValue

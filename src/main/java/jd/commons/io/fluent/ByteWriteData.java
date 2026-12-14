@@ -18,6 +18,7 @@ import java.util.function.Consumer;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.handler.ErrorFunction;
+import jd.commons.util.UncheckedException;
 import jd.commons.util.function.XConsumer;
 import jd.commons.util.function.XFunction;
 
@@ -91,7 +92,7 @@ public class ByteWriteData<R,E extends Exception>
 
 
 	/**
-	 * @return a new ByteWriteData which catches all exceptions thrown by this ByteWriteData
+	 * @return a new ByteWriteData which catches any exception thrown by this ByteWriteData
 	 * 		and rethrows it as RuntimeException.
 	 * @param<F> an exception type
 	 * @param factory a function which takes an exception and returns a new exception
@@ -103,7 +104,11 @@ public class ByteWriteData<R,E extends Exception>
 	}
 
 
-	// TODO
+	/**
+	 * @return a new ByteWriteData which catches any exception thrown by this ByteWriteData
+	 * 		and rethrows it as RuntimeException.
+	 * @see UncheckedException#create(Exception)
+	 */
 	@CheckReturnValue
 	public ByteWriteData<R,RuntimeException> unchecked()
 	{

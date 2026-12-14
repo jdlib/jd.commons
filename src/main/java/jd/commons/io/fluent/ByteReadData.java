@@ -95,7 +95,7 @@ public class ByteReadData<E extends Exception>
 
 
 	/**
-	 * @return a new ByteReadData which catches all exceptions thrown by this ByteReadData
+	 * @return a new ByteReadData which catches any exception thrown by this ByteReadData
 	 * 		and rethrows it as RuntimeException.
 	 * @see UncheckedException#create(Exception)
 	 */

@@ -138,7 +138,7 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 
 
 	/**
-	 * @return a new ByteWriteTo which catches all exceptions thrown by this ByteWriteTo
+	 * @return a new ByteWriteTo which catches any exception thrown by this ByteWriteTo
 	 * 		and rethrows it as RuntimeException.
 	 */
 	@CheckReturnValue

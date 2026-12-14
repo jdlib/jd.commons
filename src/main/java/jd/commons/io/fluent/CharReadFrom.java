@@ -89,7 +89,7 @@ public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
 
 
 	/**
-	 * @return a new CharReadFrom which catches all exceptions thrown by this CharReadFrom
+	 * @return a new CharReadFrom which catches any exception thrown by this CharReadFrom
 	 * 		and rethrows it as RuntimeException.
 	 */
 	@CheckReturnValue

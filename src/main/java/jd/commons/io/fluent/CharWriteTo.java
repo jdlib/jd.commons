@@ -151,7 +151,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 
 
 	/**
-	 * @return a new CharWriteTo which catches all exceptions thrown by this CharWriteTo
+	 * @return a new CharWriteTo which catches any exception thrown by this CharWriteTo
 	 * 		and rethrows it wrapped in a RuntimeException instead.
 	 */
 	@CheckReturnValue

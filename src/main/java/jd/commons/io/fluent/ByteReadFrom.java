@@ -114,7 +114,7 @@ public class ByteReadFrom<R,E extends Exception> implements ByteFrom<R,E>
 
 
 	/**
-	 * @return a new ByteReadFrom which catches all exceptions thrown by this ByteReadFrom
+	 * @return a new ByteReadFrom which catches any exception thrown by this ByteReadFrom
 	 * 		and rethrows it as {@link UncheckedException}
 	 */
 	@CheckReturnValue

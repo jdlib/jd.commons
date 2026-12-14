@@ -18,7 +18,7 @@ import java.io.InputStream;
 
 
 /**
- * A FilterWriter which does not close the underlying stream
+ * A FilterInputStream which does not close the underlying stream
  * when its {@link #close()} method is called.
  */
 public class OpenInputStream extends FilterInputStream
