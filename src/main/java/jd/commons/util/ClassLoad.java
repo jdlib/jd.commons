@@ -79,7 +79,7 @@ public class ClassLoad<T>
 	 * @throws IllegalArgumentException if the class is not derived from the given superClass.
 	 */
 	@SuppressWarnings("unchecked")
-	public Class<? extends T> get() throws ClassNotFoundException, ClassCastException
+	public Class<? extends T> get() throws ClassNotFoundException
 	{
 		Class<?> raw = classLoader_.loadClass(className_);
 		return derivedFrom_ != null ?
