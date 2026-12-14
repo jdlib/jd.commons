@@ -19,6 +19,7 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
+import jd.commons.check.Check;
 import jd.commons.io.fluent.handler.ErrorFunction;
 
 
@@ -82,6 +83,7 @@ class PathByteSource implements ByteSource
 	public PathCharSource as(Charset charset)
 	{
 		// returning a specialized CharSource/CharRead which has a optimized implementations
+		Check.notNull(charset, "charset");
 		return new PathCharSource(path_, options_, charset);
 	}
 }
