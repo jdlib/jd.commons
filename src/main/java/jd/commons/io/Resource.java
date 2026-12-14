@@ -162,7 +162,8 @@ public class Resource implements ByteSource
 
 
 	/**
-	 * Loads the resource by the given Class.
+	 * Loads the resource using the given Class (by calling {@link Class#getResource(String)} and {@link Class#getResourceAsStream(String)}).
+	 *
 	 * @param c a class, not null
 	 * @return the resource
 	 * @see ResourceLoader#of(Class)
@@ -206,7 +207,7 @@ public class Resource implements ByteSource
 	/**
 	 * Sets that the built resource is loaded by the ClassLoader of the given context object.
 	 * @param context a context, not null, used to obtain a ClassLoader. If the context is
-	 * 		a class the ClassLoader of that class is used, else the ClassLoader of the class
+	 * 		a class then the ClassLoader of that class is used, else the ClassLoader of the class
 	 * 		of the context object is used
 	 * @return the resource
 	 */
@@ -215,7 +216,8 @@ public class Resource implements ByteSource
 	{
 		Check.notNull(context, "context");
 		Class<?> c = context instanceof Class ? (Class<?>)context : context.getClass();
-		return loadBy(c.getClassLoader());
+		ClassLoader cl = c.getClassLoader(); // is null for classes loaded by the bootstrap classloader
+		return cl != null ? loadBy(cl) : loadBy(ResourceLoader.platform());
 	}
 
 

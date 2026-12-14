@@ -51,6 +51,10 @@ public class ResourceTest
 		try (InputStream in = res.getInputStream())
 		{
 		}
+
+		expectNull(String.class.getClassLoader());
+		res = Resource.ofClassFile(Integer.class).loadByCLOf(String.class);
+		expectSame(ResourceLoader.platform(), res.getLoader());
 	}
 
 
