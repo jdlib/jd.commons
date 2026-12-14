@@ -69,13 +69,13 @@ public class FileName
 	 * <p>Calling {@code FileName.of("archive", "tar", "gz")} produces the
 	 * equivalent of {@code new FileName("archive.tar.gz")}.</p>
 	 * @param baseName the main (base) name; must not be {@code null}
-	 * @param extensions one or more extensions; must not be {@code null}
+	 * @param extensions one or more extensions; must not be {@code null} and not contain nulls
 	 * @return a {@code FileName} constructed from the base name and extensions
 	 */
 	public static FileName of(String baseName, String... extensions)
 	{
 		Check.notNull(baseName, "baseName");
-		Check.notNull(extensions, "extensions");
+		Check.elems(extensions, "extensions").noneNull();
 		StringBuilder sb = new StringBuilder(baseName);
 		for (String ext : extensions)
 			sb.append('.').append(ext);
