@@ -31,7 +31,7 @@ import jd.commons.util.Utils;
  */
 public class Resource implements ByteSource
 {
-	private String name_ = "";
+	private final String name_;
 	private ResourceLoader loader_ = ResourceLoader.own();
 	private URL url_;
 	private boolean urlRetrieved_;
@@ -155,7 +155,7 @@ public class Resource implements ByteSource
 	 * Adds the given parts to the resource name.
 	 * Each part is added with a slash prepended to the part.
 	 * @param parts the parts added to the resource name
-	 * @return this
+	 * @return the new resource
 	 */
 	@CheckReturnValue
 	public Resource path(String... parts)

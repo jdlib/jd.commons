@@ -28,7 +28,7 @@ public interface ResourceLoader
 {
 	/**
 	 * @return a ResourceLoader which is based on the {@link Thread#getContextClassLoader() context ClassLoader}.
-	 * For each invocation the context ClassLoadder is retrieved again.
+	 * For each invocation the context ClassLoader is retrieved again.
 	 * If there is no context ClassLoader the system ClassLoader is used.
 	 */
 	public static ResourceLoader context()
@@ -99,7 +99,7 @@ public interface ResourceLoader
 	 * 		return an InputStream and URL for a resource.
 	 * @param name a name for the ResourceLoader (used in its toString() method)
 	 * @param inputStream a function which returns an InputStream for a resource name or null if the resource does not exist
-	 * @param url a function which returns an InputStream for a resource name or null if the resource does not exist
+	 * @param url a function which returns a URL for a resource name or null if the resource does not exist
 	 */
 	public static ResourceLoader of(String name,
 		XFunction<String,InputStream,IOException> inputStream,

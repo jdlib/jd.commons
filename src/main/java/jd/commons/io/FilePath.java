@@ -780,7 +780,7 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * @param attrs attributes for the symbolic link
-	 * @return a Target builder to specify the target of the symbolik link
+	 * @return a Target builder to specify the target of the symbolic link
 	 */
 	@CheckReturnValue
 	public FileTarget createSymbolicLink(FileAttribute<?>... attrs)
@@ -814,7 +814,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * Creates a new directory in this directory, using the given prefix to generate its name.
+	 * Creates a new directory in the directory represented by this FilePath, using the given prefix to generate its name.
 	 * @param prefix the prefix string to be used in generating the directory's name; may be {@code null}
 	 * @param attrs an optional list of file attributes to set atomically when creating the directory
 	 * @throws IOException if an I/O error occurs
@@ -827,7 +827,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * Creates a new empty file in this directory, using the given prefix and suffix to generate its name.
+	 * Creates a new empty file in the directory represented by this FilePath, using the given prefix and suffix to generate its name.
 	 * @param prefix the prefix string to be used in generating the directory's name; may be {@code null}
 	 * @param suffix the suffix string to be used in generating the file's name; may be {@code null}, in which case "{@code .tmp}" is used
 	 * @param attrs an optional list of file attributes to set atomically when creating the directory
