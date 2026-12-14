@@ -67,7 +67,6 @@ import jd.commons.io.fluent.CharWriteData;
 import jd.commons.io.fluent.IO;
 import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.util.UncheckedException;
-import jd.commons.util.Utils;
 import jd.commons.util.function.XConsumer;
 import jd.commons.util.function.XFunction;
 
@@ -474,7 +473,7 @@ public class FilePath implements Comparable<FilePath>
 		 */
 		public List<String> toNameList()
 		{
-			return toList().stream().map(FilePath::getName).filter(s -> !Utils.isBlank(s)).collect(Collectors.toList());
+			return toList().stream().map(FilePath::getName).filter(name -> !"".equals(name)).collect(Collectors.toList());
 		}
 
 
