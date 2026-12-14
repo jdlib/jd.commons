@@ -33,7 +33,6 @@ import java.nio.file.FileStore;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
-import java.nio.file.NotDirectoryException;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -565,8 +564,8 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * Represents the children of this path, optionally filtered by a glob pattern and/or a filter.
-	 * Note that any terminal operation will throw a {@link NotDirectoryException} if this
-	 * path is not a directory.
+	 * A regular file has no children: all terminal operations behave as for an empty directory.
+	 * A non-existing path throws NoSuchFileException on a terminal operation.
 	 * Children is immutable and all methods which change the filter or the glob pattern
 	 * will return a new Children object.
 	 */

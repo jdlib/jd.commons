@@ -192,6 +192,8 @@ public class FilePathTest
 
 		// .count
 		expectEqual(2, tempDir.children().size());
+		expectEqual(0, tempFile.children().size()); // regular files behave like empty directories
+		expectError(() -> tempDir.resolve("invalid").children().size()).isA(NoSuchFileException.class);
 
 		// .filter.list
 		files = tempDir.children()
