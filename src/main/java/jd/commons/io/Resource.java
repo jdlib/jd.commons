@@ -186,7 +186,7 @@ public class Resource implements ByteSource
 	public Resource loadByClassOf(Object object)
 	{
 		Check.notNull(object, "object");
-		return loadBy(object.getClass());
+		return loadBy(object instanceof Class ? (Class<?>)object : object.getClass());
 	}
 
 

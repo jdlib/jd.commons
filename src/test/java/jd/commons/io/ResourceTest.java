@@ -31,6 +31,9 @@ public class ResourceTest
 		URL url = Resource.of("String.class").loadBy(String.class).checkExists().getURL();
 		expectThat(url.toString()).endsWith("java/lang/String.class");
 
+		URL url2 = Resource.of("String.class").loadByClassOf(String.class).checkExists().getURL();
+		expectThat(url2.toString()).endsWith("java/lang/String.class");
+
 		String data = Resource.of("test.txt").loadByClassOf(this).asUtf8().read().all();
 		expectEqual("hello", data);
 	}
