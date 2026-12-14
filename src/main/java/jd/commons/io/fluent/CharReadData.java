@@ -15,6 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.BufferedReader;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -250,12 +251,20 @@ public class CharReadData<E extends Exception>
 			Check.notNull(fn, "fn");
 			return read_.apply(reader -> {
 				BufferedReader br = IOHelper.bufferedReader(reader);
-				Stream<String> lines = br.lines();
+				Stream<String> lines = br.lines(); // returns a Stream which converts an IOExceptions into an UncheckedIOException
 				if (trim_)
 					lines = lines.map(String::trim);
 				if (removeBlank_)
 					lines = lines.filter(line -> !line.isBlank());
-				return fn.apply(lines);
+
+				try
+				{
+					return fn.apply(lines);
+				}
+				catch (UncheckedIOException e)
+				{
+					throw e.getCause();
+				}
 			});
 		}
 	}
