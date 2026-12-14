@@ -15,7 +15,6 @@ package jd.commons.io;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -91,10 +90,10 @@ public class ResourceTest
 		expectNull(res.getInputStreamOrNull());
 		expectNull(res.getURL());
 		expectEqual(res, res);
-		assertNotEquals(res, Resource.of().path("dummy.bin").loadBy(nop));
-		assertNotEquals(res, Resource.of().path("dummy.txt").loadByClassOf(this));
+		not().expectEqual(res, Resource.of().path("dummy.bin").loadBy(nop));
+		not().expectEqual(res, Resource.of().path("dummy.txt").loadByClassOf(this));
 		expectEqual(Objects.hash(res.getName(), nop), res.hashCode());
-		assertNotEquals(res, nop);
+		not().expectEqual(res, nop);
 		expectError(() -> res.checkExists(IllegalStateException::new))
 			.isA(IllegalStateException.class)
 			.message("resource 'dummy.txt' not found");

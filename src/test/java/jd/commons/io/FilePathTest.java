@@ -17,7 +17,6 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static java.nio.charset.StandardCharsets.*;
 import static jd.commons.io.fluent.IO.*;
-import static org.junit.jupiter.api.Assertions.*;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -118,7 +117,7 @@ public class FilePathTest
 		// iterator
 		expectEqual(p0, p0.ancestors().orSelf().iterator().next());
 		expectEqual(p1, p0.ancestors().iterator().next());
-		assertThrows(NoSuchElementException.class, () -> p0.ancestors().filter(filepath -> false)
+		expectThrows(NoSuchElementException.class, () -> p0.ancestors().filter(filepath -> false)
 			.iterator().next());
 
 		// toList
@@ -248,7 +247,7 @@ public class FilePathTest
 		expectFalse(move.exists());
 		expectFalse(move.deleteIfExists());
 		expectEqual(0, move.deleteRecursively());
-		assertThrows(NoSuchFileException.class, () -> move.delete());
+		expectThrows(NoSuchFileException.class, () -> move.delete());
 	}
 
 
@@ -431,9 +430,9 @@ public class FilePathTest
 		// write/read bytes
 		byte[] bytes = "abc".getBytes();
 		file.write().bytes(bytes);
-		assertArrayEquals(bytes, file.read().all());
+		expectThat(file.read().all()).equal(bytes);
 		file.write().append().bytes(bytes);
-		assertArrayEquals("abcabc".getBytes(), file.read().all());
+		expectThat(file.read().all()).equal("abcabc".getBytes());
 	}
 
 

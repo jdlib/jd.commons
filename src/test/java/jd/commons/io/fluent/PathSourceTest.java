@@ -16,7 +16,6 @@ package jd.commons.io.fluent;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
-import static org.junit.jupiter.api.Assertions.*;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
@@ -73,11 +72,11 @@ public class PathSourceTest
 	public void testByteReadAs() throws Exception
 	{
 		// call Files.readString(path_, charset_)
-		assertArrayEquals(abcBytes, fpExists.read().all());
+		expectThat(fpExists.read().all()).equal(abcBytes);
 		expectError(() -> fpNotExists.read().asUtf8().all()).isA(NoSuchFileException.class);
 
 		// coverage: specifying options leads to fallback to default read
-		assertArrayEquals(abcBytes, Bytes.from(fpExists, StandardOpenOption.READ).read().all());
+		expectThat(Bytes.from(fpExists, StandardOpenOption.READ).read().all()).equal(abcBytes);
 
 		// coverage
 		PathByteSource source = expectInstance(PathByteSource.class, Bytes.from(fpNotExists));

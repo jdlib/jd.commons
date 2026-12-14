@@ -13,7 +13,7 @@
 package jd.commons.io.lib;
 
 
-import static org.junit.jupiter.api.Assertions.*;
+import static deepdive.ExpectThat.*;
 import java.io.ByteArrayOutputStream;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +27,7 @@ public class FilterOutputStream2Test
 		try (FilterOutputStream2 fout = new FilterOutputStream2(bout))
 		{
 			fout.write(1);
-			assertArrayEquals(new byte[] { 1 }, bout.toByteArray());
+			expectThat(bout.toByteArray()).elems((byte)1);
 		}
 	}
 }

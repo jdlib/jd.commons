@@ -15,7 +15,6 @@ package jd.commons.io;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static org.junit.jupiter.api.Assertions.*;
 import java.io.InputStream;
 import org.junit.jupiter.api.Test;
 
@@ -42,9 +41,9 @@ public class ResourceLoaderTest
 		ResourceLoader loader 	= ResourceLoader.of(c);
 		expectEqual(c.hashCode(), loader.hashCode());
 		expectEqual(loader, loader);
-		assertNotEquals(loader, c);
-		assertNotEquals(loader, getClass());
-		assertNotEquals(loader, ResourceLoader.of(ResourceLoader.class));
+		not().expectEqual(loader, c);
+		not().expectEqual(loader, getClass());
+		not().expectEqual(loader, ResourceLoader.of(ResourceLoader.class));
 		expectEqual("Loader[jd.commons.io.ResourceLoaderTest]", loader.toString());
 	}
 
@@ -56,7 +55,7 @@ public class ResourceLoaderTest
 		ResourceLoader loader  	= ResourceLoader.of(cl);
 		expectEqual(cl.hashCode(), loader.hashCode());
 		expectEqual(loader, loader);
-		assertNotEquals(loader, cl);
+		not().expectEqual(loader, cl);
 		expectEqual("Loader[" + cl + ']', loader.toString());
 
 		expectEqual("Loader[<system>]", ResourceLoader.system().toString());

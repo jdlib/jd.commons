@@ -3,7 +3,6 @@ package jd.commons.util;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static org.junit.jupiter.api.Assertions.*;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import jd.commons.util.Slice.Indexes;
@@ -51,8 +50,8 @@ public class SliceTest
 	@Test
 	public void testStepReject()
 	{
-		assertThrows(IllegalArgumentException.class, () -> Slice.build().step(0));
-		assertThrows(IllegalArgumentException.class, () -> new Slice(null, null, 0));
+		expectThrows(IllegalArgumentException.class, () -> Slice.build().step(0));
+		expectThrows(IllegalArgumentException.class, () -> new Slice(null, null, 0));
 	}
 
 
@@ -68,7 +67,7 @@ public class SliceTest
 	public void testApplyToArray()
 	{
 		Slice slice = Slice.build().end(2).create();
-		assertArrayEquals(new String[] { "a", "b" }, slice.applyTo("a", "b", "c"));
+		expectThat(slice.applyTo("a", "b", "c")).elems("a", "b");
 	}
 
 
@@ -128,19 +127,19 @@ public class SliceTest
 		expectEqual(end1, end1);
 		expectEqual(step2, step2);
 
-		assertNotEquals(0, start0.hashCode());
+		not().expectEqual(0, start0.hashCode());
 
-		assertNotEquals(start0, Long.valueOf(1));
-		assertNotEquals(start0, end1);
-		assertNotEquals(start0, step2);
-		assertNotEquals(start0, start0End1);
-		assertNotEquals(start0, start0Step2);
+		not().expectEqual(start0, Long.valueOf(1));
+		not().expectEqual(start0, end1);
+		not().expectEqual(start0, step2);
+		not().expectEqual(start0, start0End1);
+		not().expectEqual(start0, start0Step2);
 	}
 
 
 	private static void expectIndexes(Slice.Indexes indexes, int... expected)
 	{
-		assertArrayEquals(expected, indexes.get());
+		expectThat(indexes.get()).equal(expected);
 	}
 
 
