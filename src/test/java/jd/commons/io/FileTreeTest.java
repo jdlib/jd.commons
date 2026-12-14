@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitor;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
@@ -186,18 +187,21 @@ public class FileTreeTest
 	public void testCopy(@TempDir File temp) throws IOException
 	{
 		FilePath target = FilePath.of(temp);
-		FileTree.of(root).setExcludeRoot().copy().to(target);
+		FileTree.of(root).setExcludeRoot().copy(StandardCopyOption.COPY_ATTRIBUTES).to(target);
 		List<String> copies = FileTree.of(temp).setExcludeRoot()
 			.stream()
 			.map(p -> target.relativize(p).toString().replace('\\', '/'))
 			.collect(Collectors.toList());
 		expectThat(copies).elems("a.txt", "sub", "sub/b.txt");
 
-		FilePath sub = target.resolve("sub");
-		FilePath sub2 = FileTree.of(sub).copy().toSibling("sub2"); //cover FileTreeTarget.toSibling()
-		expectTrue(sub.exists());
-		expectTrue(sub2.exists());
-		expectEqual(target.resolve("sub2"), sub2);
+		FilePath subTarget = target.resolve("sub");
+		// expect copy(StandardCopyOption.COPY_ATTRIBUTES) to set last modified time of directories
+		expectEqual(root_sub.attributes().basic().lastModifiedTime(), subTarget.attributes().basic().lastModifiedTime());
+
+		FilePath sub2Target = FileTree.of(subTarget).copy().toSibling("sub2"); // covers FileTreeTarget.toSibling()
+		expectTrue(subTarget.exists());
+		expectTrue(sub2Target.exists());
+		expectEqual(target.resolve("sub2"), sub2Target);
 	}
 
 

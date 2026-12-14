@@ -22,6 +22,7 @@ import java.nio.file.FileVisitor;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.HashSet;
 import java.util.List;
@@ -32,6 +33,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import jd.commons.check.Check;
 import jd.commons.util.UncheckedException;
+import jd.commons.util.Utils;
 
 
 /**
@@ -356,46 +358,70 @@ public class FileTree implements Cloneable
 					target.createDirectories();
 				else
 					Check.path(target, "target").isDir();
-				FilePath relativeToCandidate = includeRoot_ ? root_.getParent() : root_;
-				FilePath relativeTo  = relativeToCandidate != null ? relativeToCandidate : root_;
-				accept(new FileVisitor<FilePath>() {
-					@Override
-					public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-					{
-						targetResolve(dir).createDirectories();
-						return FileVisitResult.CONTINUE;
-					}
 
-					@Override
-					public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
-					{
-						FilePath targetFile = targetResolve(file);
-						targetFile.getParent().createDirectories();
-						file.copy(options).to(targetFile);
-						return FileVisitResult.CONTINUE;
-					}
-
-					@Override
-					public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-					{
-						throw e;
-					}
-
-					@Override
-					public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-					{
-						if (e != null)
-							throw e;
-						return FileVisitResult.CONTINUE;
-					}
-
-					private FilePath targetResolve(FilePath path)
-					{
-						return target.resolve(relativeTo.relativize(path));
-					}
-				});
+				accept(new CopyVisitor(target, options));
 			}
 		};
+	}
+
+
+	private class CopyVisitor implements FileVisitor<FilePath>
+	{
+		private final FilePath target_;
+		private final CopyOption[] options_;
+		private final FilePath relativeTo_;
+		private final boolean copyAttrs_;
+
+		private CopyVisitor(FilePath target, CopyOption[] options)
+		{
+			FilePath relativeToCandidate = includeRoot_ ? root_.getParent() : root_;
+			target_ 	= target;
+			options_	= options;
+			copyAttrs_	= Utils.indexOf(StandardCopyOption.COPY_ATTRIBUTES, options) >= 0;
+			relativeTo_ = relativeToCandidate != null ? relativeToCandidate : root_;
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
+		{
+			FilePath targetDir = targetResolve(dir);
+			if (copyAttrs_ && !targetDir.exists())
+				Files.copy(dir.toNioPath(), targetDir.toNioPath(), StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS); // creates an empty dir with attrs
+			else
+				targetDir.createDirectories();
+
+			return FileVisitResult.CONTINUE;
+		}
+
+		@Override
+		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
+		{
+			FilePath targetFile = targetResolve(file);
+			targetFile.getParent().createDirectories();
+			file.copy(options_).to(targetFile);
+			return FileVisitResult.CONTINUE;
+		}
+
+		@Override
+		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
+		{
+			throw e;
+		}
+
+		@Override
+		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
+		{
+			if (e != null)
+				throw e;
+			if (copyAttrs_) // adding children may have changed modified time
+				Files.setLastModifiedTime(targetResolve(dir).toNioPath(), Files.getLastModifiedTime(dir.toNioPath()));
+			return FileVisitResult.CONTINUE;
+		}
+
+		private FilePath targetResolve(FilePath path)
+		{
+			return target_.resolve(relativeTo_.relativize(path));
+		}
 	}
 
 
