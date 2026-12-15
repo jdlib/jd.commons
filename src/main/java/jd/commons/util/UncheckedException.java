@@ -25,6 +25,9 @@ import jd.commons.check.Check;
  */
 public class UncheckedException extends RuntimeException
 {
+	private static final long serialVersionUID = 754284922465931902L;
+
+
 	/**
 	 * Turns an Exception into a unchecked exception, i.e. a RuntimeException.
 	 * @param e an exception, not null
