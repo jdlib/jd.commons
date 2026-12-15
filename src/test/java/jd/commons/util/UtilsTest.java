@@ -240,7 +240,6 @@ public class UtilsTest
 	@Test
 	public void testPackageName()
 	{
-		expectEqual("jd.commons.util", Utils.packageName(Utils.class));
 		expectEqual("jd.commons.util", Utils.packageName("jd.commons.util.Utils"));
 		expectEqual("", Utils.packageName("Utils"));
 		expectEqual("", Utils.packageName(""));

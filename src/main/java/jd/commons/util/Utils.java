@@ -394,18 +394,6 @@ public interface Utils
 
 
 	/**
-	 * Returns the package part of the name of a class.
-	 * @param type a class
-	 * @return the package, or "" if in the default package, or null if the class is null
-	 */
-	public static String packageName(Class<?> type)
-	{
-		Check.notNull(type, "type");
-		return packageName(type.getName());
-	}
-
-
-	/**
 	 * Returns the package part of a class name.
 	 * @param className the name of a class
 	 * @return the package, or "" if in the default package, or null if the className is null
