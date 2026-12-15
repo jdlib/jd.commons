@@ -212,8 +212,11 @@ public interface Unbox
 	public static double addDouble(Number... numbers)
 	{
 		double sum = 0;
-		for (Number n : numbers)
-			sum += toDouble(n);
+		if (numbers != null)
+		{
+			for (Number n : numbers)
+				sum += toDouble(n);
+		}
 		return sum;
 	}
 
@@ -226,8 +229,11 @@ public interface Unbox
 	public static float addFloat(Number... numbers)
 	{
 		float sum = 0;
-		for (Number n : numbers)
-			sum += toFloat(n);
+		if (numbers != null)
+		{
+			for (Number n : numbers)
+				sum += toFloat(n);
+		}
 		return sum;
 	}
 
@@ -240,8 +246,11 @@ public interface Unbox
 	public static int addInt(Number... numbers)
 	{
 		int sum = 0;
-		for (Number n : numbers)
-			sum += toInt(n);
+		if (numbers != null)
+		{
+			for (Number n : numbers)
+				sum += toInt(n);
+		}
 		return sum;
 	}
 
@@ -254,8 +263,11 @@ public interface Unbox
 	public static long addLong(Number... numbers)
 	{
 		long sum = 0;
-		for (Number n : numbers)
-			sum += toLong(n);
+		if (numbers != null)
+		{
+			for (Number n : numbers)
+				sum += toLong(n);
+		}
 		return sum;
 	}
 }
