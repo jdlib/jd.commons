@@ -17,6 +17,7 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.util.GetString.*;
 import java.net.MalformedURLException;
+import java.net.URISyntaxException;
 import java.nio.file.AccessMode;
 import org.junit.jupiter.api.Test;
 import deepdive.function.CheckedRunnable;
@@ -86,7 +87,7 @@ public class GetStringTest
 	{
 		expectNull(of(null).asEnum(AccessMode.class));
 		expectSame(AccessMode.READ, of(AccessMode.READ.name()).asEnum(AccessMode.class));
-		expectIAE(() -> of("xyz").asEnum(AccessMode.class), "No enum constant java.nio.file.AccessMode.xyz");
+		expectIAE(() -> of("xyz").asEnum(AccessMode.class), "\"xyz\" can't be converted to java.nio.file.AccessMode");
 	}
 
 
@@ -100,6 +101,7 @@ public class GetStringTest
 	@Test public void testAsInt()
 	{
 		expectEqual(123, of("123").asInt());
+		expectEqual(123, of(" 123\t").asInt());
 		expectEqual(123, of("123").asIntOr(1));
 		expectEqual(1, of(null).asIntOr(1));
 		expectIAE(() -> of("a").asInt(), "\"a\" can't be converted to int");
@@ -116,6 +118,7 @@ public class GetStringTest
 	@Test public void testAsLong()
 	{
 		expectEqual(1234L, of("1234").asLong());
+		expectEqual(1234L, of("\n1234 ").asLongOr(1));
 		expectEqual(1234L, of("1234").asLongOr(1));
 		expectEqual(1L, of(null).asLongOr(1));
 		expectIAE(() -> of("a").asLong(), "\"a\" can't be converted to long");
@@ -186,6 +189,12 @@ public class GetStringTest
 	{
 		expectEqual("a", of("a").asURI().toString());
 		expectNull(of(null).asURI());
+		expectError(() -> of(":a").asURI())
+			.isA(IllegalArgumentException.class)
+			.message("\":a\" can't be converted to java.net.URI")
+			.cause()
+				.isA(URISyntaxException.class)
+				.message("Expected scheme name at index 0: :a");
 	}
 
 

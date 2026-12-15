@@ -16,6 +16,7 @@ package jd.commons.util;
 import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.regex.Pattern;
 import jd.commons.check.Check;
@@ -156,7 +157,7 @@ public interface GetString
 	{
 		try
 		{
-			return Byte.parseByte(notNull().value());
+			return Byte.parseByte(notNull().value().trim());
 		}
 		catch(NumberFormatException e)
 		{
@@ -206,7 +207,7 @@ public interface GetString
 	{
 		try
 		{
-			return Double.parseDouble(notNull().value());
+			return Double.parseDouble(notNull().value()); // also trims the value
 		}
 		catch(NumberFormatException e)
 		{
@@ -234,7 +235,7 @@ public interface GetString
 	{
 		try
 		{
-			return Float.parseFloat(notNull().value());
+			return Float.parseFloat(notNull().value()); // also trims the value
 		}
 		catch(NumberFormatException e)
 		{
@@ -244,7 +245,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as Enum.
+	 * @return the value as Enum or null if the value is null.
 	 * @param enumClass the class of the expected Enum
 	 * @param<E> the enum type
 	 * @throws IllegalArgumentException if the value can't be converted to the Enum
@@ -255,11 +256,28 @@ public interface GetString
 	}
 
 
+	/**
+	 * @return the value as Enum or the defaultValue if the value is null.
+	 * @param enumClass the class of the expected Enum
+	 * @param<E> the enum type
+	 * @throws IllegalArgumentException if the value can't be converted to the Enum
+	 */
 	public default <E extends Enum<E>> E asEnumOr(Class<E> enumClass, E defaultValue)
 	{
 		Check.notNull(enumClass, "enumClass");
 		String s = value();
-		return s != null ? Enum.valueOf(enumClass, s) : defaultValue;
+		if (s != null)
+		{
+			try
+			{
+				return Enum.valueOf(enumClass, s);
+			}
+			catch(IllegalArgumentException e)
+			{
+				throw Helper.convertError(this, enumClass.getName(), e);
+			}
+		}
+		return defaultValue;
 	}
 
 
@@ -281,7 +299,7 @@ public interface GetString
 	{
 		try
 		{
-			return Integer.parseInt(notNull().value());
+			return Integer.parseInt(notNull().value().trim());
 		}
 		catch(NumberFormatException e)
 		{
@@ -317,7 +335,7 @@ public interface GetString
 	{
 		try
 		{
-			return Long.parseLong(notNull().value());
+			return Long.parseLong(notNull().value().trim());
 		}
 		catch(NumberFormatException e)
 		{
@@ -338,7 +356,18 @@ public interface GetString
 	public default URI asURI()
 	{
 		String s = value();
-		return s != null ? URI.create(s) : null;
+		if (s != null)
+		{
+			try
+			{
+				return new URI(s);
+			}
+			catch (URISyntaxException e)
+			{
+				throw Helper.convertError(this, URI.class.getName(), e);
+			}
+		}
+		return null;
 	}
 
 
