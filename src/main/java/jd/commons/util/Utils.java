@@ -29,19 +29,19 @@ import jd.commons.check.Check;
 public interface Utils
 {
 	/**
-	 * Creates a new array, with the given items prepended.
-	 * @param array an array, if null then the new items are returned
-	 * @param newItems the new items to prepend, if null then the input array is returned
+	 * Returns an array, with the given items prepended. If newItems is null or empty
+	 * then array is returned unchanged.
+	 * @param array an array, not null.
+	 * @param newItems the new items to prepend
 	 * @param<T> the item type
-	 * @return the new array
+	 * @return the result array
 	 */
 	 @SuppressWarnings("unchecked")
 	 public static <T> T[] addFirst(T[] array, T... newItems)
 	{
+		Check.notNull(array, "array");
 		if (isEmpty(newItems))
 			return array;
-		if (isEmpty(array))
-			return newItems;
 		T[] result = (T[])Array.newInstance(array.getClass().getComponentType(), array.length + newItems.length);
 		System.arraycopy(newItems, 0, result, 0, newItems.length);
 		System.arraycopy(array, 0, result, newItems.length, array.length);
@@ -50,19 +50,18 @@ public interface Utils
 
 
 	/**
-	 * Creates a new array, with the given items appended to the end.
-	 * @param array an array, if null or empty then the new items are returned
-	 * @param newItems the new items to append, if null then the input array is returned
+	 * Returns an array, with the given items appended. If newItems is null or empty
+	 * @param array an array, not null.
+	 * @param newItems the new items to append
 	 * @param<T> the item type
-	 * @return the new array
+	 * @return the result array
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T> T[] addLast(T[] array, T... newItems)
 	{
+		Check.notNull(array, "array");
 		if (isEmpty(newItems))
 			return array;
-		if (isEmpty(array))
-			return newItems;
 		T[] result = (T[])Array.newInstance(array.getClass().getComponentType(), array.length + newItems.length);
 		System.arraycopy(array, 0, result, 0, array.length);
 		System.arraycopy(newItems, 0, result, array.length, newItems.length);

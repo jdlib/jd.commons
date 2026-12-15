@@ -29,14 +29,14 @@ public class UtilsTest
 	public void testAddFirst()
 	{
 		String[] array = {"a", "b", "c"};
+		String[] empty = { };
 		String[] newItems = {"1", "2"};
 
-		expectNull(Utils.addFirst(null));
 		expectSame(array, Utils.addFirst(array));
 		expectSame(array, Utils.addFirst(array, (String[])null));
-		expectSame(newItems, Utils.addFirst(null, newItems));
 
 		String[] result = Utils.addFirst(array, newItems);
+		expectThat(Utils.addLast(empty, newItems)).elems("1", "2").not().same(newItems);
 		expectThat(result).elems("1", "2", "a", "b", "c");
 	}
 
@@ -45,15 +45,14 @@ public class UtilsTest
 	public void testAddLast()
 	{
 		String[] array = {"a", "b", "c"};
+		String[] empty = { };
 		String[] newItems = {"1", "2"};
 
-		expectNull(Utils.addLast(null));
 		expectSame(array, Utils.addLast(array));
 		expectSame(array, Utils.addLast(array, (String[])null));
-		expectSame(newItems, Utils.addLast(null, newItems));
 
-		String[] result = Utils.addLast(array, newItems);
-		expectThat(result).elems("a", "b", "c", "1", "2");
+		expectThat(Utils.addLast(empty, newItems)).elems("1", "2").not().same(newItems);
+		expectThat(Utils.addLast(array, "1", "2")).elems("a", "b", "c", "1", "2");
 	}
 
 
