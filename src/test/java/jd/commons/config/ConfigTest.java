@@ -19,6 +19,7 @@ import static jd.commons.io.fluent.IO.*;
 import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Properties;
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -240,6 +241,19 @@ public class ConfigTest
 		expectEqual(pc.getProperties(), pcread1a.getProperties());
 		expectEqual(pc.getProperties(), pcread1b.getProperties());
 		expectEqual(pc.getProperties(), pcread2.getProperties());
+	}
+
+
+	@Test
+	public void testPropsConfigWithDefaults() throws Exception
+	{
+		Properties defaults = new Properties();
+		defaults.setProperty("k","v");
+
+		ConfigActual.of(new PropsConfig(new Properties(defaults)))
+			.get("k", "v")
+			.contains("k", true)
+			.keys("k");
 	}
 
 

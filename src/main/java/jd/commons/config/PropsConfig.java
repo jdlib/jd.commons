@@ -31,6 +31,8 @@ import jd.commons.io.fluent.handler.IOHandler;
 
 /**
  * A Config implementation based on a java.util.Properties object.
+ * Properties can have a default property list that contains default values for any keys not
+ * found in the primary Properties. PropsConfig
  */
 public class PropsConfig extends Config
 {
@@ -59,7 +61,12 @@ public class PropsConfig extends Config
 	@Override
 	protected boolean containsInternal(String key)
 	{
-		return props_.containsKey(key);
+		// Config.contains must check if the config contains a non-null value for a key
+		// Do not use Properties.containsKey for this check:
+		// - it only checks if the backing map contains the key, the value still can be be null
+		// - it does not take default properties into account
+		// therefore use props_.getProperty(key) for the check
+		return getInternal(key) != null;
 	}
 
 
@@ -221,7 +228,7 @@ public class PropsConfig extends Config
 
 	@Override public Stream<String> keys()
 	{
-		return props_.keySet().stream().map(Object::toString);
+		return props_.stringPropertyNames().stream();
 	}
 
 
