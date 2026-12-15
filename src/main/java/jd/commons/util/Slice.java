@@ -88,14 +88,12 @@ public class Slice
 
 
 		/**
-		 * Sets the step value, must not be 0.
+		 * Sets the step value.
 		 * @param value the value
 		 * @return this
 		 */
 		public Builder step(int value)
 		{
-			if (value == 0)
-				throw new IllegalArgumentException("step must not be 0");
 			this.step = value;
 			return this;
 		}
@@ -113,8 +111,6 @@ public class Slice
 
 	public Slice(Integer start, Integer end, Integer step)
 	{
-		if ((step != null) && (step.intValue() == 0))
-			throw new IllegalArgumentException("step must not be 0");
 		this.start = start;
 		this.end = end;
 		this.step = step;
@@ -171,6 +167,9 @@ public class Slice
 			return Indexes.EMPTY;
 
 		int step = this.step != null ? this.step.intValue() : 1;
+		if (step == 0)
+			return Indexes.EMPTY; // RFC 9535: a step 0 selects nothing
+
 		int start = calcStart(len, step);
 		int end = calcEnd(len, step);
 		return indexes(len, start, end, step);

@@ -44,14 +44,9 @@ public class SliceTest
 
 		Slice minus3 = Slice.builder().step(-3).build();
 		expectIndexes(minus3.indexes(10), 9, 6, 3, 0);
-	}
 
-
-	@Test
-	public void testStepReject()
-	{
-		expectThrows(IllegalArgumentException.class, () -> Slice.builder().step(0));
-		expectThrows(IllegalArgumentException.class, () -> new Slice(null, null, 0));
+		Slice zero = Slice.builder().step(0).build();
+		expectIndexes(zero.indexes(10));
 	}
 
 
