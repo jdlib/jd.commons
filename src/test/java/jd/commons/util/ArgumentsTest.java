@@ -35,10 +35,10 @@ public class ArgumentsTest
 		expectEqual(0, args.size());
 
 		args = new Arguments("", "a", null);
-		expectEqual(1, args.size());
+		expectEqual(2, args.size());
 
 		args = new Arguments(Arrays.asList("", "a", null));
-		expectEqual(1, args.size());
+		expectEqual(2, args.size());
 	}
 
 
@@ -68,6 +68,7 @@ public class ArgumentsTest
 		expectTrue(args.hasMore());
 		expectTrue(args.hasMore(1));
 		expectFalse(args.hasMore(2));
+		expectFalse(args.hasMore(Integer.MAX_VALUE));
 		expectEqual(1, args.size());
 		expectEqual(0, args.index());
 		expectThat(args.getAll()).elems("x");

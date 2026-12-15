@@ -32,9 +32,13 @@ import jd.commons.io.fluent.CharSource;
  */
 public class Arguments
 {
+	private final List<String> args_ = new ArrayList<>();
+	private int index_;
+
+
 	/**
 	 * Creates an Arguments object.
-	 * @param args the string arguments passed to the main method
+	 * @param args the string arguments passed to the main method. Null items are ignored.
 	 */
 	public Arguments(String... args)
 	{
@@ -42,7 +46,7 @@ public class Arguments
 		{
 			for (String arg : args)
 			{
-				if (!Utils.isEmpty(arg))
+				if (arg != null)
 					args_.add(arg);
 			}
 		}
@@ -51,7 +55,7 @@ public class Arguments
 
 	/**
 	 * Creates an Arguments object.
-	 * @param args a list of arguments
+	 * @param args a list of arguments. Null items are ignored.
 	 */
 	public Arguments(List<String> args)
 	{
@@ -59,7 +63,7 @@ public class Arguments
 		{
 			for (String arg : args)
 			{
-				if (!Utils.isEmpty(arg))
+				if (arg != null)
 					args_.add(arg);
 			}
 		}
@@ -88,12 +92,14 @@ public class Arguments
 	public Arguments resolveIncludes(String prefix) throws IOException
 	{
 		Check.notNull(prefix, "prefix");
-		return resolveIncludes(prefix, 0, new HashSet<>());
+		resolveIncludes(prefix, new HashSet<>());
+		return this;
 	}
 
 
-	private Arguments resolveIncludes(String prefix, int i, Set<File> seen) throws IOException
+	private void resolveIncludes(String prefix, Set<File> seen) throws IOException
 	{
+		int i = 0;
 		while (i < args_.size())
 		{
 			String arg = args_.get(i);
@@ -111,7 +117,6 @@ public class Arguments
 				args_.addAll(i, includeArgs);
 			}
 		}
-		return this;
 	}
 
 
@@ -146,7 +151,7 @@ public class Arguments
 	public boolean hasMore(int count)
 	{
 		Check.value(count, "count").greater(0);
-		return index_ + count <= args_.size();
+		return count <= args_.size() - index_;
 	}
 
 
@@ -178,21 +183,23 @@ public class Arguments
 
 
 	/**
-	 * @return the remaining arguments.
+	 * Returns the remaining arguments as list.
+	 * @return the list, unmodifiable
 	 * @see #index()
 	 */
 	public List<String> getRemaining()
 	{
-		return args_.subList(index_, args_.size());
+		return Collections.unmodifiableList(args_.subList(index_, args_.size()));
 	}
 
 
 	/**
-	 * @return all arguments.
+	 * Returns all arguments as list.
+	 * @return the list, unmodifiable
 	 */
 	public List<String> getAll()
 	{
-		return args_;
+		return Collections.unmodifiableList(args_);
 	}
 
 
@@ -315,8 +322,4 @@ public class Arguments
 		s.append("arg ").append(msg);
 		return new IllegalArgumentException(s.toString(), cause);
 	}
-
-
-	private final List<String> args_ = new ArrayList<>();
-	private int index_;
 }
