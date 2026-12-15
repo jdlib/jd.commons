@@ -278,8 +278,8 @@ public interface Check
 
 
 	/**
-	 * Returns a CheckSize object which allows to check the CharSequence length.
-	 * @param arg a CharSequence
+	 * Returns a CheckSize object which allows to check the File length.
+	 * @param arg a file
 	 * @param what describes the argument
 	 * @return the CheckSize object
 	 */
@@ -304,10 +304,10 @@ public interface Check
 
 
 	/**
-	 * Returns a CheckLong object which allows to check the length value.
+	 * Returns a CheckSize object which allows to check the length value.
 	 * @param arg a length value. The value is automatically checked to be &gt;= 0.
 	 * @param what describes the argument
-	 * @return the CheckLong object
+	 * @return the CheckSize object
 	 */
 	public static CheckSize length(long arg, String what)
 	{
@@ -506,7 +506,7 @@ public interface Check
 	 * @param arg2 the second argument
 	 * @param<T> the type of the objects
 	 * @return the first argument
-	 * @exception IllegalArgumentException if two values are not equal.
+	 * @exception IllegalArgumentException if two values are equal.
 	 */
 	public static <T> T notEqual(T arg1, T arg2)
 	{
@@ -609,7 +609,7 @@ public interface Check
 	 * Returns a CheckSize object which allows to check the collection size.
 	 * @param arg a Collection
 	 * @param what describes the argument
-	 * @return the CheckLong object
+	 * @return the CheckSize object
 	 */
 	public static CheckSize size(Collection<?> arg, String what)
 	{
@@ -624,7 +624,7 @@ public interface Check
 	 * @param what describes the argument
 	 * @return the CheckSize object
 	 */
-	public static CheckLong size(Map<?,?> arg, String what)
+	public static CheckSize size(Map<?,?> arg, String what)
 	{
 		notNull(arg, what);
 		return size(arg.size(), what, true);

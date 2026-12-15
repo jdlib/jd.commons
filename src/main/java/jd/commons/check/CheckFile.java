@@ -32,7 +32,7 @@ public class CheckFile
 	 */
 	protected CheckFile(File file, String what)
 	{
-		file_ = Check.notNull(file, "file");
+		file_ = Check.notNull(file, what != null ? what : "file");
 		what_ = what;
 	}
 

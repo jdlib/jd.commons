@@ -38,7 +38,7 @@ public class CheckPath
 	{
 		path_ 		= Check.notNull(path, "path");
 		what_ 		= what;
-		options_	= options;
+		options_	= options != null ? options : new LinkOption[0];
 	}
 
 

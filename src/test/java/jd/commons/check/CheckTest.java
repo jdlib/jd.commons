@@ -94,6 +94,8 @@ public class CheckTest
 		failCheck(() -> Check.file(INVALID_FILE).exists(true), INVALID_FILE.getAbsolutePath() + " does not exist");
 		failCheck(() -> Check.file(SOME_FILE, "f").isDir(), "f " + SOME_FILE.getAbsolutePath() + " is not a directory");
 		failCheck(() -> Check.file(SOME_FILE).exists(false), SOME_FILE.getAbsolutePath() + " exists");
+		failCheck(() -> Check.file(null), "file is null");
+		failCheck(() -> Check.file(null, "config"), "config is null");
 	}
 
 
