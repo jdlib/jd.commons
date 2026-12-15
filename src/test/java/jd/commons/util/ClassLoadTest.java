@@ -89,4 +89,30 @@ public class ClassLoadTest
 			System.out.println(System.getProperty("does-not-exist").length());
 		}
 	}
+
+
+	@Test
+	public void testUsing() throws Exception
+	{
+		ClassLoader ctxtloader = Thread.currentThread().getContextClassLoader();
+		Thread.currentThread().setContextClassLoader(new MyClassLoader());
+		try
+		{
+			expectSame(String.class, ClassLoad.forName("java.lang.String").get());
+		}
+		finally
+		{
+			Thread.currentThread().setContextClassLoader(ctxtloader);
+		}
+	}
+
+
+
+	private static class MyClassLoader extends ClassLoader
+	{
+		private MyClassLoader()
+		{
+			super(ClassLoad.class.getClassLoader());
+		}
+	}
 }

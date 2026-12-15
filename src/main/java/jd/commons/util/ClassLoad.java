@@ -26,7 +26,7 @@ public class ClassLoad<T>
 {
 	protected final String className_;
 	protected Class<T> derivedFrom_;
-	protected ClassLoader classLoader_ = ClassLoad.class.getClassLoader();
+	protected ClassLoader classLoader_;
 	protected boolean initialize_ = true;
 
 
@@ -97,7 +97,7 @@ public class ClassLoad<T>
 	@SuppressWarnings("unchecked")
 	public Class<? extends T> get() throws ClassNotFoundException
 	{
-		Class<?> raw = Class.forName(className_, initialize_, classLoader_);
+		Class<?> raw = Class.forName(className_, initialize_, resolveClassLoader());
 		return derivedFrom_ != null ?
 			Check.derivedFrom(raw, derivedFrom_) :
 			(Class<T>)raw;
@@ -135,5 +135,23 @@ public class ClassLoad<T>
 		{
 			throw converter.apply(e);
 		}
+	}
+
+
+	private ClassLoader resolveClassLoader()
+	{
+		ClassLoader loader = classLoader_;
+
+		if (loader == null)
+		{
+			loader = Thread.currentThread().getContextClassLoader();
+			if (loader == null)
+			{
+				loader = ClassLoad.class.getClassLoader();
+				if (loader == null)
+					loader = ClassLoader.getSystemClassLoader();
+			}
+		}
+		return loader;
 	}
 }
