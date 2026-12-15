@@ -20,6 +20,7 @@ import java.nio.charset.Charset;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.ByteTarget;
 import jd.commons.io.fluent.CharTarget;
+import jd.commons.io.lib.OpenOutputStream;
 
 
 public class EncodeHandler<R,E extends Exception> extends IOHandler<ByteTarget,OutputStream,R,E>
@@ -45,7 +46,12 @@ public class EncodeHandler<R,E extends Exception> extends IOHandler<ByteTarget,O
 	@Override
 	public R runDirect(OutputStream out) throws E
 	{
-		return charHandler_.runDirect(new OutputStreamWriter(out, charset_));
+		// the obvious implementation would be
+		//     charHandler_.runDirect(new OutputStreamWriter(out, charset_));
+		// but charHandler_.runDirect does not close the provided OutputStream but only flushes it
+		// and OutputStreamWriter.flush does not write a pending high surrogate, only close() does
+		// there wrap in a OpenOutputStream and forward to the closing runSupplier
+		return runSupplier(() -> new OpenOutputStream(out));
 	}
 
 

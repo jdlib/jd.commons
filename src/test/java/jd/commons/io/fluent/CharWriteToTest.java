@@ -27,6 +27,8 @@ import jd.commons.util.UncheckedException;
 public class CharWriteToTest
 {
 	private static final String AUML = "\u00E4";
+
+
 	@Test
 	public void testCountChars() throws Exception
 	{
@@ -36,6 +38,14 @@ public class CharWriteToTest
 		expectEqual(1, cs.write().countChars().to(Chars.toNull())); // coverage for CharTarget
 		expectEqual(2, cs.write().asUtf8().countBytes().toNull());
 		expectEqual(2, cs.write().countChars().asUtf8().countBytes().toNull());
+	}
+
+
+	// see jd.commons.io.fluent.handler.EncodeHandler#runDirect
+	@Test
+	public void testEncodeFlushesHighSurrogate() throws Exception
+	{
+		expectThat(Chars.fromString("a\uD83D").write().asUtf8().toByteArray()).elems((byte)97, (byte)63);
 	}
 
 
