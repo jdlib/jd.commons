@@ -183,13 +183,43 @@
 									<version>3.9</version>
 								</requireMavenVersion>
 								<bannedDependencies>
-									<message>jd.commons must not have runtime dependencies</message>
+									<message>jd.commons must not have runtime
+										dependencies</message>
 									<excludes>
 										<exclude>*:*:*:*:compile</exclude>
 										<exclude>*:*:*:*:runtime</exclude>
 									</excludes>
 								</bannedDependencies>
 							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>3.5.0</version>
+				<executions>
+					<execution>
+						<id>copy-license-to-jar</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>
+								${project.build.outputDirectory}/META-INF
+							</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${project.basedir}</directory>
+									<includes>
+										<include>LICENSE</include>
+										<include>NOTICE</include>
+									</includes>
+									<filtering>false</filtering>
+								</resource>
+							</resources>
 						</configuration>
 					</execution>
 				</executions>
