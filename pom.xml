@@ -163,6 +163,7 @@
 						<manifestEntries>
 							<Url>${project.url}</Url>
 							<Implementation-Version>${project.version}</Implementation-Version>
+							<Automatic-Module-Name>jd.commons</Automatic-Module-Name>
 						</manifestEntries>
 						<addMavenDescriptor>false</addMavenDescriptor>
 					</archive>
