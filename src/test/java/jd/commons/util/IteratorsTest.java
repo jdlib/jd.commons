@@ -30,12 +30,15 @@ public class IteratorsTest
 	public void testOfArray()
 	{
 		String[] array = { "a", "b", "c" };
+		expectFalse(Iterators.of((String[])null).hasNext());
 		expectThat(toList(Iterators.of(array))).elems(array);
 		expectThat(toList(Iterators.of(array, 1, 2))).elems("b");
 
-		expectError(() -> Iterators.of().next()).isA(NoSuchElementException.class);
-
-		expectFalse(Iterators.of((String[])null).hasNext());
+		expectError(() -> Iterators.of().next())
+			.isA(NoSuchElementException.class);
+		expectError(() -> Iterators.of(array, 1, 5).next())
+			.isA(IllegalArgumentException.class)
+			.message("index end is 5 >= length 3");
 	}
 
 

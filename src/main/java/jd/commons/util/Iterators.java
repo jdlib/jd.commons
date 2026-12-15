@@ -38,24 +38,27 @@ public interface Iterators
 	/**
 	 * @param array the array
 	 * @param <T> the element type
-	 * @return an Iterator for an array.
+	 * @return an Iterator for the array. If the array is null an empty iterator is returned.
 	 */
 	@SafeVarargs
 	public static <T> Iterator<T> of(T... array)
 	{
-		return of(array, 0, array != null ? array.length : 0);
+		return array == null ? empty() : new ArrayIt<>(array, 0, array.length);
 	}
 
 
 	/**
-	 * @return an Iterator for an array slice.
-	 * @param array an array
+	 * @return an Iterator for an array slice. If the array is null, an empty iterator is returned
+	 * @param array an array, must not be null
 	 * @param start the start index
 	 * @param end the end index.
 	 * @param <T> the element type
 	 */
 	public static <T> Iterator<T> of(T[] array, int start, int end)
 	{
+		Check.notNull(array, "array");
+		Check.index(start, "start").validFor(array).lessEq(end);
+		Check.index(end, "end").validFor(array);
 		return new ArrayIt<>(array, start, end);
 	}
 
