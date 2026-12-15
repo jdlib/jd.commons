@@ -27,6 +27,7 @@ public class ClassLoad<T>
 	protected final String className_;
 	protected Class<T> derivedFrom_;
 	protected ClassLoader classLoader_ = ClassLoad.class.getClassLoader();
+	protected boolean initialize_ = true;
 
 
 	/**
@@ -73,15 +74,30 @@ public class ClassLoad<T>
 
 
 	/**
+	 * Sets if the static initializers in the loaded class should be run.
+	 * The default is true.
+	 * @param value the value
+	 * @return this
+	 * @see Class#forName(String, boolean, ClassLoader)
+	 */
+	public ClassLoad<T> runStaticInitializers(boolean value)
+	{
+		initialize_ = value;
+		return this;
+	}
+
+
+	/**
 	 * Loads and returns the specified class.
 	 * @return the class
 	 * @throws ClassNotFoundException if the class was not found
 	 * @throws IllegalArgumentException if the class is not derived from the given superClass.
+	 * @see Class#forName(String, boolean, ClassLoader)
 	 */
 	@SuppressWarnings("unchecked")
 	public Class<? extends T> get() throws ClassNotFoundException
 	{
-		Class<?> raw = classLoader_.loadClass(className_);
+		Class<?> raw = Class.forName(className_, initialize_, classLoader_);
 		return derivedFrom_ != null ?
 			Check.derivedFrom(raw, derivedFrom_) :
 			(Class<T>)raw;

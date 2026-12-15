@@ -28,6 +28,8 @@ public class ClassLoadTest
 
 		expectError(() -> ClassLoad.forName("x").get())
 			.isA(ClassNotFoundException.class);
+
+		expectSame(String[].class, ClassLoad.forName("[Ljava.lang.String;").get());
 	}
 
 
@@ -68,5 +70,23 @@ public class ClassLoadTest
 			.derivedFrom(getClass()).get())
 			.isA(IllegalArgumentException.class)
 			.message("java.lang.String is not derived from " + getClass().getName());
+	}
+
+
+	@Test
+	public void testRunStaticInitializers() throws Exception
+	{
+		expectThat(ClassLoad.forName(getClass().getName() + "$Dangerous").runStaticInitializers(false).get())
+			.name().endsWith("Dangerous");
+	}
+
+
+	@SuppressWarnings("unused")
+	private static class Dangerous
+	{
+		static
+		{
+			System.out.println(System.getProperty("does-not-exist").length());
+		}
 	}
 }
