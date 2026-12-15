@@ -69,7 +69,7 @@ public class CharWriteData<R,E extends Exception>
 
 
 	/**
-	 * Writes the given CharSequence as lines to the target. <code>System.lineSeparator()<code>
+	 * Writes the given CharSequence as lines to the target. <code>System.lineSeparator()</code>
 	 * is used as line separator
 	 * @param lines the lines, not null
 	 * @return the write result
