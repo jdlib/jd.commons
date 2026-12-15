@@ -17,7 +17,10 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static java.io.Writer.*;
 import static jd.commons.io.fluent.IO.*;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.lib.OpenWriter;
 import jd.commons.util.Holder;
@@ -73,9 +76,15 @@ public class CharWriteToTest
 	@Test
 	public void testToAppendable() throws Exception
 	{
-		StringBuilder sb = new StringBuilder();
+		Appendable sb = new StringBuilder();
 		Chars.fromString("a").write().to(sb);
 		expectEqual("a", sb.toString());
+
+		// make sure that to(Appendable) flushes and closes correctly
+		ByteArrayOutputStream sink = new ByteArrayOutputStream();
+		Appendable ps = new PrintStream(new BufferedOutputStream(sink), false);
+		IO.Chars.fromString("hello").write().to(ps);
+		expectEqual(5, sink.size());
 	}
 
 

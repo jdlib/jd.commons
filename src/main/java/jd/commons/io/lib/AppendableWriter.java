@@ -13,6 +13,8 @@
 package jd.commons.io.lib;
 
 
+import java.io.Closeable;
+import java.io.Flushable;
 import java.io.IOException;
 import java.io.Writer;
 import jd.commons.check.Check;
@@ -23,7 +25,7 @@ import jd.commons.check.Check;
  */
 public class AppendableWriter extends Writer
 {
-    private final Appendable appendable_;
+	private final Appendable appendable_;
 
 
 	/**
@@ -115,20 +117,39 @@ public class AppendableWriter extends Writer
 
 
 	/**
-	 * Does nothing.
+	 * Forwards to the appendable if it implements Flushable.
 	 */
 	@Override
 	public void flush() throws IOException
 	{
+		if (appendable_ instanceof Flushable)
+			((Flushable)appendable_).flush();
 	}
 
 
 	/**
-	 * Does nothing.
+	 * Forwards to the appendable if it implements Closeable or Autocloseable.
 	 */
 	@Override
 	public void close() throws IOException
 	{
+		if (appendable_ instanceof Closeable)
+			((Closeable)appendable_).close();
+		else if (appendable_ instanceof AutoCloseable)
+		{
+			try
+			{
+				((AutoCloseable)appendable_).close();
+			}
+			catch (RuntimeException | IOException e)
+			{
+				throw e;
+			}
+			catch (Exception e)
+			{
+				throw new IOException(e);
+			}
+		}
 	}
 
 
