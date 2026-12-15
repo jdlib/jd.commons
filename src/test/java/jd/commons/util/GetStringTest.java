@@ -59,11 +59,12 @@ public class GetStringTest
 	}
 
 
-	@Test public void testAsClass()
+	@Test public void testAsClass() throws Exception
 	{
 		expectNull(of(null).asClass(CharSequence.class));
 		expectSame(String.class, of("java.lang.String", "type").asClass(CharSequence.class));
 		expectIAE(() -> of("java.xxx", "type").asClass(CharSequence.class), "type \"java.xxx\" can't be converted to Class");
+		expectSame(String.class, of("java.lang.String", "type").asClass().get());
 	}
 
 

@@ -180,7 +180,7 @@ public interface GetString
 
 
 	/**
-	 * Interprets the value as class name and returns the class
+	 * Interprets the value as class name and returns the class.
 	 * @param superClass a super class of the class.
 	 * @param <T> the superclass type
 	 * @return the class
@@ -196,6 +196,16 @@ public interface GetString
 		{
 			throw Helper.convertError(this, "Class", e);
 		}
+	}
+
+
+	/**
+	 * Interprets the value as class name and returns a ClassLoad object for that name.
+	 * @return the ClassLoad builder
+	 */
+	public default ClassLoad<?> asClass()
+	{
+		return ClassLoad.forName(notNull().value());
 	}
 
 
