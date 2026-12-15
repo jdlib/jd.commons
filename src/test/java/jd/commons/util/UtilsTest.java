@@ -312,13 +312,6 @@ public class UtilsTest
 
 
 	@Test
-	public void testToArray()
-	{
-		expectThat(Utils.toArray("a")).elems("a");
-	}
-
-
-	@Test
 	public void testStringCollToStringArray()
 	{
 		expectThat(Utils.toArray((Collection<String>)null)).empty();

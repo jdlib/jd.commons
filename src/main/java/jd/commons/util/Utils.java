@@ -623,18 +623,6 @@ public interface Utils
 
 
 	/**
-	 * @return the provided items as array.
-	 * @param <T> the item type
-	 * @param items the items
-	 */
-	@SafeVarargs
-	public static <T> T[] toArray(T... items)
-	{
-		return items;
-	}
-
-
-	/**
 	 * @return the collection as an array or an empty String array if the collection is null.
 	 * @param coll a collection
 	 */
