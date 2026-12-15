@@ -13,13 +13,13 @@ public class SliceTest
 	@Test
 	public void testStart()
 	{
-		Slice start0 = Slice.build().create();
+		Slice start0 = Slice.builder().build();
 		expectIndexes(start0.indexes(3), 0, 1, 2);
 
-		Slice start1 = Slice.build().start(1).create();
+		Slice start1 = Slice.builder().start(1).build();
 		expectIndexes(start1.indexes(3), 1, 2);
 
-		Slice startNeg = Slice.build().start(-3).create();
+		Slice startNeg = Slice.builder().start(-3).build();
 		expectIndexes(startNeg.indexes(5), 2, 3, 4);
 	}
 
@@ -27,7 +27,7 @@ public class SliceTest
 	@Test
 	public void testEnd()
 	{
-		Slice end4 = Slice.build().end(4).create();
+		Slice end4 = Slice.builder().end(4).build();
 		expectIndexes(end4.indexes(3), 0, 1, 2);
 		expectIndexes(end4.indexes(5), 0, 1, 2, 3);
 	}
@@ -36,13 +36,13 @@ public class SliceTest
 	@Test
 	public void testStep()
 	{
-		Slice plus2 = Slice.build().step(2).create();
+		Slice plus2 = Slice.builder().step(2).build();
 		expectIndexes(plus2.indexes(5), 0, 2, 4);
 
-		Slice revert = Slice.build().step(-1).create();
+		Slice revert = Slice.builder().step(-1).build();
 		expectIndexes(revert.indexes(5), 4, 3, 2, 1, 0);
 
-		Slice minus3 = Slice.build().step(-3).create();
+		Slice minus3 = Slice.builder().step(-3).build();
 		expectIndexes(minus3.indexes(10), 9, 6, 3, 0);
 	}
 
@@ -50,7 +50,7 @@ public class SliceTest
 	@Test
 	public void testStepReject()
 	{
-		expectThrows(IllegalArgumentException.class, () -> Slice.build().step(0));
+		expectThrows(IllegalArgumentException.class, () -> Slice.builder().step(0));
 		expectThrows(IllegalArgumentException.class, () -> new Slice(null, null, 0));
 	}
 
@@ -58,7 +58,7 @@ public class SliceTest
 	@Test
 	public void testApplyToList()
 	{
-		Slice slice = Slice.build().start(1).create();
+		Slice slice = Slice.builder().start(1).build();
 		expectEqual(List.of("b", "c"), slice.applyTo(List.of("a", "b", "c")));
 	}
 
@@ -66,7 +66,7 @@ public class SliceTest
 	@Test
 	public void testApplyToArray()
 	{
-		Slice slice = Slice.build().end(2).create();
+		Slice slice = Slice.builder().end(2).build();
 		expectThat(slice.applyTo("a", "b", "c")).elems("a", "b");
 	}
 
@@ -75,20 +75,20 @@ public class SliceTest
 	public void testIndexesEmpty()
 	{
 		// invalid len
-		expectIndexesEmpty(Slice.build().end(2).create(), -1);
+		expectIndexesEmpty(Slice.builder().end(2).build(), -1);
 
 		// step > 0: start >= end
-		expectIndexesEmpty(Slice.build().start(3).end(3).create(), 12);
+		expectIndexesEmpty(Slice.builder().start(3).end(3).build(), 12);
 
 		// step < 0: start <= end
-		expectIndexesEmpty(Slice.build().start(3).end(3).step(-1).create(), 12);
+		expectIndexesEmpty(Slice.builder().start(3).end(3).step(-1).build(), 12);
 	}
 
 
 	@Test
 	public void testForEachInt()
 	{
-		Slice.Indexes indexes = Slice.build().create().indexes(5);
+		Slice.Indexes indexes = Slice.builder().build().indexes(5);
 		StringBuilder s = new StringBuilder();
 		indexes.forEach(n -> s.append(n));
 		expectEqual("01234", s.toString());
@@ -107,21 +107,21 @@ public class SliceTest
 	@Test
 	public void testToString()
 	{
-		expectToString(":", Slice.build());
-		expectToString("1:", Slice.build().start(1));
-		expectToString("1:2", Slice.build().start(1).end(2));
-		expectToString("1:5:2", Slice.build().start(1).end(5).step(2));
+		expectToString(":", Slice.builder());
+		expectToString("1:", Slice.builder().start(1));
+		expectToString("1:2", Slice.builder().start(1).end(2));
+		expectToString("1:5:2", Slice.builder().start(1).end(5).step(2));
 	}
 
 
 	@Test
 	public void testEqualsHashCode()
 	{
-		Slice start0 = Slice.build().start(0).create();
-		Slice end1 = Slice.build().end(1).create();
-		Slice step2 = Slice.build().step(2).create();
-		Slice start0End1 = Slice.build().start(0).end(1).create();
-		Slice start0Step2 = Slice.build().start(0).step(2).create();
+		Slice start0 = Slice.builder().start(0).build();
+		Slice end1 = Slice.builder().end(1).build();
+		Slice step2 = Slice.builder().step(2).build();
+		Slice start0End1 = Slice.builder().start(0).end(1).build();
+		Slice start0Step2 = Slice.builder().start(0).step(2).build();
 
 		expectEqual(start0, start0);
 		expectEqual(end1, end1);
@@ -145,7 +145,7 @@ public class SliceTest
 
 	private static void expectToString(String expected, Slice.Builder builder)
 	{
-		expectEqual(expected, builder.create().toString());
+		expectEqual(expected, builder.build().toString());
 	}
 
 

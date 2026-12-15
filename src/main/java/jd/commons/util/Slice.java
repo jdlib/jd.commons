@@ -47,7 +47,7 @@ public class Slice
 	/**
 	 * @return a Builder to build a Slice.
 	 */
-	public static Builder build()
+	public static Builder builder()
 	{
 		return new Builder();
 	}
@@ -101,7 +101,10 @@ public class Slice
 		}
 
 
-		public Slice create()
+		/**
+		 * @return the new Slice
+		 */
+		public Slice build()
 		{
 			return new Slice(start, end, step);
 		}
