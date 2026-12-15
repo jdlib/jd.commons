@@ -123,7 +123,7 @@
  *
  * // accessing values by their prefixed key
  * Config config = ...
- * Config someConfig = config.prefix("some");
+ * Config someConfig = config.prefix("some.");
  * String v1 = someConfig.get("v1").value()
  * String v2 = someConfig.get("v2").value()
  * </code></pre>
