@@ -1111,10 +1111,9 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * @return if this path is a symbolic link.
-	 * @throws IOException if an I/O error occurs
 	 * @see Files#isSymbolicLink(Path)
 	 */
-	public boolean isSymbolicLink() throws IOException
+	public boolean isSymbolicLink()
 	{
 		return Files.isSymbolicLink(path_);
 	}
@@ -1311,10 +1310,9 @@ public class FilePath implements Comparable<FilePath>
 	/**
 	 * @return if the path does not exists
 	 * @param options indicating how symbolic links are handled
-	 * @throws IOException if an I/O error occurs
 	 * @see Files#notExists(Path, LinkOption...)
 	 */
-	public boolean notExists(LinkOption... options) throws IOException
+	public boolean notExists(LinkOption... options)
 	{
 		return Files.notExists(path_, options);
 	}
