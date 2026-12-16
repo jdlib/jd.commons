@@ -29,8 +29,8 @@ public class GetStringTest
 	public void testAsBoolean()
 	{
 		expectTrue(of("true").asBoolean());
-		expectFalse(of("false").asBoolean());
-		expectTrue(of("true").asBooleanOr(false));
+		expectFalse(of("false ").asBoolean());
+		expectTrue(of(" true").asBooleanOr(false));
 		expectFalse(of(null).asBooleanOr(false));
 		expectIAE(() -> of("a").asBoolean(), "\"a\" can't be converted to boolean (true/false)");
 	}
@@ -87,7 +87,7 @@ public class GetStringTest
 	@Test public void testAsEnum()
 	{
 		expectNull(of(null).asEnum(AccessMode.class));
-		expectSame(AccessMode.READ, of(AccessMode.READ.name()).asEnum(AccessMode.class));
+		expectSame(AccessMode.READ, of(" READ ").asEnum(AccessMode.class));
 		expectIAE(() -> of("xyz").asEnum(AccessMode.class), "\"xyz\" can't be converted to java.nio.file.AccessMode");
 	}
 
