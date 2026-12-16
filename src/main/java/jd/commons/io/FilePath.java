@@ -1666,10 +1666,6 @@ public class FilePath implements Comparable<FilePath>
 	}
 
 
-	// TODO toSource(options)
-	// TODO toTarget(options)
-
-
 	/**
 	 * @return a String to represent this path.
 	 * @see Path#toString()
@@ -1694,7 +1690,6 @@ public class FilePath implements Comparable<FilePath>
 		}
 
 
-		// TODO
 		@Override
 		public FilePath to(FilePath path) throws IOException
 		{
