@@ -716,7 +716,8 @@ public class FilePath implements Comparable<FilePath>
 	/**
 	 * Initiates a copy operation of this FilePath.
 	 * @param options specifying how the copy should be done
-	 * @return a builder to choose the target of where to copy this FilePath.
+	 * @return a builder to choose the target of where to copy this FilePath. If the target equals this filepath
+	 * 		the copy action is skipped.
 	 * @see Files#copy(Path, Path, CopyOption...)
 	 */
 	@CheckReturnValue
@@ -727,7 +728,8 @@ public class FilePath implements Comparable<FilePath>
 			@Override
 			protected void execute(FilePath target) throws IOException
 			{
-				Files.copy(path_, target.path_, options);
+				if (!path_.equals(target.path_))
+					Files.copy(path_, target.path_, options);
 			}
 		};
 	}

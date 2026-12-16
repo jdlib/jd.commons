@@ -225,7 +225,7 @@ public class FilePathTest
 
 
 	@Test
-	public void testCopyMove(@TempDir File tempDir) throws Exception
+	public void testCopy(@TempDir File tempDir) throws Exception
 	{
 		FilePath root = FilePath.of(tempDir);
 		FilePath file = root.resolve("file.txt");
@@ -236,11 +236,24 @@ public class FilePathTest
 		expectEqual(3, copy.size());
 		expectEqual(root, copy.getParent());
 
-		// move
-		FilePath move = copy.move().toSibling("move.txt");
+		// copy to itself is a noop
+		long size = file.size();
+		FilePath self = file.copy().to(file);
+		expectEqual(size, self.size());
+	}
+
+
+	@Test
+	public void testMove(@TempDir File tempDir) throws Exception
+	{
+		FilePath root = FilePath.of(tempDir);
+		FilePath file = root.resolve("file.txt");
+		file.write().asUtf8().string("abc");
+
+		FilePath move = file.move().toSibling("move.txt");
 		expectEqual(3, move.size());
 		expectEqual(root, move.getParent());
-		expectFalse(copy.exists());
+		expectFalse(file.exists());
 
 		// delete
 		move.delete();
