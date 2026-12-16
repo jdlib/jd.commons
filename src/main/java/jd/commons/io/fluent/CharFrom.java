@@ -31,10 +31,10 @@ import jd.commons.util.function.XSupplier;
  *     of these methods forward them to {@link #from(Reader)} or {@link #from(CharSource)}
  * </ul>
  * The return value computed from the Reader or CharSource depends on the implementation.
- * @param<T> the result type
+ * @param<R> the result type
  * @param<E> the exception thrown by the CharFrom methods
  */
-public interface CharFrom<T,E extends Exception>
+public interface CharFrom<R,E extends Exception>
 {
 	/**
 	 * Accepts a CharSource.
@@ -42,7 +42,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public T from(CharSource source) throws E;
+	public R from(CharSource source) throws E;
 
 
 	/**
@@ -51,7 +51,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public T from(Reader reader) throws E;
+	public R from(Reader reader) throws E;
 
 
 	/**
@@ -60,7 +60,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public default T from(char... chars) throws E
+	public default R from(char... chars) throws E
 	{
 		Check.notNull(chars, "chars");
 		// don't call "from(new CharArrayReader(s))", but create a CharFrom which
@@ -75,7 +75,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public default T fromString(String s) throws E
+	public default R fromString(String s) throws E
 	{
 		Check.notNull(s, "s");
 		// don't call "from(new StringReader(s))", but create a CharFrom with
@@ -90,7 +90,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public default T from(Clob clob) throws E
+	public default R from(Clob clob) throws E
 	{
 		Check.notNull(clob, "clob");
 		return fromSupplier(clob::getCharacterStream);
@@ -105,7 +105,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public default T from(Clob clob, long pos, long length) throws E
+	public default R from(Clob clob, long pos, long length) throws E
 	{
 		Check.notNull(clob, "clob");
 		Check.value(pos, "pos").greaterEq(1);
@@ -120,7 +120,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public default T fromError(Object e) throws E
+	public default R fromError(Object e) throws E
 	{
 		return fromSupplier(IOHelper.getThrowsIOorRTException(e));
 	}
@@ -132,7 +132,7 @@ public interface CharFrom<T,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public default T fromSupplier(XSupplier<? extends Reader,?> supplier) throws E
+	public default R fromSupplier(XSupplier<? extends Reader,?> supplier) throws E
 	{
 		Check.notNull(supplier, "supplier");
 		return from(new GenericCharSource<>(supplier));
