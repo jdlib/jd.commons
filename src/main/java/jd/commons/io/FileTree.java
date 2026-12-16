@@ -346,6 +346,12 @@ public class FileTree implements Cloneable
 	}
 
 
+	/**
+	 * Allows to copy the FileTree. It returns a FileTarget object to specify the target location
+	 * and then copies the tre, obying filters, to the new location.
+	 * @param options copy options
+	 * @return the FileTarget builder
+	 */
 	public FileTarget copy(CopyOption... options)
 	{
 		return new FileTreeTarget()
