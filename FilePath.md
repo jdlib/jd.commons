@@ -45,7 +45,7 @@ Accessing children:
 Open streams to read or write the file content:
 
 	InputStream in = file.open().inputStream();
-	OutputStream in = file.open().append().outputStream();
+	OutputStream out = file.open().append().outputStream();
 	BufferedReader br = file.open().asUtf8().bufferedReader();
 	
 Directly read and write file content:

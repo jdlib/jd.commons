@@ -16,9 +16,9 @@
  * which are allowed to throw checked exceptions. All of these checked counterparts
  * have an additional parameter type to specify the type of thrown Exceptions:
  * <pre><code>
- * import from java.io.*;
- * import from java.sql.*;
- * import from jd.commons.util.function.*;
+ * import java.io.*;
+ * import java.sql.*;
+ * import jd.commons.util.function.*;
  *
  * XFunction&lt;File,InputStream,IOException&gt; fopen = FileInputStream::new;
  * XPredicate&lt;ResultSet,SQLException&gt;hasNext = ResultSet::next;

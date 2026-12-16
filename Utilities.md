@@ -35,7 +35,7 @@ a [slice operator](https://www.rfc-editor.org/rfc/rfc9535#name-array-slice-selec
 
 	import jd.commons.util.Slice;
 	
-	Slice slice = Slice.build().start(5).end(1).step(-2).create();
+	Slice slice = Slice.builder().start(5).end(1).step(-2).build();
 	List<String> input = ...
 	List<String> sliced = slice.applyTo(input);
 
@@ -46,9 +46,10 @@ allows to process command-line arguments passed to the `main` method:
 
 	import jd.commons.util.Arguments;
 	
-	Arguments args = new Arguments();
-	boolean showHelp = args.consumeAny("-?", "-h", "--help");
-	File inputFile = args.next("inputFile").notNull().asFile();
+	String[] args = ...
+	Arguments arguments = new Arguments(args);
+	boolean showHelp = arguments.consumeAny("-?", "-h", "--help");
+	File inputFile = arguments.next("inputFile").notNull().asFile();
 	
 ## jd.commons.util.Unbox
 
