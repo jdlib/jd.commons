@@ -13,9 +13,10 @@
 package jd.commons.util;
 
 
-import static jd.commons.io.fluent.IO.*;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -24,7 +25,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.CharSource;
 
 
 /**
@@ -112,7 +112,7 @@ public class Arguments
 					throw new IllegalArgumentException("circular inclusion of file " + file);
 				seen.add(file);
 
-				List<String> includeArgs = readIncludeArgs(Bytes.from(file).asUtf8());
+				List<String> includeArgs = readIncludeArgs(file);
 				args_.remove(i);
 				args_.addAll(i, includeArgs);
 			}
@@ -120,12 +120,13 @@ public class Arguments
 	}
 
 
-	private List<String> readIncludeArgs(CharSource source) throws IOException
+	private List<String> readIncludeArgs(File file) throws IOException
 	{
 		List<String> result = new ArrayList<>();
-		for (String line : source.read().lines().trim().removeBlank().toList())
+		List<String> lines = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
+		for (String line : lines)
 		{
-			if (!line.startsWith("#"))
+			if (!Utils.isBlank(line) && !line.startsWith("#"))
 			{
 				String[] args = line.split("\\s+");
 				Collections.addAll(result, args);
