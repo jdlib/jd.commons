@@ -118,6 +118,9 @@ public class ConfigTest
 			.get("c", "c3")
 			.toString("Config[map | map | map]")
 			.keys("a", "b", "c");
+
+		ConfigActual.of(Config.concat())
+			.keys();
 	}
 
 

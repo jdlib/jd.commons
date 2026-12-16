@@ -76,8 +76,8 @@ class ConcatConfig extends Config
 	@Override
 	public Stream<String> keys()
 	{
-		Stream<String> keys = configs_[0].keys();
-		for (int i=1; i<configs_.length; i++)
+		Stream<String> keys = Stream.empty();
+		for (int i=0; i<configs_.length; i++)
 			keys = Stream.concat(keys, configs_[i].keys());
 		return keys.distinct();
 	}
