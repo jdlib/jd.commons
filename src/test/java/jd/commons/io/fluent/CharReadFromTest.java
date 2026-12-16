@@ -13,12 +13,16 @@
 package jd.commons.io.fluent;
 
 
+import static deepdive.ExpectStatic.*;
+import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.Reader;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.fluent.handler.IOHandler;
+import jd.commons.util.UncheckedException;
 
 
 public class CharReadFromTest
@@ -36,20 +40,27 @@ public class CharReadFromTest
 		@Override
 		public String runDirect(Reader arg) throws Exception
 		{
-			return "x";
+			return arg.getClass().getName();
 		}
 	};
 	private static final CharReadFrom<String,Exception> FROM = new CharReadFrom<>(HANDLER);
 
 
 	@Test
-	public void testCoverage() throws Exception
+	public void test() throws Exception
 	{
-		FROM.from(Chars.fromString("a"));
-		FROM.from(Reader.nullReader());
-		FROM.silent();
-		FROM.throwing(SQLException::new);
-		FROM.unchecked();
-		FROM.wrap(BufferedReader::new);
+		expectEqual("java.io.StringReader", FROM.from(Chars.fromString("a")));
+		expectEqual("java.io.Reader$1", FROM.from(Reader.nullReader()));
+		expectEqual("java.io.BufferedReader", FROM.wrap(BufferedReader::new).fromString("a"));
+
+		IOException ioe = new IOException();
+		CharSource throwingSource = () -> { throw ioe;};
+		expectSame(ioe, FROM.silent().from(throwingSource));
+		expectError(() -> FROM.throwing(SQLException::new).from(throwingSource))
+			.isA(SQLException.class)
+			.cause(ioe);
+		expectError(() -> FROM.unchecked().from(throwingSource))
+			.isA(UncheckedException.class)
+			.cause(ioe);
 	}
 }
