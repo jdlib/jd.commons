@@ -19,7 +19,7 @@ import jd.commons.check.Check;
 
 
 /**
- * FilterOutputStream2 is OutputStream which forwards all method calls
+ * ProxyOutputStream is OutputStream which forwards all method calls
  * to another OutputStream. Subclasses of this class
  * may override some of the methods to provide additional functionality.
  * This class is similar to java.io.FilterOutputStream with these differences:
@@ -27,11 +27,11 @@ import jd.commons.check.Check;
  * <li>In order to modify write calls you need to override both {@link #write(int)}
  *     and {@link #write(byte[], int, int)} (whereas java.io.FilterOutputStream
  *     allows to intercept all write calls by only overriding write(int)).
- * <li>FilterOutputStream2 does not track if the stream was already closed. All calls to {@link #close()}
+ * <li>ProxyOutputStream does not track if the stream was already closed. All calls to {@link #close()}
  * 		are forwarded to the wrapped OutputStream.
  * </ul>
  */
-public class FilterOutputStream2 extends OutputStream
+public class ProxyOutputStream extends OutputStream
 {
 	/**
 	 * The underlying output stream to be filtered.
@@ -40,10 +40,10 @@ public class FilterOutputStream2 extends OutputStream
 
 
 	/**
-	 * Creates a FilterOutputStream2.
+	 * Creates a ProxyOutputStream.
 	 * @param out the wrapped OutputStream.
 	 */
-	public FilterOutputStream2(OutputStream out)
+	public ProxyOutputStream(OutputStream out)
 	{
 		out_ = Check.notNull(out, "out");
 	}

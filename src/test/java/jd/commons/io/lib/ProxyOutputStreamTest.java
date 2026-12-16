@@ -18,13 +18,13 @@ import java.io.ByteArrayOutputStream;
 import org.junit.jupiter.api.Test;
 
 
-public class FilterOutputStream2Test
+public class ProxyOutputStreamTest
 {
 	@Test
 	public void test() throws Exception
 	{
 		ByteArrayOutputStream bout = new ByteArrayOutputStream();
-		try (FilterOutputStream2 fout = new FilterOutputStream2(bout))
+		try (ProxyOutputStream fout = new ProxyOutputStream(bout))
 		{
 			fout.write(1);
 			expectThat(bout.toByteArray()).elems((byte)1);

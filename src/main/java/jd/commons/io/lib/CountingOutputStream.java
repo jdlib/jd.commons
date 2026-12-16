@@ -21,7 +21,7 @@ import java.io.OutputStream;
  * CountingOutputStream wraps another OutputStream and
  * counts how many bytes were written.
  */
-public class CountingOutputStream extends FilterOutputStream2
+public class CountingOutputStream extends ProxyOutputStream
 {
 	private long count_;
 

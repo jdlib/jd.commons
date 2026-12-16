@@ -21,7 +21,7 @@ import java.io.OutputStream;
  * A FilterOutputStream which does not close the underlying stream
  * when its {@link #close()} method is called.
  */
-public class OpenOutputStream extends FilterOutputStream2
+public class OpenOutputStream extends ProxyOutputStream
 {
 	/**
 	 * Creates a new OpenOutputStream.
