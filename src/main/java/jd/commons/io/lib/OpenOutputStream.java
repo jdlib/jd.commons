@@ -36,9 +36,9 @@ public class OpenOutputStream extends ProxyOutputStream
 	/**
 	 * Calls flush.
 	 */
-    @Override
-    public void close() throws IOException
-    {
-    	out_.flush();
-    }
+	@Override
+	public void close() throws IOException
+	{
+		out_.flush();
+	}
 }

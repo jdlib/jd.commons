@@ -146,7 +146,6 @@ public class ClassLoad<T>
 	private ClassLoader resolveClassLoader()
 	{
 		ClassLoader loader = classLoader_;
-
 		if (loader == null)
 		{
 			loader = Thread.currentThread().getContextClassLoader();

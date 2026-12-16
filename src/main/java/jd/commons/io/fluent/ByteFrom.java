@@ -219,8 +219,8 @@ public interface ByteFrom<R,E extends Exception>
 	 * Creates a ByteSource to read Blob.
 	 * @param blob a blob, not null
 	 * @param pos the offset to the first byte of the partial value to be
-     *		retrieved. The first byte in the {@code Blob} is at position 1.
-     * @param length the number of bytes to retrieve
+	 *		retrieved. The first byte in the {@code Blob} is at position 1.
+	 * @param length the number of bytes to retrieve
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 * @see Blob#getBinaryStream(long, long)

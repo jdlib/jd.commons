@@ -323,7 +323,7 @@ public class FileTree implements Cloneable
 	}
 
 
-    protected abstract class FileTreeTarget implements FileTarget
+	protected abstract class FileTreeTarget implements FileTarget
 	{
 		@Override
 		public FilePath toSibling(String name) throws IOException
