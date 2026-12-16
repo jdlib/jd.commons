@@ -167,6 +167,21 @@ public class ConfigTest
 	}
 
 
+
+	@Test
+	public void testMapConfigWithNullValues()
+	{
+		Map<String,String> backingMap = new HashMap<>();
+		backingMap.put("a", "1");
+		backingMap.put("b", null);
+		expectTrue(backingMap.containsKey("b"));
+
+		ConfigActual.of(new MapConfig(backingMap))
+			.get("b", null)
+			.contains("b", false);
+	}
+
+
 	@Test
 	public void testPrefixedConfig()
 	{
