@@ -109,6 +109,12 @@ public class Slice
 	}
 
 
+	/**
+	 * Creates a new Slice.
+	 * @param start the start value, can be null
+	 * @param end the end value, can be null
+	 * @param step the step value, can be null
+	 */
 	public Slice(Integer start, Integer end, Integer step)
 	{
 		this.start = start;
@@ -117,21 +123,33 @@ public class Slice
 	}
 
 
+	/**
+	 * Applies the slice to the given list and returns the result list.
+	 * @param <T> the type of the list elements
+	 * @param list a list, not null
+	 * @return the result list.
+	 */
 	public <T> List<T> applyTo(List<T> list)
 	{
 		Check.notNull(list, "list");
 		Indexes indexes = indexes(list.size());
-		List<T> result = new ArrayList<>(indexes.length);
+		List<T> result = new ArrayList<>(indexes.size);
 		indexes.forEach((src,dest) -> result.add(list.get(src)));
 		return result;
 	}
 
 
+	/**
+	 * Applies the slice to the given array and returns the result array.
+	 * @param <T> the type of the array elements
+	 * @param array an array, not null
+	 * @return the result list.
+	 */
 	public <T> T[] applyTo(@SuppressWarnings("unchecked") T... array)
 	{
 		Check.notNull(array, "array");
 		Indexes indexes = indexes(array.length);
-		T[] result = Utils.newArray(array, indexes.length);
+		T[] result = Utils.newArray(array, indexes.size);
 		indexes.forEach((src,dest) -> result[dest] = array[src]);
 		return result;
 	}
@@ -161,18 +179,23 @@ public class Slice
 	}
 
 
-	public Indexes indexes(int len)
+	/**
+	 * Calculates the indexes if the slice is applied to a list with the given size
+	 * @param size a size
+	 * @return the Indexes. If size <= 0 or step is 0, then the Indexes are empty.
+	 */
+	public Indexes indexes(int size)
 	{
-		if (len <= 0)
+		if (size <= 0)
 			return Indexes.EMPTY;
 
 		int step = this.step != null ? this.step.intValue() : 1;
 		if (step == 0)
 			return Indexes.EMPTY; // RFC 9535: a step 0 selects nothing
 
-		int start = calcStart(len, step);
-		int end = calcEnd(len, step);
-		return indexes(len, start, end, step);
+		int start = calcStart(size, step);
+		int end = calcEnd(size, step);
+		return indexes(size, start, end, step);
 	}
 
 
@@ -221,50 +244,63 @@ public class Slice
 	}
 
 
+	/**
+	 * Indexes represents the result of applying a Slice on a list of a certain size.
+	 * It specifies the lower and upper index, the effective step and the number
+	 * of indexes (size) and can generate an int array containing all indexes
+	 * or enumerate the indexes.
+	 */
 	public static class Indexes
 	{
 		public static final Indexes EMPTY = new Indexes(0, 0, 1, 0);
 		public final int lower;
 		public final int upper;
 		public final int step;
-		public final int length;
+		public final int size;
 
 
-		private Indexes(int lower, int upper, int step, int length)
+		private Indexes(int lower, int upper, int step, int size)
 		{
 			this.lower = lower;
 			this.upper = upper;
-			this.step = step;
-			this.length = length;
+			this.step  = step;
+			this.size  = size;
 		}
 
 
-		public int length()
-		{
-			return length;
-		}
-
-
+		/**
+		 * @return an array containing all indexes represented by this Indexes object.
+		 */
 		public int[] get()
 		{
-			int result[] = new int[length()];
+			int result[] = new int[size];
 			forEach((src,dest) -> result[dest] = src);
 			return result;
 		}
 
 
-		public void forEach(IntConsumer intConsumer)
+		/**
+		 * Feeds the source indexes into the consumer.
+		 * @param consumer a consumer, not null
+		 */
+		public void forEach(IntConsumer consumer)
 		{
-			SliceConsumer sc = (src, dest) -> intConsumer.accept(src);
+			Check.notNull(consumer, "consumer");
+			SliceConsumer sc = (src, dest) -> consumer.accept(src);
 			forEach(sc);
 		}
 
 
+		/**
+		 * Feeds pairs of source index and dest index into the consumer.
+		 * @param consumer a consumer, not null
+		 */
 		public void forEach(SliceConsumer consumer)
 		{
+			Check.notNull(consumer, "consumer");
 			int first = step > 0 ? lower : upper;
 			int src = first;
-			for (int dest = 0; dest < length; dest++)
+			for (int dest = 0; dest < size; dest++)
 			{
 				consumer.accept(src, dest);
 				src += step;
@@ -294,6 +330,9 @@ public class Slice
 	}
 
 
+	/**
+	 * Returns a String representation of this Slice.
+	 */
 	@Override
 	public String toString()
 	{

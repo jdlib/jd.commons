@@ -83,10 +83,10 @@ public class SliceTest
 	@Test
 	public void testForEachInt()
 	{
-		Slice.Indexes indexes = Slice.builder().build().indexes(5);
+		Slice.Indexes indexes = Slice.builder().start(1).step(2).build().indexes(10);
 		StringBuilder s = new StringBuilder();
 		indexes.forEach(n -> s.append(n));
-		expectEqual("01234", s.toString());
+		expectEqual("13579", s.toString());
 	}
 
 

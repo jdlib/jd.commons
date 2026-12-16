@@ -106,6 +106,13 @@ public abstract class Config
 	protected abstract boolean containsInternal(String key);
 
 
+	/**
+	 * Returns a SetString builder which allows you to set the value
+	 * of the given key
+	 * @param key a key, not null
+	 * @return the builder
+	 */
+	@CheckReturnValue
 	public SetString<Config> set(String key)
 	{
 		checkKey(key);

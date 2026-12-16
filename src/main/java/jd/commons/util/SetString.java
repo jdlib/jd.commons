@@ -13,67 +13,122 @@
 package jd.commons.util;
 
 
+/**
+ * SetString is a service interface that provides default methods that allow to convert
+ * various types to a String and forward the value to a single abstract method {@link #to(String)}.
+ * @param <T> the result type of {@link #to(String)} and all "to" methods in the interface
+ */
 public interface SetString<T>
 {
 	public T to(String s);
 
 
-	public default T to(boolean b)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(boolean value)
 	{
-		return to(String.valueOf(b));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T to(byte b)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(byte value)
 	{
-		return to(String.valueOf(b));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T to(char c)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(char value)
 	{
-		return to(String.valueOf(c));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T to(double n)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(double value)
 	{
-		return to(String.valueOf(n));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T to(float n)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(float value)
 	{
-		return to(String.valueOf(n));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T to(int n)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(int value)
 	{
-		return to(String.valueOf(n));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T to(long n)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(long value)
 	{
-		return to(String.valueOf(n));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T to(short n)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T to(short value)
 	{
-		return to(String.valueOf(n));
+		return to(String.valueOf(value));
 	}
 
 
-	public default T toClass(Class<?> c)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T toClass(Class<?> value)
 	{
-		return to(c != null ? c.getName() : null);
+		return to(value != null ? value.getName() : null);
 	}
 
 
-	public default T toObject(Object object)
+	/**
+	 * Converts the value to a String and forwards to {@link #to(String)} and returns its result.
+	 * @param value a value
+	 * @return the result
+	 */
+	public default T toObject(Object value)
 	{
-		return to(object != null ? object.toString() : null);
+		return to(value != null ? value.toString() : null);
 	}
 }

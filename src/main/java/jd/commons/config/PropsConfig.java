@@ -36,12 +36,22 @@ import jd.commons.io.fluent.handler.IOHandler;
  */
 public class PropsConfig extends Config
 {
+	private final Properties props_;
+
+
+	/**
+	 * @return a PropsConfig backed by System properties
+	 * @see System#getProperties()
+	 */
 	public static PropsConfig system()
 	{
 		return new PropsConfig(System.getProperties());
 	}
 
 
+	/**
+	 * Creates a new PropsConfig for a new Properties object.
+	 */
 	public PropsConfig()
 	{
 		this(null);
@@ -91,6 +101,9 @@ public class PropsConfig extends Config
 	}
 
 
+	/**
+	 * @return a PropsReader builder which allows to specify how and from what source to read the Properties.
+	 */
 	@CheckReturnValue
 	public PropsRead read()
 	{
@@ -98,6 +111,9 @@ public class PropsConfig extends Config
 	}
 
 
+	/**
+	 * PropsRead allows to define the source where to read the properties from.
+	 */
 	public static class PropsRead extends ByteReadFrom<PropsConfig,IOException>
 	{
 		private PropsRead(PropReadHandler handler)
@@ -106,6 +122,10 @@ public class PropsConfig extends Config
 		}
 
 
+		/**
+		 * Instructs the builder to read a XML source.
+		 * @return this
+		 */
 		public PropsRead xml()
 		{
 			((PropReadHandler)handler_).xml_ = true;
@@ -141,12 +161,18 @@ public class PropsConfig extends Config
 	}
 
 
+	/**
+	 * @return a PropsWriter builder which allows to specify how and to write the Properties to.
+	 */
 	public PropsWrite write()
 	{
 		return new PropsWrite();
 	}
 
 
+	/**
+	 * PropsWrite allows to define the target where to write the properties
+	 */
 	public class PropsWrite extends ByteWriteTo<Void,IOException>
 	{
 		private PropsWrite()
@@ -161,6 +187,10 @@ public class PropsConfig extends Config
 		}
 
 
+		/**
+		 * Instructs the builder to use the given comment.
+		 * @return this
+		 */
 		public PropsWrite comment(String comment)
 		{
 			handler().comment_ = comment;
@@ -168,12 +198,21 @@ public class PropsConfig extends Config
 		}
 
 
+		/**
+		 * Instructs the builder to write as XML using UTF-8.
+		 * @return this
+		 */
 		public PropsWrite xml()
 		{
 			return xml(StandardCharsets.UTF_8);
 		}
 
 
+		/**
+		 * Instructs the builder to write as XML using the given charset.
+		 * @param charset a charset, not null
+		 * @return this
+		 */
 		public PropsWrite xml(Charset charset)
 		{
 			handler().xmlCharset_ = Check.notNull(charset, "charset");
@@ -211,12 +250,18 @@ public class PropsConfig extends Config
 	}
 
 
+	/**
+	 * {@inheritDoc}
+	 */
 	@Override protected String getInternal(String key)
 	{
 		return props_.getProperty(key);
 	}
 
 
+	/**
+	 * {@inheritDoc}
+	 */
 	@Override protected void setInternal(String key, String value)
 	{
 		if (value == null)
@@ -226,12 +271,18 @@ public class PropsConfig extends Config
 	}
 
 
+	/**
+	 * {@inheritDoc}
+	 */
 	@Override public Stream<String> keys()
 	{
 		return props_.stringPropertyNames().stream();
 	}
 
 
+	/**
+	 * Returns false.
+	 */
 	@Override
 	public boolean isImmutable()
 	{
@@ -239,6 +290,9 @@ public class PropsConfig extends Config
 	}
 
 
+	/**
+	 * {@inheritDoc}
+	 */
 	@Override
 	public Config clear()
 	{
@@ -247,12 +301,12 @@ public class PropsConfig extends Config
 	}
 
 
+	/**
+	 * {@inheritDoc}
+	 */
 	@Override
 	protected void describe(StringBuilder s)
 	{
 		s.append("props");
 	}
-
-
-	private final Properties props_;
 }
