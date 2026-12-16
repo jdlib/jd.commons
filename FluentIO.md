@@ -31,5 +31,5 @@ This is how you implement these tasks using `jd.commons`:
 	Chars.from(reader).write().asUtf8().to(file); // 7
 	byte[] result = Bytes.from(file).read().unchecked().all(); // 8
 	Chars.from(reader).write().asUtf8().silent(e -> log.error("error", e)).to(file); // 9
-	Chars.fromString(string).write().asUtf8().silent(log:error).to(file);
+	Chars.fromString(string).write().asUtf8().silent(log::error).to(file);
 	String result = Resource.of(name).asUtf8().read().all(); // 10

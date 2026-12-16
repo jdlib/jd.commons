@@ -41,7 +41,7 @@
  * <h3>Replace missing values by defaults:</h3>
  * <pre><code>
  * itemCount = config.get("itemCount").asInt(); // fails for missing value
- * itemCount = config.get("itemCount").asInt(0); // returns 0 if value missing
+ * itemCount = config.get("itemCount").asIntOr(0); // returns 0 if value missing
  * </code></pre>
  * <h3>Provoke exceptions for missing values:</h3>
  * <pre><code>
@@ -109,7 +109,7 @@
  *
  * assert concat.contains("price");
  * // is the same as
- * assert config1.contains("price") || config2.cotains("price")
+ * assert config1.contains("price") || config2.contains("price")
  * </code></pre>
  *
  * <h3>Prefixed Configs</h3>
@@ -134,7 +134,7 @@
  * To ensure that a given config is immutable you can use
  * <pre><code>
  * Config config = ...
- * Config immutableConfig = config.immutable(); *
+ * Config immutableConfig = config.immutable();
  * </code></pre>
  */
 package jd.commons.config;

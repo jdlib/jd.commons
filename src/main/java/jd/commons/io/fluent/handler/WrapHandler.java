@@ -91,7 +91,7 @@ public class WrapHandler<AS,AD extends Closeable,R,E extends Exception>
 	@Override
 	public R runDirect(AD arg) throws E
 	{
-		// eached via ByteReadFrom.wrap(..).from(InputStream)
+		// reached via ByteReadFrom.wrap(..).from(InputStream)
 		return inner_.runDirect(wrapper_.apply(arg));
 	}
 

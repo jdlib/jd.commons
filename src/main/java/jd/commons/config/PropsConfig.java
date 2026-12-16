@@ -32,7 +32,7 @@ import jd.commons.io.fluent.handler.IOHandler;
 /**
  * A Config implementation based on a java.util.Properties object.
  * Properties can have a default property list that contains default values for any keys not
- * found in the primary Properties. PropsConfig
+ * found in the primary Properties.
  */
 public class PropsConfig extends Config
 {

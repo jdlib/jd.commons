@@ -97,7 +97,7 @@ public class CharReadData<E extends Exception>
 		catch (Exception e)
 		{
 			error_.handleException(e);
-			return null; // should not happend
+			return null; // should not happen
 		}
 	}
 
