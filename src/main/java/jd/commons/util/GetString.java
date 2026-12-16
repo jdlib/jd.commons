@@ -177,7 +177,7 @@ public interface GetString
 	 */
 	public default boolean asBoolean(String trueValue, String falseValue)
 	{
-		String value = notNull().value();
+		String value = notNull().value().trim();
 		if (value.equals(trueValue))
 			return true;
 		else if (value.equals(falseValue))
@@ -318,7 +318,7 @@ public interface GetString
 		{
 			try
 			{
-				return Enum.valueOf(enumClass, s);
+				return Enum.valueOf(enumClass, s.trim());
 			}
 			catch(IllegalArgumentException e)
 			{
