@@ -24,7 +24,7 @@ public class CheckInt extends CheckIntBase<CheckInt>
 	 * @param value a int value
 	 * @param what describes the value
 	 */
-	public CheckInt(int value, String what)
+	protected CheckInt(int value, String what)
 	{
 		super(value, what);
 	}
