@@ -28,4 +28,25 @@ public class CheckInt extends CheckIntBase<CheckInt>
 	{
 		super(value, what);
 	}
+
+
+	/**
+	 * Checks that this value is negative.
+	 * @return this
+	 */
+	public CheckInt negative()
+	{
+		return less(0);
+	}
+
+
+
+	/**
+	 * Checks that this value is positive.
+	 * @return this
+	 */
+	public CheckInt positive()
+	{
+		return greater(0);
+	}
 }

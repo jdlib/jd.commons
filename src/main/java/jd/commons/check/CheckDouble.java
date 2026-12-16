@@ -116,7 +116,7 @@ public class CheckDouble extends CheckHelper
 	 */
 	public CheckDouble negative()
 	{
-		return less(0);
+		return less(0.0);
 	}
 
 

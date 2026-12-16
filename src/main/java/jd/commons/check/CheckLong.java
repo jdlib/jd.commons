@@ -117,6 +117,26 @@ public class CheckLong extends CheckHelper
 
 
 	/**
+	 * Checks that this value is negative.
+	 * @return this
+	 */
+	public CheckLong negative()
+	{
+		return less(0L);
+	}
+
+
+	/**
+	 * Checks that this value is positive.
+	 * @return this
+	 */
+	public CheckLong positive()
+	{
+		return greater(0L);
+	}
+
+
+	/**
 	 * Compares this long value to another using the given operator
 	 * and throws an exception if the comparison returns falsee
 	 * @param other another value
