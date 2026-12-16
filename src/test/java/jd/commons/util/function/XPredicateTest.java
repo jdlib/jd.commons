@@ -45,8 +45,8 @@ public class XPredicateTest
 		XPredicate<String,SQLException> p1 = s -> s.length() > 0;
 		XPredicate<String,SQLException> p2 = s -> { throw new SQLException(); };
 
-		expectTrue(p1.unchecked().test("s"));
-		expectError(() -> p2.unchecked().test("s")).isA(UncheckedException.class);
+		expectTrue(XPredicate.uncheck(p1).test("s"));
+		expectError(() -> XPredicate.uncheck(p2).test("s")).isA(UncheckedException.class);
 	}
 
 

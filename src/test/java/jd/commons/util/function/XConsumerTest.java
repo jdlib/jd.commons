@@ -52,8 +52,8 @@ public class XConsumerTest
 		XConsumer<String,IOException> c1 = s -> {};
 		XConsumer<String,IOException> c2 = s -> { throw new IOException(); };
 
-		c1.unchecked().accept("a");
-		expectError(() -> c2.unchecked().accept("a"))
+		XConsumer.uncheck(c1).accept("a");
+		expectError(() -> XConsumer.uncheck(c2).accept("a"))
 			.isA(UncheckedException.class);
 	}
 }

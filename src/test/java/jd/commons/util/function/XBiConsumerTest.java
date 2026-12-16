@@ -44,8 +44,8 @@ public class XBiConsumerTest
 		XBiConsumer<String,String,IOException> c1 = (s1,s2) -> {};
 		XBiConsumer<String,String,IOException> c2 = (s1,s2) -> { throw new IOException(); };
 
-		c1.unchecked().accept("a", "b");
-		expectError(() -> c2.unchecked().accept("a", "b"))
+		XBiConsumer.uncheck(c1).accept("a", "b");
+		expectError(() -> XBiConsumer.uncheck(c2).accept("a", "b"))
 			.isA(UncheckedException.class);
 	}
 }

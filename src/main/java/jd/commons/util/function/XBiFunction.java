@@ -60,16 +60,18 @@ public interface XBiFunction<T, U, R, E extends Exception>
 
 
 	/**
-	 * Turns this XBiFunction into a unchecked BiFunction. Any checked exception thrown is converted to a
-	 * {@link UncheckedException}.
-	 * @return the unchecked BiConsumer
+	 * Turns a XBiFunction into a unchecked BiFunction. Any exception thrown by the original function is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param fn a XBiFunction
+	 * @return the unchecked function
 	 */
-	default BiFunction<T, U, R> unchecked()
+	static <T,U,R> BiFunction<T, U, R> uncheck(XBiFunction<T, U, R, ?> fn)
 	{
+		Check.notNull(fn, "fn");
 		return (T t, U u) -> {
 			try
 			{
-				return apply(t, u);
+				return fn.apply(t, u);
 			}
 			catch (Exception e)
 			{

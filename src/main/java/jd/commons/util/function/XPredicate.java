@@ -114,17 +114,18 @@ public interface XPredicate<T,E extends Exception>
 
 
 	/**
-	 * Turns this XPredicate into a unchecked Predicate.
-	 * Any checked exception thrown by the XPredicate is
-	 * converted to a {@link UncheckedException}
-	 * @return the unchecked predicate.
+	 * Turns a XPredicate into a unchecked Predicate. Any exception thrown by the original predicate is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param predicate a XPredicate
+	 * @return the unchecked predicate
 	 */
-	default Predicate<T> unchecked()
+	static <T> Predicate<T> uncheck(XPredicate<T,?> predicate)
 	{
+		Check.notNull(predicate, "predicate");
 		return t -> {
 			try
 			{
-				return test(t);
+				return predicate.test(t);
 			}
 			catch (Exception e)
 			{

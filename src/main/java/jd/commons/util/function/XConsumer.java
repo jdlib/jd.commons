@@ -52,16 +52,18 @@ public interface XConsumer<T,E extends Exception>
 
 
 	/**
-	 * Turns this XConsumer into an unchecked Consumer. Any checked exception thrown by the consumer is
-	 * converted to a {@link UncheckedException}
-	 * @return the unchecked supplier.
+	 * Turns a XConsumer into a unchecked Consumer. Any exception thrown by the original consumer is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param consumer a XConsumer
+	 * @return the unchecked consumer
 	 */
-	default Consumer<T> unchecked()
+	static <T> Consumer<T> uncheck(XConsumer<T,?> consumer)
 	{
+		Check.notNull(consumer, "consumer");
 		return t -> {
 			try
 			{
-				accept(t);
+				consumer.accept(t);
 			}
 			catch (Exception e)
 			{

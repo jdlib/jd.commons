@@ -74,16 +74,18 @@ public interface XBiPredicate<T, U, E extends Exception>
 
 
 	/**
-	 * Turn this XBiPredicate into a unchecked BiPredicate. Any checked exception thrown by the function is
-	 * converted to a {@link UncheckedException}.
-	 * @return the unchecked BiPredicate
+	 * Turns a XBiPredicate into a unchecked BiPredicate. Any exception thrown by the original predicate is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param predicate a XBiPredicate
+	 * @return the unchecked predicate
 	 */
-	default BiPredicate<T, U> unchecked()
+	static <T,U> BiPredicate<T, U> uncheck(XBiPredicate<T, U, ?> predicate)
 	{
+		Check.notNull(predicate, "predicate");
 		return (T t, U u) -> {
 			try
 			{
-				return test(t, u);
+				return predicate.test(t, u);
 			}
 			catch (Exception e)
 			{

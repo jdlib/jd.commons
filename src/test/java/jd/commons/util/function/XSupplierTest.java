@@ -28,8 +28,8 @@ public class XSupplierTest
 		XSupplier<String,IOException> p1 = () -> "a";
 		XSupplier<String,IOException> p2 = () -> { throw new IOException(); };
 
-		expectEqual("a", p1.unchecked().get());
-		expectError(() -> p2.unchecked().get())
+		expectEqual("a", XSupplier.uncheck(p1).get());
+		expectError(() -> XSupplier.uncheck(p2).get())
 			.isA(UncheckedException.class);
 	}
 }

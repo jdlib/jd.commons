@@ -49,8 +49,8 @@ public class XBiPredicateTest
 		XBiPredicate<String,String,IOException> p1 = (s1,s2) -> true;
 		XBiPredicate<String,String,IOException> p2 = (s1,s2) -> { throw new IOException(s1); };
 
-		expectTrue(p1.unchecked().test("1", "2"));
-		expectError(() -> p2.unchecked().test("1", "2"))
+		expectTrue(XBiPredicate.uncheck(p1).test("1", "2"));
+		expectError(() -> XBiPredicate.uncheck(p2).test("1", "2"))
 			.isA(UncheckedException.class);
 	}
 }

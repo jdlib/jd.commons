@@ -13,6 +13,7 @@
 package jd.commons.util.function;
 
 
+import jd.commons.check.Check;
 import jd.commons.util.UncheckedException;
 
 
@@ -31,17 +32,18 @@ public interface XRunnable<E extends Exception>
 
 
 	/**
-	 * Turns this XRunnabele into a unchecked Runnable.
-	 * Any checked exception thrown by the runnable is
-	 * converted to a {@link UncheckedException}
-	 * @return the unchecked supplier.
+	 * Turns a XRunnable into a unchecked Runnable. Any exception thrown by the original runnable is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param runnable a XRunnable
+	 * @return the unchecked runnable
 	 */
-	default Runnable unchecked()
+	static Runnable uncheck(XRunnable<?> runnable)
 	{
+		Check.notNull(runnable, "runnable");
 		return () -> {
 			try
 			{
-				run();
+				runnable.run();
 			}
 			catch (Exception e)
 			{

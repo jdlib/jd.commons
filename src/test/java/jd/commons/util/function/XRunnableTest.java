@@ -27,8 +27,8 @@ public class XRunnableTest
 		XRunnable<IOException> r1 = () -> {};
 		XRunnable<IOException> r2 = () -> { throw new IOException(); };
 
-		r1.unchecked().run();
-		expectError(() -> r2.unchecked().run())
+		XRunnable.uncheck(r1).run();
+		expectError(() -> XRunnable.uncheck(r2).run())
 			.isA(UncheckedException.class);
 	}
 }

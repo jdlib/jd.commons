@@ -14,6 +14,7 @@ package jd.commons.util.function;
 
 
 import java.util.function.Supplier;
+import jd.commons.check.Check;
 import jd.commons.util.UncheckedException;
 
 
@@ -34,17 +35,18 @@ public interface XSupplier<T,E extends Exception>
 
 
 	/**
-	 * Turns this XSupplier into a unchecked Supplier.
-	 * Any checked exception thrown by the supplier is
-	 * converted to a {@link UncheckedException}
-	 * @return the unchecked supplier.
+	 * Turns a XSupplier into a unchecked Supplier. Any exception thrown by the original supplier is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param supplier a supplier
+	 * @return the unchecked supplier
 	 */
-	default Supplier<T> unchecked()
+	static <T> Supplier<T> uncheck(XSupplier<T,?> supplier)
 	{
+		Check.notNull(supplier, "supplier");
 		return () -> {
 			try
 			{
-				return get();
+				return supplier.get();
 			}
 			catch (Exception e)
 			{

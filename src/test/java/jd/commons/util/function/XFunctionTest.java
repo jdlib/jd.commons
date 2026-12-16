@@ -44,8 +44,8 @@ public class XFunctionTest
 		XFunction<String,String,IOException> f1 = s -> s + s;
 		XFunction<String,String,IOException> f2 = s -> { throw new IOException(); };
 
-		expectEqual("aa", f1.unchecked().apply("a"));
-		expectError(() -> f2.unchecked().apply("a"))
+		expectEqual("aa", XFunction.uncheck(f1).apply("a"));
+		expectError(() -> XFunction.uncheck(f2).apply("a"))
 			.isA(UncheckedException.class);
 	}
 
@@ -56,8 +56,8 @@ public class XFunctionTest
 		XFunction<String,String,IOException> f1 = XFunction.of(String::trim);
 		XFunction<String,String,IOException> f2 = s -> { throw new IOException(); };
 
-		expectEqual("a", f1.unchecked().apply(" a "));
-		expectError(() -> f2.unchecked().apply("a"))
+		expectEqual("a", XFunction.uncheck(f1).apply(" a "));
+		expectError(() -> XFunction.uncheck(f2).apply("a"))
 			.isA(UncheckedException.class);
 	}
 }

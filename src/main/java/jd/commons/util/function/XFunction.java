@@ -76,16 +76,18 @@ public interface XFunction<T, R, E extends Exception>
 
 
 	/**
-	 * Turn this function into a unchecked function. Any checked exception thrown by the function is converted
-	 * to a {@link UncheckedException}
-	 * @return the unchecked function.
+	 * Turns a XFunction into a unchecked Function. Any exception thrown by the original function is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param fn a XFunction
+	 * @return the unchecked function
 	 */
-	default Function<T, R> unchecked()
+	static <T,R> Function<T, R> uncheck(XFunction<T,R,?> fn)
 	{
+		Check.notNull(fn, "fn");
 		return (T t) -> {
 			try
 			{
-				return apply(t);
+				return fn.apply(t);
 			}
 			catch (Exception e)
 			{

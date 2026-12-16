@@ -59,16 +59,18 @@ public interface XBiConsumer<T, U, E extends Exception>
 
 
 	/**
-	 * Turns this XBiConsumer into a unchecked BiConsumer. Any checked exception thrown is converted to a
-	 * {@link UncheckedException}.
-	 * @return the unchecked BiConsumer
+	 * Turns a XBiConsumer into a unchecked BiConsumer. Any exception thrown by the original consumer is converted
+	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
+	 * @param consumer a XBiConsumer
+	 * @return the unchecked consumer
 	 */
-	default BiConsumer<T, U> unchecked()
+	static <T,U> BiConsumer<T, U> uncheck(XBiConsumer<T,U,?> consumer)
 	{
+		Check.notNull(consumer, "consumer");
 		return (T t, U u) -> {
 			try
 			{
-				accept(t, u);
+				consumer.accept(t, u);
 			}
 			catch (Exception e)
 			{

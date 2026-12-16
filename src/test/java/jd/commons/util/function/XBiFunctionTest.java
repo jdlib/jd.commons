@@ -40,8 +40,8 @@ public class XBiFunctionTest
 		XBiFunction<String,String,String,IOException> c1 = (s1,s2) -> s1 + s2;
 		XBiFunction<String,String,String,IOException> c2 = (s1,s2) -> { throw new IOException(); };
 
-		expectEqual("ab", c1.unchecked().apply("a", "b"));
-		expectError(() -> c2.unchecked().apply("a", "b"))
+		expectEqual("ab", XBiFunction.uncheck(c1).apply("a", "b"));
+		expectError(() -> XBiFunction.uncheck(c2).apply("a", "b"))
 			.isA(UncheckedException.class);
 	}
 }
