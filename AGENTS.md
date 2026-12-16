@@ -1,0 +1,57 @@
+# jd.commons: agent cheat sheet (v1.3.0, Java 11+, zero runtime deps)
+Maven: io.github.jdlib:jd.commons:1.3.0
+
+## Grammar (learn this, then guess)
+- Sources: FilePath.of(p).read() | Resource.of("a/b.txt") | Bytes.from(x) | Chars.from(reader) / Chars.fromString(s)
+  (import static jd.commons.io.fluent.IO.*;  Bytes/Chars are static fields, not classes)
+- Charset is MANDATORY before any char op: .asUtf8() | .asLatin1() | .asAscii() | .as(cs)
+- Read terminals: bytes .all() / .first(n);  chars .all() -> String, .lines().<[>trim()><removeBlank()>.toList()/first()/forEach()
+- Write: FilePath.write()[.append()].asUtf8().string(s) | .lines(...) | .bytes(b)   (lines use System.lineSeparator())
+- Copy source to target: <source>.write().to(target)   e.g. Resource.of(n).write().to(file); Chars.from(r).write().asUtf8().to(path)
+- Result as String: <charSource>.write().toStr()   (NOT toString())
+- Error modes (insert before terminal): .unchecked() -> jd.commons.util.UncheckedException (NOT UncheckedIOException)
+  .throwing(MyEx::new)  |  .silent(log::warn) -> returns the Exception (null on success); never use silent() without a logger
+- Two-step builders MUST be terminated: copy().to(x) | move().to(x) | createLink().to(x) | copy().toSibling("n")
+
+## Files
+FilePath.of(..) wraps Path; Files.* static methods become instance methods (see @see Files#...).
+- exists(), isDirectory(), size(), getName(), resolve(..), toNioPath(), toFile()
+- children()<.glob("*.txt")><.filter(p)>.toList()/size()/delete()     (non-recursive)
+- write().append() needs an existing file; to create it use write().options(CREATE, APPEND)
+- FileTree setters change the tree: use a new FileTree.of(dir) per operation
+- NEVER copy a tree into itself; on Windows deleteRecursively() follows directory junctions
+- deleteRecursively()  |  delete() (fails on non-empty dir)  |  deleteIfExists()
+- FileTree.of(dir).setExcludeRoot().copy(REPLACE_EXISTING).to(dest)   copies CONTENTS of dir into dest
+  (without setExcludeRoot(): creates dest/<dirName>/...)
+- FileTree.of(dir).addFileFilter((f,attrs) -> ...).toList() / stream() / delete()
+- Temp: try (FilePath.Closeable t = FilePath.of(Files.createTempDirectory("x")).toCloseable()) {..}  // deletes recursively
+
+## Resources
+Resource.of("dir/file.txt")   NO leading slash (ClassLoader-relative, loader = jd.commons' own CL)
+.loadBy(MyClass.class) -> Class-relative (package-relative names) | .loadBy(ResourceLoader.context())
+.exists() | .checkExists() | .asUtf8().read().all() | .getInputStream() (throws if missing)
+
+## Check (argument validation)
+Throws IllegalArgumentException for EVERYTHING, including null (not NPE). 2nd arg is the NAME, not a message.
+Check.notNull(x,"x") | notEmpty(s|coll|map|array,"s") | notBlank(s,"s") | isTrue(cond,"cond desc") | isA(o,Type.class,"o")
+Check.value(n,"n").greater(0).lessEq(10).get()   (int/long/double; positive()/finite()/notNaN() only for double)
+Check.size(coll,"c").greater(0) | Check.elems(list,"l").notEmpty().noneNull() | Check.index(i,"i").validFor(list)
+Check.path(p,"p").exists().isFile() | Check.file(f,"f").isDir()
+Messages contain values: don't run value-printing checks on personal data.
+
+## Config
+Config c = new PropsConfig() / PropsConfig.readProps().from(file) / MapConfig.env() / PropsConfig.system()
+c.get("k").value() | .asInt() (trims; throws if missing/malformed) | .asIntOr(8080) (default only if missing/empty; malformed throws)
+.notEmpty().asFile() | .asEnumOr(E.class, d) | c.set("k").to(4.5) | Config.concat(a,b) | c.prefix("app.") (include the dot) | c.immutable() (read-only view)
+asBoolean() accepts exactly true/false. PropsConfig reads files as ISO-8859-1, not UTF-8.
+
+## Checked lambdas
+XFunction<Path,String,IOException> f = Files::readString;  stream.map(f.unchecked())
+(XFunction.of(Files::readString).unchecked() does NOT infer; use a typed variable or type witnesses)
+UncheckedException.create(e) | UncheckedException.rethrow(e, IOException.class)
+
+## Utils pitfalls
+Utils.notNull(s) returns "" for null (does NOT throw). Utils.padEnd(long n, len) pads '0' at the END.
+
+## Prefer plain JDK when
+Files.readString / writeString / readAllLines are enough; reviewers then need no lookup.
