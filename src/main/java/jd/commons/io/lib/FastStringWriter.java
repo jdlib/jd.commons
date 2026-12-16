@@ -21,10 +21,11 @@ import jd.commons.check.Check;
 
 
 /**
- * StringWriter2 is an improved version of {@link StringWriter}
+ * A Writer that appends to a StringBuilder. Unlike {@link StringWriter}, it is
+ * not synchronized and can write into an exsting StringBuilder.
  * based on a StringBuilder.
  */
-public class StringWriter2 extends Writer
+public class FastStringWriter extends Writer
 {
 	private final StringBuilder builder_;
 
@@ -32,7 +33,7 @@ public class StringWriter2 extends Writer
 	public static String readAll(Reader reader) throws IOException
 	{
 		Check.notNull(reader, "reader");
-		StringWriter2 sw = new StringWriter2();
+		FastStringWriter sw = new FastStringWriter();
 		reader.transferTo(sw);
 		return sw.toString();
 	}
@@ -41,7 +42,7 @@ public class StringWriter2 extends Writer
 	public static StringBuilder readAll(Reader reader, StringBuilder sb) throws IOException
 	{
 		Check.notNull(reader, "reader");
-		StringWriter2 sw = new StringWriter2(sb);
+		FastStringWriter sw = new FastStringWriter(sb);
 		reader.transferTo(sw);
 		return sw.getBuilder(); // sb could be null
 	}
@@ -50,7 +51,7 @@ public class StringWriter2 extends Writer
 	/**
 	 * Constructs a new StringWriter2.
 	 */
-	public StringWriter2()
+	public FastStringWriter()
 	{
 		this(null);
 	}
@@ -60,7 +61,7 @@ public class StringWriter2 extends Writer
 	 * Constructs a new StringWriter2.
 	 * @param capacity initial capacity of StringBuilder
 	 */
-	public StringWriter2(int capacity)
+	public FastStringWriter(int capacity)
 	{
 		this(new StringBuilder(capacity));
 	}
@@ -70,7 +71,7 @@ public class StringWriter2 extends Writer
 	 * Constructs a new StringWriter2.
 	 * @param builder the StringBuilder, if null a new instance will be created
 	 */
-	public StringWriter2(StringBuilder builder)
+	public FastStringWriter(StringBuilder builder)
 	{
 		builder_ = builder != null ? builder : new StringBuilder();
 	}

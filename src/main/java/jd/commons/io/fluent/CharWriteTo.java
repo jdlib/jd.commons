@@ -25,7 +25,7 @@ import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.io.fluent.handler.ErrorHandler;
 import jd.commons.io.fluent.handler.IOHandler;
 import jd.commons.io.fluent.handler.WrapHandler;
-import jd.commons.io.lib.StringWriter2;
+import jd.commons.io.lib.FastStringWriter;
 import jd.commons.util.function.XFunction;
 
 
@@ -122,7 +122,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 	 */
 	public String toStr() throws E
 	{
-		StringWriter2 sw = new StringWriter2();
+		FastStringWriter sw = new FastStringWriter();
 		to(sw);
 		return sw.toString();
 	}

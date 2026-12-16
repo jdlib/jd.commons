@@ -22,7 +22,7 @@ public class CountingWriterTest
 	@Test
 	public void test() throws Exception
 	{
-		try (CountingWriter w = new CountingWriter(new StringWriter2()))
+		try (CountingWriter w = new CountingWriter(new FastStringWriter()))
 		{
 			long expected = 0;
 			expectEqual(expected, w.count());

@@ -32,7 +32,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.lib.OpenReader;
 import jd.commons.io.lib.OpenWriter;
-import jd.commons.io.lib.StringWriter2;
+import jd.commons.io.lib.FastStringWriter;
 
 
 public class CharsTest
@@ -74,7 +74,7 @@ public class CharsTest
 		expectThat(actual).equal(exp);
 
 		// write.to(Target)
-		StringWriter2 sw = new StringWriter2();
+		FastStringWriter sw = new FastStringWriter();
 		cc.write().to(Chars.to(sw));
 		expectEqual(expected, sw.toString());
 	}
@@ -105,7 +105,7 @@ public class CharsTest
 	@Test
 	public void testFactoryToClob() throws Exception
 	{
-		Writer writer = new StringWriter2();
+		Writer writer = new FastStringWriter();
 		Clob clob = mock(Clob.class).when("setCharacterStream", 1L).thenReturn(writer).create();
 		try (Writer blobWriter = Chars.to(clob).getWriter())
 		{

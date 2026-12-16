@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.handler.ErrorFunction;
-import jd.commons.io.lib.StringWriter2;
+import jd.commons.io.lib.FastStringWriter;
 import jd.commons.util.function.XFunction;
 
 
@@ -64,7 +64,7 @@ public class CharReadData<E extends Exception>
 	 */
 	public String all() throws E
 	{
-		return apply(StringWriter2::readAll);
+		return apply(FastStringWriter::readAll);
 	}
 
 
@@ -76,7 +76,7 @@ public class CharReadData<E extends Exception>
 	 */
 	public StringBuilder all(StringBuilder sb) throws E
 	{
-		return apply(reader -> StringWriter2.readAll(reader, sb));
+		return apply(reader -> FastStringWriter.readAll(reader, sb));
 	}
 
 

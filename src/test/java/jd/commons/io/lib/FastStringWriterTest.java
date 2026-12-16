@@ -18,12 +18,12 @@ import java.io.StringReader;
 import org.junit.jupiter.api.Test;
 
 
-public class StringWriter2Test
+public class FastStringWriterTest
 {
 	@Test
 	public void testAppend()
 	{
-		try (StringWriter2 sw = new StringWriter2(null))
+		try (FastStringWriter sw = new FastStringWriter(null))
 		{
 			sw.append('a');
 			sw.append("bc");
@@ -37,7 +37,7 @@ public class StringWriter2Test
 	public void testReadAllToSb() throws Exception
 	{
 		StringReader sr = new StringReader("abc");
-		StringBuilder sb = StringWriter2.readAll(sr, null);
+		StringBuilder sb = FastStringWriter.readAll(sr, null);
 		expectEqual("abc", sb.toString());
 	}
 
@@ -45,7 +45,7 @@ public class StringWriter2Test
 	@Test
 	public void testWrite()
 	{
-		try (StringWriter2 sw = new StringWriter2(5))
+		try (FastStringWriter sw = new FastStringWriter(5))
 		{
 			expectNotNull(sw.getBuilder());
 			sw.write('a');
