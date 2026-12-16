@@ -107,7 +107,7 @@ public class ByteWriteData<R,E extends Exception>
 	/**
 	 * @return a new ByteWriteData which catches any exception thrown by this ByteWriteData
 	 * 		and rethrows it as RuntimeException.
-	 * @see UncheckedException#create(Exception)
+	 * @see UncheckedException#wrap(Exception)
 	 */
 	@CheckReturnValue
 	public ByteWriteData<R,RuntimeException> unchecked()

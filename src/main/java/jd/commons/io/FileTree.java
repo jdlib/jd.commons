@@ -547,7 +547,7 @@ public class FileTree implements Cloneable
 		}
 		catch (IOException e)
 		{
-			throw UncheckedException.create(e);
+			throw UncheckedException.wrap(e);
 		}
 	}
 

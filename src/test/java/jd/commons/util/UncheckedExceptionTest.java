@@ -25,10 +25,10 @@ public class UncheckedExceptionTest
 	public void testCreate()
 	{
 		IllegalArgumentException e1 = new IllegalArgumentException();
-		expectSame(e1, UncheckedException.create(e1));
+		expectSame(e1, UncheckedException.wrap(e1));
 
 		IOException e2 = new IOException();
-		expectThat(UncheckedException.create(e2)).isA(UncheckedException.class).cause().same(e2);
+		expectThat(UncheckedException.wrap(e2)).isA(UncheckedException.class).cause().same(e2);
 	}
 
 
@@ -37,7 +37,7 @@ public class UncheckedExceptionTest
 	{
 		IllegalArgumentException iae = new IllegalArgumentException();
 		IOException ioe = new IOException();
-		UncheckedException uioe = (UncheckedException)UncheckedException.create(ioe);
+		UncheckedException uioe = (UncheckedException)UncheckedException.wrap(ioe);
 
 		expectError(() -> UncheckedException.rethrow(iae, IOException.class)).same(iae);
 		expectError(() -> UncheckedException.rethrow(ioe, IOException.class)).same(ioe);

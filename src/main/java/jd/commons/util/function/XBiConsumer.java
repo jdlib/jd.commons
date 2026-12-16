@@ -72,7 +72,7 @@ public interface XBiConsumer<T, U, E extends Exception>
 			}
 			catch (Exception e)
 			{
-				throw UncheckedException.create(e);
+				throw UncheckedException.wrap(e);
 			}
 		};
 	}

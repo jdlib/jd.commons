@@ -88,7 +88,7 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 	}
 
 
-	private static final ErrorFunction<?,?,RuntimeException> THROW_UNCHECKED = throwing(UncheckedException::create);
+	private static final ErrorFunction<?,?,RuntimeException> THROW_UNCHECKED = throwing(UncheckedException::wrap);
 	private static final ErrorFunction<?,?,IOException> THROW_UNCHECKED_OR_IOE = throwing(ErrorFunction::throwIOEorRT);
 
 

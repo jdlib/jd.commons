@@ -34,7 +34,7 @@ public class UncheckedException extends RuntimeException
 	 * @return If the exception is a RuntimeException it is returned. Else a new UncheckedException is
 	 *		created and returned for the checked exception.
 	 */
-	public static RuntimeException create(Exception e)
+	public static RuntimeException wrap(Exception e)
 	{
 		Check.notNull(e, "e");
 		return e instanceof RuntimeException ? (RuntimeException)e : new UncheckedException(e);
@@ -49,7 +49,7 @@ public class UncheckedException extends RuntimeException
 	 * <li>throws e if it is an instance of exceptionType
 	 * <li>throws e.getCause() if e is an {@link UncheckedException} whose cause is an instance of exceptionType
 	 * <li>throws e if it is a RuntimeException
-	 * <li>else throws a new UncheckedException wrapping e (see {@link #create(Exception)}
+	 * <li>else throws a new UncheckedException wrapping e (see {@link #wrap(Exception)}
 	 * </ul>
 	 * @param e an exception
 	 * @param exceptionType the exception type
@@ -67,7 +67,7 @@ public class UncheckedException extends RuntimeException
 		else if (e instanceof UncheckedException && exceptionType.isInstance(e.getCause()))
 			throw (E)e.getCause();
 		else
-			throw create(e);
+			throw wrap(e);
 	}
 
 

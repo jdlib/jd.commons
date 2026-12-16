@@ -48,7 +48,7 @@ public interface XSupplier<T,E extends Exception>
 			}
 			catch (Exception e)
 			{
-				throw UncheckedException.create(e);
+				throw UncheckedException.wrap(e);
 			}
 		};
 	}
