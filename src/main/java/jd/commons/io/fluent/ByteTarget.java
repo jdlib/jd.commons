@@ -28,6 +28,7 @@ import jd.commons.check.Check;
  * See {@link IO#Bytes} for factory methods to create a ByteTarget
  * for various targets.
  */
+@FunctionalInterface
 public interface ByteTarget extends AsCharset<CharTarget>
 {
 	/**

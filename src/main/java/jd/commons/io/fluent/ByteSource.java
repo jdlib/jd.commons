@@ -34,6 +34,7 @@ import jd.commons.io.fluent.handler.TransferBytesHandler;
  * See {@link IO#Bytes} for factory methods to create a ByteSource for
  * various sources.
  */
+@FunctionalInterface
 public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 {
 	/**
