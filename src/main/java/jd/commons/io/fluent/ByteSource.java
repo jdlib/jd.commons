@@ -89,6 +89,6 @@ public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 	@Override
 	public default ByteWriteTo<Void,IOException> write()
 	{
-		return new ByteWriteTo<>(new TransferBytesHandler<>(this));
+		return new ByteWriteTo<>(new TransferBytesHandler(this));
 	}
 }

@@ -21,8 +21,7 @@ import jd.commons.io.fluent.ByteSource;
 import jd.commons.io.fluent.ByteTarget;
 
 
-public class TransferBytesHandler<E extends Exception>
-	extends IOHandler<ByteTarget,OutputStream,Void,IOException>
+public class TransferBytesHandler extends IOHandler<ByteTarget,OutputStream,Void,IOException>
 {
 	protected final ByteSource source_;
 
