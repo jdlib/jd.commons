@@ -132,8 +132,7 @@ public class FileName
 			result.add(name_.substring(p + 1, q));
 			p = q;
 		}
-		if (p < name_.length())
-			result.add(name_.substring(p + 1));
+		result.add(name_.substring(p + 1));
 		return result;
 	}
 
