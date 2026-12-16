@@ -26,7 +26,6 @@ import java.nio.channels.ReadableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
-import java.sql.Blob;
 import jd.commons.check.Check;
 import jd.commons.io.FilePath;
 import jd.commons.util.function.XSupplier;
@@ -198,38 +197,6 @@ public interface ByteFrom<R,E extends Exception>
 	{
 		Check.notNull(socket, "socket");
 		return from(socket::getInputStream);
-	}
-
-
-	/**
-	 * Creates a ByteSource to read the Blob.
-	 * @param blob a blob, not null
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 * @see Blob#getBinaryStream()
-	 */
-	public default R from(Blob blob) throws E
-	{
-		Check.notNull(blob, "blob");
-		return fromSupplier(blob::getBinaryStream);
-	}
-
-
-	/**
-	 * Creates a ByteSource to read Blob.
-	 * @param blob a blob, not null
-	 * @param pos the offset to the first byte of the partial value to be
-	 *		retrieved. The first byte in the {@code Blob} is at position 1.
-	 * @param length the number of bytes to retrieve
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 * @see Blob#getBinaryStream(long, long)
-	 */
-	public default R from(Blob blob, long pos, long length) throws E
-	{
-		Check.notNull(blob, "blob");
-		Check.value(pos, "pos").greaterEq(1);
-		return fromSupplier(() -> blob.getBinaryStream(pos, length));
 	}
 
 

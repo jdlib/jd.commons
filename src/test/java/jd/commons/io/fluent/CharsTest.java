@@ -45,24 +45,6 @@ public class CharsTest
 
 
 	@Test
-	public void testFactoryFromClob() throws Exception
-	{
-		Reader reader = new StringReader("");
-		Clob clob = mock(Clob.class).when("getCharacterStream").thenReturn(reader).create();
-		try (Reader blobReader = Chars.from(clob).getReader())
-		{
-			expectSame(reader, blobReader);
-		}
-
-		clob = mock(Clob.class).when("getCharacterStream", 2L, 3L).thenReturn(reader).create();
-		try (Reader blobReader = Chars.from(clob, 2L, 3L).getReader())
-		{
-			expectSame(reader, blobReader);
-		}
-	}
-
-
-	@Test
 	public void testFactoryFromLines() throws Exception
 	{
 		CharWritable cc  = Chars.fromLines(List.of("a", "b"));

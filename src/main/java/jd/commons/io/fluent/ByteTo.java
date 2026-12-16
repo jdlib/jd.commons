@@ -22,7 +22,6 @@ import java.nio.channels.WritableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
-import java.sql.Blob;
 import jd.commons.check.Check;
 import jd.commons.io.FilePath;
 import jd.commons.util.function.XSupplier;
@@ -154,36 +153,6 @@ public interface ByteTo<R,E extends Exception>
 	{
 		Check.notNull(socket, "socket");
 		return to(socket::getOutputStream);
-	}
-
-
-	/**
-	 * Creates a ByteTarget for the Blob.
-	 * @param blob a blob, not null
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 * @see Blob#setBinaryStream
-	 */
-	public default R to(Blob blob) throws E
-	{
-		return to(blob, 1);
-	}
-
-
-	/**
-	 * Creates a ByteTarget for the Blob.
-	 * @param blob a blob, not null
-	 * @param pos the offset to the first byte of the partial value to be
-	 *		retrieved. The first byte in the {@code Blob} is at position 1.
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 * @see Blob#setBinaryStream
-	 */
-	public default R to(Blob blob, long pos) throws E
-	{
-		Check.notNull(blob, "blob");
-		Check.value(pos, "pos").greaterEq(1);
-		return toSupplier(() -> blob.setBinaryStream(pos));
 	}
 
 

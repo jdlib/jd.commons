@@ -16,7 +16,6 @@ package jd.commons.io.fluent;
 import java.io.CharArrayReader;
 import java.io.Reader;
 import java.io.StringReader;
-import java.sql.Clob;
 import jd.commons.check.Check;
 import jd.commons.util.function.XSupplier;
 
@@ -81,35 +80,6 @@ public interface CharFrom<R,E extends Exception>
 		// don't call "from(new StringReader(s))", but create a CharFrom with
 		// can be called repeatedly
 		return from(() -> new StringReader(s));
-	}
-
-
-	/**
-	 * Creates a CharSource to read from a Clob and forwards to {@link CharFrom#from(CharSource)}.
-	 * @param clob a Clob, not null
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 */
-	public default R from(Clob clob) throws E
-	{
-		Check.notNull(clob, "clob");
-		return fromSupplier(clob::getCharacterStream);
-	}
-
-
-	/**
-	 * Creates a CharSource to read from a Clob and forwards to {@link CharFrom#from(CharSource)}.
-	 * @param clob a Clob, not null
-	 * @param pos the position at which to start reading. The first position is 1
-	 * @param length the length in characters of the partial Clob value to be retrieved.
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 */
-	public default R from(Clob clob, long pos, long length) throws E
-	{
-		Check.notNull(clob, "clob");
-		Check.value(pos, "pos").greaterEq(1);
-		return fromSupplier(() -> clob.getCharacterStream(pos, length));
 	}
 
 

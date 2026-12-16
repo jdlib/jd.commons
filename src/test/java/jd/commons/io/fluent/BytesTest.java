@@ -18,7 +18,6 @@ import static deepdive.ExpectThat.*;
 import static java.io.OutputStream.*;
 import static java.nio.charset.StandardCharsets.*;
 import static jd.commons.io.fluent.IO.*;
-import static jd.commons.mock.Mock.*;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -30,7 +29,6 @@ import java.io.Reader;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
-import java.sql.Blob;
 import java.sql.SQLException;
 import java.util.Base64;
 import org.junit.jupiter.api.BeforeAll;
@@ -63,24 +61,6 @@ public class BytesTest
 		tempFile = new File(tempDir, "test.txt");
 		Bytes.from(ABC_BYTES).write().to(tempFile);
 		expectEqual(3L, tempFile.length());
-	}
-
-
-	@Test
-	public void testFactoryFromBlob() throws Exception
-	{
-		ByteArrayInputStream in = new ByteArrayInputStream(ABC_BYTES);
-		Blob blob = mock(Blob.class).when("getBinaryStream").thenReturn(in).create();
-		try (InputStream blobIn = Bytes.from(blob).getInputStream())
-		{
-			expectSame(in, blobIn);
-		}
-
-		blob = mock(Blob.class).when("getBinaryStream", 2L, 2L).thenReturn(in).create();
-		try (InputStream blobIn = Bytes.from(blob, 2L, 2L).getInputStream())
-		{
-			expectSame(in, blobIn);
-		}
 	}
 
 
@@ -165,24 +145,6 @@ public class BytesTest
 		URL url = tempFile.toURI().toURL();
 		expectTempFileBytes(Bytes.from(url));
 		expectTempFileBytes(Bytes.from(url.openConnection()));
-	}
-
-
-	@Test
-	public void testFactoryToBlob() throws Exception
-	{
-		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		Blob blob = mock(Blob.class).when("setBinaryStream", 1L).thenReturn(out).create();
-		try (OutputStream blobOut = Bytes.to(blob).getOutputStream())
-		{
-			expectSame(out, blobOut);
-		}
-
-		blob = mock(Blob.class).when("setBinaryStream", 2L).thenReturn(out).create();
-		try (OutputStream blobOut = Bytes.to(blob, 2L).getOutputStream())
-		{
-			expectSame(out, blobOut);
-		}
 	}
 
 
