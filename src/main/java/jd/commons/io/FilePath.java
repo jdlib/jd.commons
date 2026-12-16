@@ -110,7 +110,7 @@ public class FilePath implements Comparable<FilePath>
 	/**
 	 * The path wrapped by this FilePath.
 	 */
-	protected final Path path_;
+	private final Path path_;
 
 
 	/**
