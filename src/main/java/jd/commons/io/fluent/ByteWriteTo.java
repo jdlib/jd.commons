@@ -64,18 +64,6 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	/*
-	in theory we would like have a default implementation of this method like:
-		try (OutputStream out = target.getOutputStream())
-		{
-			to(out);
-		}
-	but then the output will be opened before the input:
-		e.g. Bytes.from(fileIn).asUtf8().write().as(UTF_16).to(fileOut);
-	if opening fileIn fails with FileNotFoundException
-	then still fileOut would have been created first (see ByteSourceByteWrite.to(OutputStream))
-	therefore ByteWriteTo keeps two abstract methods which need to be implemented
-	*/
 	@Override
 	public R to(ByteTarget target) throws E
 	{
