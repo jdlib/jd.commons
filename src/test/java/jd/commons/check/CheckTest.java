@@ -53,6 +53,7 @@ public class CheckTest
 		FilePath.of(SOME_LINK).createLink().to(SOME_FILE);
 	}
 
+
 	@Test
 	public void testElemsArray()
 	{
@@ -80,7 +81,6 @@ public class CheckTest
 		Check.equal("a", "a");
 		failCheck(() -> Check.equal(1, 2), "1 not equal to 2");
 	}
-
 
 	@Test
 	public void testFile()
@@ -362,6 +362,22 @@ public class CheckTest
 		expectEqual(3L, Check.value(3L, null).get());
 		failCheck(() -> Check.value(4L, "count").lessEq(3L), "count is 4, expected to be <= 3");
 		failCheck(() -> Check.value(4L, "count").notEqual(4L), "count is 4, expected to be != 4");
+	}
+
+
+	@Test
+	public void testCheckSubclassing()
+	{
+		MyCheck.myStuff("a");
+		MyCheck.notNull("s", "name");
+	}
+
+
+	private static abstract class MyCheck extends Check
+	{
+		public static void myStuff(String s)
+		{
+		}
 	}
 
 

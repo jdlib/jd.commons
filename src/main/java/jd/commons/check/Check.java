@@ -33,20 +33,25 @@ import jd.commons.io.FilePath;
  * String title = ...
  * Check.notNull(title, "title");
  * </code>
- * If the check fails a IllegalArgumentException with a descriptive message is thrown.
- * In the above example, if title is null then a IEA with message "title is null" will be thrown.
+ * If the check fails, a IllegalArgumentException with a descriptive message is thrown.
+ * In the above example, if title variable is null then a IEA with message "title is null" will be thrown.
  * <p>
  * Some of the check methods will perform a check on the provided argument:
  * <code>
  * List&lt;Item&gt; items = ...
  * Check.notEmpty(items, "items");
  * </code>
- * Other check return a specialized Check object to provide a fluent API to check the variable under test:
+ * Other checks return a specialized Check object to provide a fluent API to check the variable under test:
  * <code>
  * Check.size(items, "items").greater(5).less(10);
  * </code>
+ * Check is an abstract class. If you want to add own checks, derive from it and add own utility methods:
+ * <code>
+ * MyCheck.notNull(title, "title");
+ * MyCheck.notEmpty(duration, "duration");
+ * </code>
  */
-public interface Check
+public abstract class Check
 {
 	/**
 	 * @return a CheckElems object which allows to check the elements of the given array argument.
