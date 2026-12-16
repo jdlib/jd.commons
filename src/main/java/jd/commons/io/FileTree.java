@@ -31,6 +31,7 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.util.UncheckedException;
 import jd.commons.util.Utils;
@@ -352,6 +353,7 @@ public class FileTree implements Cloneable
 	 * @param options copy options
 	 * @return the FileTarget builder
 	 */
+	@CheckReturnValue
 	public FileTarget copy(CopyOption... options)
 	{
 		return new FileTreeTarget()
