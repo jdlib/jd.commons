@@ -41,7 +41,7 @@ import jd.commons.util.Utils;
  * FileTree represents the tree of files defined by a root file
  * and all of its descendant files.
  * <p>
- * It cane be created from a {@link #of(FilePath) FilePath}, {@link #of(Path) Path} or {@link #of(File) File}.
+ * It can be created from a {@link #of(FilePath) FilePath}, {@link #of(Path) Path} or {@link #of(File) File}.
  * <p>
  * A FileTree can be restricted to
  * <ul>
@@ -349,8 +349,8 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Allows to copy the FileTree. It returns a FileTarget object to specify the target location
-	 * and then copies the tre, obying filters, to the new location.
-	 * @param options copy options
+	 * and then copies the tree, obying filters, to the new location.
+	 * @param options the copy options
 	 * @return the FileTarget builder
 	 */
 	@CheckReturnValue
