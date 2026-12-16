@@ -166,7 +166,7 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 
 	/**
 	 * @return a new ByteWriteTo which catches any exception and returns it as result of the
-	 *      ByteWriteTo operation. No checked exception are thrown by the new ByteWrite.
+	 *		ByteWriteTo operation. No checked exception are thrown by the new ByteWrite.
 	 */
 	@CheckReturnValue
 	public ByteWriteTo<Exception,RuntimeException> silent()
@@ -178,7 +178,7 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 	/**
 	 * @return a new ByteWrite which catches any exception, forwards to the consumer
 	 * 		(which for instance may log the exception) and return the exception as result of the
-	 *      ByteWrite operation. No checked exception is thrown by the new ByteWrite.
+	 *		ByteWrite operation. No checked exception is thrown by the new ByteWrite.
 	 * @param logger receives any thrown exception
 	 */
 	@CheckReturnValue

@@ -48,26 +48,26 @@ public class CountingWriter extends FilterWriter
 	}
 
 
-    @Override
+	@Override
 	public void write(int c) throws IOException
-    {
-        out.write(c);
-        addCount(1);
-    }
+	{
+		out.write(c);
+		addCount(1);
+	}
 
 
-    @Override
+	@Override
 	public void write(char cbuf[], int off, int len) throws IOException
-    {
-        out.write(cbuf, off, len);
-        addCount(len);
-    }
+	{
+		out.write(cbuf, off, len);
+		addCount(len);
+	}
 
 
-    @Override
+	@Override
 	public void write(String str, int off, int len) throws IOException
-    {
-        out.write(str, off, len);
-        addCount(len);
-    }
+	{
+		out.write(str, off, len);
+		addCount(len);
+	}
 }

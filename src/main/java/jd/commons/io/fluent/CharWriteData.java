@@ -79,11 +79,11 @@ public class CharWriteData<R,E extends Exception>
 	{
 		Check.notNull(lines, "lines");
 		return apply(writer -> {
-            for (CharSequence line: lines)
-            {
-            	writer.append(line);
-                writer.write(System.lineSeparator());
-            }
+			for (CharSequence line : lines)
+			{
+				writer.append(line);
+				writer.write(System.lineSeparator());
+			}
 		});
 	}
 

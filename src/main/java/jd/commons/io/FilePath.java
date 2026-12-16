@@ -978,8 +978,8 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return  a path representing the root component of this path,
-	 *          or {@code null} if this path does not have a root component.
+	 * @return a path representing the root component of this path,
+	 *		or {@code null} if this path does not have a root component.
 	 * @see Path#getRoot()
 	 */
 	public FilePath getRoot()
@@ -1320,8 +1320,7 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * Probes the content type of a file.
-	 * @return  The content type of the file, or {@code null} if the content
-	 *          type cannot be determined
+	 * @return The content type of the file, or {@code null} if the content type cannot be determined
 	 * @see Files#probeContentType(Path)
 	 * @throws IOException if an I/O error occurs
 	 */

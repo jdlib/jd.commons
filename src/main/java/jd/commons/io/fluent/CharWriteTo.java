@@ -179,7 +179,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 
 	/**
 	 * @return a new CharWrite which catches any exception and returns as result of the
-	 *      CharWrite operation. No checked exception is thrown by the new CharWrite.
+	 *		CharWrite operation. No checked exception is thrown by the new CharWrite.
 	 */
 	@CheckReturnValue
 	public CharWriteTo<Exception,RuntimeException> silent()
@@ -191,7 +191,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 	/**
 	 * @return a new CharWriteTo builder which catches any exception, forwards to the consumer
 	 * 		(which for instance may log the exception) and return the exception as result of the
-	 *      operation. No checked exception is thrown by the new builder.
+	 *		operation. No checked exception is thrown by the new builder.
 	 */
 	@CheckReturnValue
 	public CharWriteTo<Exception,RuntimeException> silent(Consumer<Exception> log)

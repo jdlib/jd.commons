@@ -206,7 +206,7 @@ public class Arguments
 
 	/**
 	 * @return if the next argument matches the given string. If true, the string is consumed, i.e. the
-	 *         arguments list advances to the next argument.
+	 *		arguments list advances to the next argument.
 	 * @param s a string
 	 */
 	public boolean consume(String s)

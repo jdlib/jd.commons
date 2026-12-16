@@ -26,9 +26,9 @@ import jd.commons.check.Check;
  * query its base name and extensions.
  * <p>Examples:
  * <ul>
- *   <li>"archive.tar.gz" - base name: "archive", extensions: ["tar", "gz"],
- *       getExtension(): "gz"</li>
- *   <li>"README" - base name: "README", extensions: [], getExtension(): ""</li>
+ * <li>"archive.tar.gz" - base name: "archive", extensions: ["tar", "gz"],
+ *		getExtension(): "gz"</li>
+ * <li>"README" - base name: "README", extensions: [], getExtension(): ""</li>
  * </ul>
  * <p>The class is immutable.</p>
  */
@@ -54,7 +54,7 @@ public class FileName
 	 * Create a {@code FileName} from a {@link Path} instance.
 	 * @param path the path to extract the file name from; must not be {@code null}
 	 * @return a {@code FileName} representing the last name element of the path.
-	 *         If the path has no file name element an empty name is used.
+	 *		If the path has no file name element an empty name is used.
 	 */
 	public static FileName of(Path path)
 	{

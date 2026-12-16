@@ -174,7 +174,7 @@ public interface ByteTo<R,E extends Exception>
 	 * Creates a ByteTarget for the Blob.
 	 * @param blob a blob, not null
 	 * @param pos the offset to the first byte of the partial value to be
-     *        retrieved. The first byte in the {@code Blob} is at position 1.
+	 *		retrieved. The first byte in the {@code Blob} is at position 1.
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 * @see Blob#setBinaryStream

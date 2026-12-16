@@ -392,22 +392,22 @@ public class CheckTest
 			String resource = name.replace('.', '/') + ".class";
 			URL url = getParent().getResource(resource);
 			byte[] data = Bytes.from(url).read().unchecked().all();
-            return defineClass(name, data, 0, data.length);
+			return defineClass(name, data, 0, data.length);
 		}
 
 
-	    @Override
-	    protected Class<?> findClass(String name) throws ClassNotFoundException
-	    {
-	        byte[] classData = loadClassData(name);
-	        return defineClass(name, classData, 0, classData.length);
-	    }
+		@Override
+		protected Class<?> findClass(String name) throws ClassNotFoundException
+		{
+			byte[] classData = loadClassData(name);
+			return defineClass(name, classData, 0, classData.length);
+		}
 
 
-	    private byte[] loadClassData(String name)
-	    {
-        	String s = '/' + name.replace('.', '/');
-        	return Resource.of().path(s).loadByCLOf(getClass()).read().unchecked().all();
-	    }
+		private byte[] loadClassData(String name)
+		{
+			String s = '/' + name.replace('.', '/');
+			return Resource.of().path(s).loadByCLOf(getClass()).read().unchecked().all();
+		}
 	}
 }

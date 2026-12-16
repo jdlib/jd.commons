@@ -519,15 +519,15 @@ public class FileTree implements Cloneable
 
 	private static BasicFileAttributes readAttributesFollowLinks(FilePath path)
 	{
-	    try
-	    {
-	        return Files.readAttributes(path.toNioPath(), BasicFileAttributes.class);
-	    }
-	    catch (IOException e)
-	    {
-	    		// fallback
-	    		return readAttributesNoFollowLinks(path);
-	    }
+		try
+		{
+			return Files.readAttributes(path.toNioPath(), BasicFileAttributes.class);
+		}
+		catch (IOException e)
+		{
+			// fallback
+			return readAttributesNoFollowLinks(path);
+		}
 	}
 
 

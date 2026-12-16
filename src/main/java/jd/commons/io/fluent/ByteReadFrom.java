@@ -75,7 +75,7 @@ public class ByteReadFrom<R,E extends Exception> implements ByteFrom<R,E>
 
 	/**
 	 * @return a new ByteReadFrom which catches any exception and returns it as result of the
-	 *      operation. No checked exceptions are thrown by the new ByteReadFrom.
+	 *		operation. No checked exceptions are thrown by the new ByteReadFrom.
 	 */
 	@CheckReturnValue
 	public ByteReadFrom<Exception,RuntimeException> silent()
@@ -87,7 +87,7 @@ public class ByteReadFrom<R,E extends Exception> implements ByteFrom<R,E>
 	/**
 	 * @return a new ByteReadFrom which catches any exception, forwards to the consumer
 	 * 		(which for instance may log the exception) and return the exception as result of the
-	 *      operation. No checked exception is thrown by the new ByteReadFrom.
+	 *		operation. No checked exception is thrown by the new ByteReadFrom.
 	 * @param log receives the thrown exception
 	 */
 	@CheckReturnValue

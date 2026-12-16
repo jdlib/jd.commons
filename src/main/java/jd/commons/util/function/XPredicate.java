@@ -66,8 +66,7 @@ public interface XPredicate<T,E extends Exception>
 	 * to the caller; if evaluation of this predicate throws an exception, the
 	 * {@code other} predicate will not be evaluated.
 	 *
-	 * @param other a predicate that will be logically-ANDed with this
-	 *              predicate
+	 * @param other a predicate that will be logically-ANDed with thispredicate
 	 * @return a composed predicate that represents the short-circuiting logical
 	 * AND of this predicate and the {@code other} predicate
 	 * @throws NullPointerException if other is null

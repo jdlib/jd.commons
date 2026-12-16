@@ -22,26 +22,27 @@ import java.net.Socket;
 
 public class MockSocket extends Socket
 {
-    public final ByteArrayInputStream in;
-    public final ByteArrayOutputStream out;
+	public final ByteArrayInputStream in;
+	public final ByteArrayOutputStream out;
 
 
-    public MockSocket(byte... bytes)
-    {
-        in  = new ByteArrayInputStream(bytes);
-        out = new ByteArrayOutputStream();
-    }
-
-    @Override
-    public InputStream getInputStream()
-    {
-        return in;
-    }
+	public MockSocket(byte... bytes)
+	{
+		in = new ByteArrayInputStream(bytes);
+		out = new ByteArrayOutputStream();
+	}
 
 
-    @Override
-    public OutputStream getOutputStream()
-    {
-        return out;
-    }
+	@Override
+	public InputStream getInputStream()
+	{
+		return in;
+	}
+
+
+	@Override
+	public OutputStream getOutputStream()
+	{
+		return out;
+	}
 }

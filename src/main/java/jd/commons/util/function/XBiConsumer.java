@@ -46,7 +46,7 @@ public interface XBiConsumer<T, U, E extends Exception>
 	 * operation will not be performed.
 	 * @param after the operation to perform after this operation
 	 * @return a composed {@code BiConsumer} that performs in sequence this operation followed by the
-	 *         {@code after} operation
+	 *		{@code after} operation
 	 */
 	default XBiConsumer<T, U, E> andThen(XBiConsumer<? super T, ? super U, E> after)
 	{
