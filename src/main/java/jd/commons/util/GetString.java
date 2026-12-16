@@ -33,18 +33,30 @@ import jd.commons.util.function.XFunction;
  */
 public interface GetString
 {
+	/**
+	 * @return a new GetString object for the value.
+	 * @param value a string
+	 */
 	public static GetString of(String value)
 	{
 		return of(value, null);
 	}
 
 
+	/**
+	 * @return a new GetString object for the value.
+	 * @param value a string
+	 * @param what describes the values
+	 */
 	public static GetString of(String value, String what)
 	{
 		return new Simple(value, what);
 	}
 
 
+	/**
+	 * @return a string describing the value, can be null.
+	 */
 	public String what();
 
 
@@ -65,12 +77,20 @@ public interface GetString
 	}
 
 
+	/**
+	 * @return if the value is null.
+	 */
 	public default boolean isNull()
 	{
 		return value() == null;
 	}
 
 
+	/**
+	 * Ensures that the value is not null.
+	 * @return this
+	 * @throws IllegalArgumentException if the value is null
+	 */
 	public default GetString notNull()
 	{
 		if (isNull())
@@ -79,12 +99,20 @@ public interface GetString
 	}
 
 
+	/**
+	 * @return if the value is null or empty.
+	 */
 	public default boolean isEmpty()
 	{
 		return Utils.isEmpty(value());
 	}
 
 
+	/**
+	 * Ensures that the value is not empty.
+	 * @return this
+	 * @throws IllegalArgumentException if the value is null or empty
+	 */
 	public default GetString notEmpty()
 	{
 		if (isEmpty())
@@ -93,6 +121,11 @@ public interface GetString
 	}
 
 
+	/**
+	 * Replaces a null value with another value.
+	 * @param other the other valze
+	 * @return this
+	 */
 	public GetString replaceNull(String other);
 
 
@@ -125,6 +158,11 @@ public interface GetString
 	}
 
 
+	/**
+	 * @return the value as boolean or a default value if the value is null
+	 * @param defaultValue the result to use if the value is null
+	 * @see #asBoolean()
+	 */
 	public default boolean asBooleanOr(boolean defaultValue)
 	{
 		return isEmpty() ? defaultValue : asBoolean();
@@ -318,18 +356,36 @@ public interface GetString
 	}
 
 
+	/**
+	 * @return the value as int or a default value if the value is null
+	 * @param defaultValue the result to use if the value is null
+	 * @see #asInt()
+	 */
 	public default int asIntOr(int defaultValue)
 	{
 		return isEmpty() ? defaultValue : asInt();
 	}
 
 
+	/**
+	 * Splits the value by the given pattern and returns an arry of the parts.
+	 * If the value is null, an empty array is returned.
+	 * @param splitPattern a pattern
+	 * @return the splitted elements
+	 */
 	public default String[] asSplit(String splitPattern)
 	{
-		return asSplit(Pattern.compile(splitPattern));
+		String s = value();
+		return s != null ? asSplit(Pattern.compile(splitPattern)) : new String[0];
 	}
 
 
+	/**
+	 * Splits the value by the given pattern and returns an arry of the parts.
+	 * If the value is null, an empty array is returned.
+	 * @param splitPattern a pattern
+	 * @return the splitted elements
+	 */
 	public default String[] asSplit(Pattern splitPattern)
 	{
 		String s = value();
@@ -354,6 +410,11 @@ public interface GetString
 	}
 
 
+	/**
+	 * @return the value as long or a default value if the value is null
+	 * @param defaultValue the result to use if the value is null
+	 * @see #asLong()
+	 */
 	public default long asLongOr(long defaultValue)
 	{
 		return isEmpty() ? defaultValue : asLong();
@@ -398,6 +459,10 @@ public interface GetString
 	}
 
 
+	/**
+	 * A simple implementation of GetString.
+	 * Intentionally public if you want to enhance GetString and derive from Simple.
+	 */
 	public static class Simple implements GetString
 	{
 		private final String value_;
@@ -440,6 +505,10 @@ public interface GetString
 	}
 
 
+	/**
+	 * Helper class to construct error messages.
+	 * Intentionally public if you want to enhance GetString and need to construct errors.
+	 */
 	public interface Helper
 	{
 		/**
