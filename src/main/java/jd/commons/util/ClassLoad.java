@@ -104,7 +104,12 @@ public class ClassLoad<T>
 	}
 
 
-	public Class<? extends T> orNull()
+	/**
+	 * Loads and returns the specified class.
+	 * If an exception is thrown, it is caught and null is returned
+	 * @return the class or null in case of an error
+	 */
+	public Class<? extends T> getOrNull()
 	{
 		try
 		{
@@ -124,7 +129,7 @@ public class ClassLoad<T>
 	 * @throws E if the class cannot be loaded
 	 * @param <E> the type of the exception thrown
 	 */
-	public <E extends Throwable> Class<? extends T> orThrow(Function<Exception,E> converter) throws E
+	public <E extends Throwable> Class<? extends T> getOrThrow(Function<Exception,E> converter) throws E
 	{
 		Check.notNull(converter, "converter");
 		try

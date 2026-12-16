@@ -34,18 +34,18 @@ public class ClassLoadTest
 
 
 	@Test
-	public void testOrNull() throws Exception
+	public void testGetOrNull() throws Exception
 	{
-		expectSame(String.class, ClassLoad.forName(String.class.getName()).orNull());
-		expectNull(ClassLoad.forName("x").orNull());
+		expectSame(String.class, ClassLoad.forName(String.class.getName()).getOrNull());
+		expectNull(ClassLoad.forName("x").getOrNull());
 	}
 
 
 	@Test
-	public void testOrThrow() throws Exception
+	public void testGetOrThrow() throws Exception
 	{
-		expectSame(String.class, ClassLoad.forName(String.class.getName()).orThrow(IllegalStateException::new));
-		expectError(() -> ClassLoad.forName("x").orThrow(IllegalStateException::new))
+		expectSame(String.class, ClassLoad.forName(String.class.getName()).getOrThrow(IllegalStateException::new));
+		expectError(() -> ClassLoad.forName("x").getOrThrow(IllegalStateException::new))
 			.isA(IllegalStateException.class)
 			.cause().isA(ClassNotFoundException.class);
 	}
