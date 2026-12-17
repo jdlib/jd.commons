@@ -15,7 +15,6 @@ package jd.commons.util.function;
 
 import java.util.function.BiConsumer;
 import jd.commons.check.Check;
-import jd.commons.util.UncheckedException;
 
 
 /**
@@ -74,7 +73,7 @@ public interface XBiConsumer<T, U, E extends Exception>
 			}
 			catch (Exception e)
 			{
-				throw UncheckedException.wrap(e);
+				throw UncheckedException.wrapCaught(e);
 			}
 		};
 	}

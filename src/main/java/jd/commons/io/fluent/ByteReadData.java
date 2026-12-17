@@ -17,7 +17,7 @@ import java.io.InputStream;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.handler.ErrorFunction;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;
 
 
@@ -88,6 +88,7 @@ public class ByteReadData<E extends Exception>
 		}
 		catch (Exception e)
 		{
+			UncheckedException.restoreInterrupt(e);
 			error_.handleException(e);
 			return null;
 		}

@@ -21,7 +21,7 @@ import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.util.Holder;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 
 
 public class CharWriteDataTest

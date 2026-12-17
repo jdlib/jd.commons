@@ -22,7 +22,7 @@ import java.io.Reader;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.fluent.handler.IOHandler;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 
 
 public class CharReadFromTest

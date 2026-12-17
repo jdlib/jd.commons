@@ -17,7 +17,6 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
-import jd.commons.util.UncheckedException;
 
 
 public class XPredicateTest
@@ -44,9 +43,16 @@ public class XPredicateTest
 	{
 		XPredicate<String,SQLException> p1 = s -> s.length() > 0;
 		XPredicate<String,SQLException> p2 = s -> { throw new SQLException(); };
+		XPredicate<String,InterruptedException> p3 = s -> { throw new InterruptedException(); };
 
 		expectTrue(XPredicate.uncheck(p1).test("s"));
-		expectError(() -> XPredicate.uncheck(p2).test("s")).isA(UncheckedException.class);
+		expectError(() -> XPredicate.uncheck(p2).test("s"))
+			.isA(UncheckedException.class)
+			.cause().isA(SQLException.class);
+		expectError(() -> XPredicate.uncheck(p3).test("s"))
+			.isA(UncheckedException.class)
+			.cause().isA(InterruptedException.class);
+		expectTrue(Thread.interrupted());
 	}
 
 

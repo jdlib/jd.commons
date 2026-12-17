@@ -17,7 +17,6 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
-import jd.commons.util.UncheckedException;
 
 
 public class XSupplierTest
@@ -27,9 +26,15 @@ public class XSupplierTest
 	{
 		XSupplier<String,IOException> p1 = () -> "a";
 		XSupplier<String,IOException> p2 = () -> { throw new IOException(); };
+		XSupplier<String,InterruptedException> p3 = () -> { throw new InterruptedException(); };
 
 		expectEqual("a", XSupplier.uncheck(p1).get());
 		expectError(() -> XSupplier.uncheck(p2).get())
-			.isA(UncheckedException.class);
+			.isA(UncheckedException.class)
+			.cause().isA(IOException.class);
+		expectError(() -> XSupplier.uncheck(p3).get())
+			.isA(UncheckedException.class)
+			.cause().isA(InterruptedException.class);
+		expectTrue(Thread.interrupted());
 	}
 }

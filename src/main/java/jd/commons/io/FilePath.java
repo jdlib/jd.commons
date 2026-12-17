@@ -67,7 +67,7 @@ import jd.commons.io.fluent.CharReadData;
 import jd.commons.io.fluent.CharWriteData;
 import jd.commons.io.fluent.IO;
 import jd.commons.io.fluent.handler.ErrorFunction;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XConsumer;
 import jd.commons.util.function.XFunction;
 

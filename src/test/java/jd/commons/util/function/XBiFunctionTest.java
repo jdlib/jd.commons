@@ -18,7 +18,6 @@ import static deepdive.ExpectThat.*;
 import java.io.IOException;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
-import jd.commons.util.UncheckedException;
 
 
 public class XBiFunctionTest
@@ -39,9 +38,15 @@ public class XBiFunctionTest
 	{
 		XBiFunction<String,String,String,IOException> c1 = (s1,s2) -> s1 + s2;
 		XBiFunction<String,String,String,IOException> c2 = (s1,s2) -> { throw new IOException(); };
+		XBiFunction<String,String,String,InterruptedException> c3 = (s1,s2) -> { throw new InterruptedException(); };
 
 		expectEqual("ab", XBiFunction.uncheck(c1).apply("a", "b"));
 		expectError(() -> XBiFunction.uncheck(c2).apply("a", "b"))
-			.isA(UncheckedException.class);
+			.isA(UncheckedException.class)
+			.cause().isA(IOException.class);
+		expectError(() -> XBiFunction.uncheck(c3).apply("a", "b"))
+			.isA(UncheckedException.class)
+			.cause().isA(InterruptedException.class);
+		expectTrue(Thread.interrupted());
 	}
 }

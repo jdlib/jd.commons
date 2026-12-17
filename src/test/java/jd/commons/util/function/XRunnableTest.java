@@ -13,10 +13,10 @@
 package jd.commons.util.function;
 
 
+import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
-import jd.commons.util.UncheckedException;
 
 
 public class XRunnableTest
@@ -26,9 +26,15 @@ public class XRunnableTest
 	{
 		XRunnable<IOException> r1 = () -> {};
 		XRunnable<IOException> r2 = () -> { throw new IOException(); };
+		XRunnable<InterruptedException> r3 = () -> { throw new InterruptedException(); };
 
 		XRunnable.uncheck(r1).run();
 		expectError(() -> XRunnable.uncheck(r2).run())
-			.isA(UncheckedException.class);
+			.isA(UncheckedException.class)
+			.cause().isA(IOException.class);
+		expectError(() -> XRunnable.uncheck(r3).run())
+			.isA(UncheckedException.class)
+			.cause().isA(InterruptedException.class);
+		expectTrue(Thread.interrupted());
 	}
 }

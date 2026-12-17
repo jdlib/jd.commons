@@ -24,7 +24,7 @@ import java.io.PrintStream;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.lib.OpenWriter;
 import jd.commons.util.Holder;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 
 
 public class CharWriteToTest

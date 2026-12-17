@@ -22,7 +22,7 @@ import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.io.fluent.handler.ErrorHandler;
 import jd.commons.io.fluent.handler.IOHandler;
 import jd.commons.io.fluent.handler.WrapHandler;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;
 
 

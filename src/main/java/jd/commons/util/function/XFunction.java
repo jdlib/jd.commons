@@ -15,7 +15,6 @@ package jd.commons.util.function;
 
 import java.util.function.Function;
 import jd.commons.check.Check;
-import jd.commons.util.UncheckedException;
 
 
 /**
@@ -91,7 +90,7 @@ public interface XFunction<T, R, E extends Exception>
 			}
 			catch (Exception e)
 			{
-				throw UncheckedException.wrap(e);
+				throw UncheckedException.wrapCaught(e);
 			}
 		};
 	}

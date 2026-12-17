@@ -19,6 +19,7 @@ import java.util.function.Consumer;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.handler.ErrorFunction;
+import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XConsumer;
 import jd.commons.util.function.XFunction;
 
@@ -104,6 +105,7 @@ public class CharWriteData<R,E extends Exception>
 		}
 		catch (Exception e)
 		{
+			UncheckedException.restoreInterrupt(e);
 			return error_.handleException(e);
 		}
 	}

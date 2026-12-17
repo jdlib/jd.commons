@@ -41,7 +41,7 @@ import jd.commons.io.lib.OpenInputStream;
 import jd.commons.io.lib.OpenOutputStream;
 import jd.commons.mock.MockSocket;
 import jd.commons.util.Holder;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 
 
 public class BytesTest

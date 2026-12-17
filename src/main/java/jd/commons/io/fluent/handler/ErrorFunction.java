@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.util.function.Consumer;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.ByteWriteTo;
-import jd.commons.util.UncheckedException;
+import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;
 
 

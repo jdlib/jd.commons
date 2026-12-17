@@ -25,6 +25,7 @@ import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.io.lib.FastStringWriter;
+import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;
 
 
@@ -96,6 +97,7 @@ public class CharReadData<E extends Exception>
 		}
 		catch (Exception e)
 		{
+			UncheckedException.restoreInterrupt(e);
 			error_.handleException(e);
 			return null; // should not happen
 		}

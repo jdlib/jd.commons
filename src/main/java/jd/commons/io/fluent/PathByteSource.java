@@ -21,6 +21,7 @@ import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.handler.ErrorFunction;
+import jd.commons.util.function.UncheckedException;
 
 
 class PathByteSource implements ByteSource
@@ -72,6 +73,7 @@ class PathByteSource implements ByteSource
 			}
 			catch (Exception e)
 			{
+				UncheckedException.restoreInterrupt(e);
 				error_.handleException(e);
 				return null;
 			}

@@ -10,7 +10,7 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.util;
+package jd.commons.util.function;
 
 
 import jd.commons.check.Check;
@@ -38,6 +38,30 @@ public class UncheckedException extends RuntimeException
 	{
 		Check.notNull(e, "e");
 		return e instanceof RuntimeException ? (RuntimeException)e : new UncheckedException(e);
+	}
+
+
+	/**
+	 * Calls {@link #restoreInterrupt(Exception)} and then {@link #wrap(Exception)}.
+	 * Call this method from catch blocks that rethrow unchecked.
+	 * @param e an exception
+	 */
+	public static RuntimeException wrapCaught(Exception e)
+	{
+		restoreInterrupt(e);
+		return wrap(e);
+	}
+
+
+	/**
+	 * Restores the interrupt status if e is a InterruptedException.
+	 * Call this method from a catch block for an exception thrown on the current thread.
+	 * @param e an exception
+	 */
+	public static void restoreInterrupt(Exception e)
+	{
+		if (e instanceof InterruptedException)
+			Thread.currentThread().interrupt();
 	}
 
 

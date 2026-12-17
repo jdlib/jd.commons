@@ -15,7 +15,6 @@ package jd.commons.util.function;
 
 import java.util.function.Supplier;
 import jd.commons.check.Check;
-import jd.commons.util.UncheckedException;
 
 
 /**
@@ -50,7 +49,7 @@ public interface XSupplier<T,E extends Exception>
 			}
 			catch (Exception e)
 			{
-				throw UncheckedException.wrap(e);
+				throw UncheckedException.wrapCaught(e);
 			}
 		};
 	}

@@ -15,6 +15,7 @@ package jd.commons.io.fluent.handler;
 
 import java.io.Closeable;
 import jd.commons.check.Check;
+import jd.commons.util.function.UncheckedException;
 
 
 /**
@@ -66,6 +67,7 @@ public class ErrorHandler<AS,AD extends Closeable,RI,RO,E extends Exception>
 		}
 		catch (Exception e)
 		{
+			UncheckedException.restoreInterrupt(e);
 			return error_.handleException(e);
 		}
 	}
@@ -80,6 +82,7 @@ public class ErrorHandler<AS,AD extends Closeable,RI,RO,E extends Exception>
 		}
 		catch (Exception e)
 		{
+			UncheckedException.restoreInterrupt(e);
 			return error_.handleException(e);
 		}
 	}

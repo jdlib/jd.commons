@@ -33,8 +33,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.util.UncheckedException;
 import jd.commons.util.Utils;
+import jd.commons.util.function.UncheckedException;
 
 
 /**
