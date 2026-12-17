@@ -323,6 +323,7 @@ public class FilePathTest
 	{
 		expectSame(FilePath.Type.DIRECTORY, tempDir.getType());
 		expectSame(FilePath.Type.REGULAR_FILE, tempFile.getType());
+		expectSame(FilePath.Type.NOT_FOUND, tempDir.resolve("not_exists.xyz").getType());
 	}
 
 

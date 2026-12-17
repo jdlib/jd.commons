@@ -33,6 +33,7 @@ import java.nio.file.FileStore;
 import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -97,13 +98,51 @@ public class FilePath implements Comparable<FilePath>
 {
 	/**
 	 * Categorizes a FilePath.
+	 * @see FilePath#getType(LinkOption...)
 	 */
 	public enum Type
 	{
+		/**
+		 * A directory.
+		 * When links are followed, this includes a symbolic link to a directory.
+		 * On Windows it also includes a directory junction, even with
+		 * {@link LinkOption#NOFOLLOW_LINKS}: The JDK reports a junction as a directory
+		 * not a link.
+		 */
 		DIRECTORY,
+
+		/**
+		 * A regular file.
+		 * When links are followed, this includes a symbolic link to a regular file.
+		 * A hard link to a regular file also has type {@link #REGULAR_FILE}.
+		 */
 		REGULAR_FILE,
+
+		/**
+		 * A symbolic link, whether its target exists or not.
+		 * Only returned with {@link LinkOption#NOFOLLOW_LINKS}; by default links are
+		 * followed and report the type of their target.
+		 * A Windows directory junction is reported as {@link #DIRECTORY}, not as {@link #SYMBOLIC_LINK}.y
+		 */
 		SYMBOLIC_LINK,
-		OTHER
+
+		/**
+		 * The path exists but is neither a directory, a regular file nor a symbolic link,
+		 * for example a device, a named pipe or a socket.
+		 * Also returned if the path's attributes can't be read, for example because access is denied.
+		 */
+		OTHER,
+
+		/**
+		 * The path does not exist.
+		 * When links are followed, this includes a symbolic link whose target does not exist.
+		 */
+		NOT_FOUND,
+
+		/**
+		 * The type couldn't be determined (access denied, I/O error, etc)
+		 */
+		UNKNOWN
 	}
 
 
@@ -991,26 +1030,44 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return the type of this path.
-	 * @param options indicating how symbolic links are handled
+	 * Returns the type of this path.
+	 * By default symbolik links are followed: A link is reported as the type of its target
+	 * and a link whose target does not exist as {@link Type#NOT_FOUND}.
+	 * Pass {@link LinkOption#NOFOLLOW_LINKS} to get {@link Type#SYMBOLIC_LINK} for a link.
+	 * <p>
+	 * On Windows a directory junction is reported as {@link Type#DIRECTORY}, regardless
+	 * of following links or not.
+	 * <p>
+	 * This method doesn't throw an error, if the path's attribute can't be read, it returns
+	 * {@link Type#UNKNOWN} instead.
+	 * @param options indicating how symbolic links are handled.
+	 * @return the type, not null
 	 * @see Files#readAttributes(Path, Class, LinkOption...)
 	 */
 	public Type getType(LinkOption... options)
 	{
+		BasicFileAttributes attrs;
 		try
 		{
-			BasicFileAttributes attrs = Files.readAttributes(path_, BasicFileAttributes.class, options);
-			if (attrs.isDirectory())
-				return Type.DIRECTORY;
-			else if (attrs.isRegularFile())
-				return Type.REGULAR_FILE;
-			else if (attrs.isSymbolicLink())
-				return Type.SYMBOLIC_LINK;
+			attrs = Files.readAttributes(path_, BasicFileAttributes.class, options);
+		}
+		catch (NoSuchFileException e)
+		{
+			return Type.NOT_FOUND;
 		}
 		catch (IOException e)
 		{
+			return Type.UNKNOWN;
 		}
-		return Type.OTHER;
+
+		if (attrs.isDirectory())
+			return Type.DIRECTORY;
+		else if (attrs.isRegularFile())
+			return Type.REGULAR_FILE;
+		else if (attrs.isSymbolicLink())
+			return Type.SYMBOLIC_LINK;
+		else
+			return Type.OTHER;
 	}
 
 
