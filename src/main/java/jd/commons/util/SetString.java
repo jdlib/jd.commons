@@ -20,6 +20,11 @@ package jd.commons.util;
  */
 public interface SetString<T>
 {
+	/**
+	 * Processes the given string and returns the result
+	 * @param s a string
+	 * @return the result.
+	 */
 	public T to(String s);
 
 
