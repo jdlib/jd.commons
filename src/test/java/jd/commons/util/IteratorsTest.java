@@ -33,12 +33,16 @@ public class IteratorsTest
 		expectFalse(Iterators.of((String[])null).hasNext());
 		expectThat(toList(Iterators.of(array))).elems(array);
 		expectThat(toList(Iterators.of(array, 1, 2))).elems("b");
+		expectThat(toList(Iterators.of(array, 0, 3))).elems("a", "b", "c");
 
 		expectError(() -> Iterators.of().next())
 			.isA(NoSuchElementException.class);
 		expectError(() -> Iterators.of(array, 1, 5).next())
 			.isA(IllegalArgumentException.class)
-			.message("index end is 5 >= length 3");
+			.message("end is 5, expected to be >= 0 and <= 3");
+		expectError(() -> Iterators.of(array, 3, 2).next())
+			.isA(IllegalArgumentException.class)
+			.message("start is 3, expected to be <= 2");
 	}
 
 

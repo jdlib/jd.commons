@@ -322,6 +322,19 @@ public class CheckTest
 	{
 		Check.size(Map.of(), null).equals(0);
 		failCheck(() -> Check.size(List.of(), null).greater(6), "arg.size is 0, expected to be > 6");
+
+		CheckSize cs = Check.size(5, "length");
+		cs.startValid(0);
+		cs.startValid(4);
+		cs.endValid(0);
+		cs.endValid(5);
+		cs.startEndValid(1, 2);
+		cs.startEndValid(2, 2);
+		failCheck(() -> cs.startValid(-1), "start is -1, expected to be >= 0 and < 5");
+		failCheck(() -> cs.startValid(5), "start is 5, expected to be >= 0 and < 5");
+		failCheck(() -> cs.endValid(-1), "end is -1, expected to be >= 0 and <= 5");
+		failCheck(() -> cs.endValid(6), "end is 6, expected to be >= 0 and <= 5");
+		failCheck(() -> cs.startEndValid(2, 1), "start is 2, expected to be >= 0 and < 1");
 	}
 
 
