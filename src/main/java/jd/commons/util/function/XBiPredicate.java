@@ -78,7 +78,7 @@ public interface XBiPredicate<T, U, E extends Exception>
 	 * @param predicate a XBiPredicate
 	 * @return the unchecked predicate
 	 */
-	static <T,U> BiPredicate<T, U> uncheck(XBiPredicate<T, U, ?> predicate)
+	static <T,U> BiPredicate<T, U> unchecked(XBiPredicate<T, U, ?> predicate)
 	{
 		Check.notNull(predicate, "predicate");
 		return (T t, U u) -> {

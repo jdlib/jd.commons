@@ -44,11 +44,11 @@ public class XBiConsumerTest
 		XBiConsumer<String,String,IOException> c2 = (s1,s2) -> { throw new IOException(); };
 		XBiConsumer<String,String,InterruptedException> c3 = (s1,s2) -> { throw new InterruptedException(); };
 
-		XBiConsumer.uncheck(c1).accept("a", "b");
-		expectError(() -> XBiConsumer.uncheck(c2).accept("a", "b"))
+		XBiConsumer.unchecked(c1).accept("a", "b");
+		expectError(() -> XBiConsumer.unchecked(c2).accept("a", "b"))
 			.isA(UncheckedException.class)
 			.cause().isA(IOException.class);
-		expectError(() -> XBiConsumer.uncheck(c3).accept("a", "b"))
+		expectError(() -> XBiConsumer.unchecked(c3).accept("a", "b"))
 			.isA(UncheckedException.class)
 			.cause().isA(InterruptedException.class);
 		expectTrue(Thread.interrupted());

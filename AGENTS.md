@@ -46,8 +46,8 @@ c.get("k").value() | .asInt() (trims; throws if missing/malformed) | .asIntOr(80
 asBoolean() accepts exactly true/false. PropsConfig reads files as ISO-8859-1, not UTF-8.
 
 ## Checked lambdas
-XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.uncheck(f))
-(XFunction.uncheck(Files::readString) does NOT infer; use a typed variable or type witnesses)
+XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.unchecked(f))
+(XFunction.unchecked(Files::readString) does NOT infer; use a typed variable or type witnesses)
 UncheckedException.wrap(e) | UncheckedException.rethrow(e, IOException.class)
 
 ## Utils pitfalls

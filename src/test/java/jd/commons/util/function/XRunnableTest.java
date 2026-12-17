@@ -28,11 +28,11 @@ public class XRunnableTest
 		XRunnable<IOException> r2 = () -> { throw new IOException(); };
 		XRunnable<InterruptedException> r3 = () -> { throw new InterruptedException(); };
 
-		XRunnable.uncheck(r1).run();
-		expectError(() -> XRunnable.uncheck(r2).run())
+		XRunnable.unchecked(r1).run();
+		expectError(() -> XRunnable.unchecked(r2).run())
 			.isA(UncheckedException.class)
 			.cause().isA(IOException.class);
-		expectError(() -> XRunnable.uncheck(r3).run())
+		expectError(() -> XRunnable.unchecked(r3).run())
 			.isA(UncheckedException.class)
 			.cause().isA(InterruptedException.class);
 		expectTrue(Thread.interrupted());

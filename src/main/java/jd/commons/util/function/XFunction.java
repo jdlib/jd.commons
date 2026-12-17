@@ -80,7 +80,7 @@ public interface XFunction<T, R, E extends Exception>
 	 * @param fn a XFunction
 	 * @return the unchecked function
 	 */
-	static <T,R> Function<T, R> uncheck(XFunction<T,R,?> fn)
+	static <T,R> Function<T, R> unchecked(XFunction<T,R,?> fn)
 	{
 		Check.notNull(fn, "fn");
 		return (T t) -> {

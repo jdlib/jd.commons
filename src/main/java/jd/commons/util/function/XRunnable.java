@@ -36,7 +36,7 @@ public interface XRunnable<E extends Exception>
 	 * @param runnable a XRunnable
 	 * @return the unchecked runnable
 	 */
-	static Runnable uncheck(XRunnable<?> runnable)
+	static Runnable unchecked(XRunnable<?> runnable)
 	{
 		Check.notNull(runnable, "runnable");
 		return () -> {

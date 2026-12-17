@@ -28,11 +28,11 @@ public class XSupplierTest
 		XSupplier<String,IOException> p2 = () -> { throw new IOException(); };
 		XSupplier<String,InterruptedException> p3 = () -> { throw new InterruptedException(); };
 
-		expectEqual("a", XSupplier.uncheck(p1).get());
-		expectError(() -> XSupplier.uncheck(p2).get())
+		expectEqual("a", XSupplier.unchecked(p1).get());
+		expectError(() -> XSupplier.unchecked(p2).get())
 			.isA(UncheckedException.class)
 			.cause().isA(IOException.class);
-		expectError(() -> XSupplier.uncheck(p3).get())
+		expectError(() -> XSupplier.unchecked(p3).get())
 			.isA(UncheckedException.class)
 			.cause().isA(InterruptedException.class);
 		expectTrue(Thread.interrupted());

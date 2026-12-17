@@ -64,7 +64,7 @@ public interface XBiFunction<T, U, R, E extends Exception>
 	 * @param fn a XBiFunction
 	 * @return the unchecked function
 	 */
-	static <T,U,R> BiFunction<T, U, R> uncheck(XBiFunction<T, U, R, ?> fn)
+	static <T,U,R> BiFunction<T, U, R> unchecked(XBiFunction<T, U, R, ?> fn)
 	{
 		Check.notNull(fn, "fn");
 		return (T t, U u) -> {

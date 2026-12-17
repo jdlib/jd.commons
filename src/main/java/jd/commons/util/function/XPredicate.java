@@ -118,7 +118,7 @@ public interface XPredicate<T,E extends Exception>
 	 * @param predicate a XPredicate
 	 * @return the unchecked predicate
 	 */
-	static <T> Predicate<T> uncheck(XPredicate<T,?> predicate)
+	static <T> Predicate<T> unchecked(XPredicate<T,?> predicate)
 	{
 		Check.notNull(predicate, "predicate");
 		return t -> {

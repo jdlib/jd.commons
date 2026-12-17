@@ -49,11 +49,11 @@ public class XBiPredicateTest
 		XBiPredicate<String,String,IOException> p2 = (s1,s2) -> { throw new IOException(s1); };
 		XBiPredicate<String,String,InterruptedException> p3 = (s1,s2) -> { throw new InterruptedException(); };
 
-		expectTrue(XBiPredicate.uncheck(p1).test("1", "2"));
-		expectError(() -> XBiPredicate.uncheck(p2).test("1", "2"))
+		expectTrue(XBiPredicate.unchecked(p1).test("1", "2"));
+		expectError(() -> XBiPredicate.unchecked(p2).test("1", "2"))
 			.isA(UncheckedException.class)
 			.cause().isA(IOException.class);
-		expectError(() -> XBiPredicate.uncheck(p3).test("1", "2"))
+		expectError(() -> XBiPredicate.unchecked(p3).test("1", "2"))
 			.isA(UncheckedException.class)
 			.cause().isA(InterruptedException.class);
 		expectTrue(Thread.interrupted());

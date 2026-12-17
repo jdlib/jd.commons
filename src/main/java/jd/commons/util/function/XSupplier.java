@@ -39,7 +39,7 @@ public interface XSupplier<T,E extends Exception>
 	 * @param supplier a supplier
 	 * @return the unchecked supplier
 	 */
-	static <T> Supplier<T> uncheck(XSupplier<T,?> supplier)
+	static <T> Supplier<T> unchecked(XSupplier<T,?> supplier)
 	{
 		Check.notNull(supplier, "supplier");
 		return () -> {

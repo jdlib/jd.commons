@@ -63,7 +63,7 @@ public interface XBiConsumer<T, U, E extends Exception>
 	 * @param consumer a XBiConsumer
 	 * @return the unchecked consumer
 	 */
-	static <T,U> BiConsumer<T, U> uncheck(XBiConsumer<T,U,?> consumer)
+	static <T,U> BiConsumer<T, U> unchecked(XBiConsumer<T,U,?> consumer)
 	{
 		Check.notNull(consumer, "consumer");
 		return (T t, U u) -> {

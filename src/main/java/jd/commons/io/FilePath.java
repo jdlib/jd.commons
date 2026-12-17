@@ -710,7 +710,7 @@ public class FilePath implements Comparable<FilePath>
 			Check.notNull(consumer, "consumer");
 			try
 			{
-				Consumer<FilePath> unchecked = XConsumer.uncheck(consumer);
+				Consumer<FilePath> unchecked = XConsumer.unchecked(consumer);
 				apply(stream -> { stream.forEach(unchecked); return null; });
 			}
 			catch (Exception e)

@@ -56,7 +56,7 @@ public interface XConsumer<T,E extends Exception>
 	 * @param consumer a XConsumer
 	 * @return the unchecked consumer
 	 */
-	static <T> Consumer<T> uncheck(XConsumer<T,?> consumer)
+	static <T> Consumer<T> unchecked(XConsumer<T,?> consumer)
 	{
 		Check.notNull(consumer, "consumer");
 		return t -> {

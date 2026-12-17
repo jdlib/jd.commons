@@ -52,11 +52,11 @@ public class XConsumerTest
 		XConsumer<String,IOException> c2 = s -> { throw new IOException(); };
 		XConsumer<String,InterruptedException> c3 = s -> { throw new InterruptedException(); };
 
-		XConsumer.uncheck(c1).accept("a");
-		expectError(() -> XConsumer.uncheck(c2).accept("a"))
+		XConsumer.unchecked(c1).accept("a");
+		expectError(() -> XConsumer.unchecked(c2).accept("a"))
 			.isA(UncheckedException.class)
 			.cause().isA(IOException.class);
-		expectError(() -> XConsumer.uncheck(c3).accept("s"))
+		expectError(() -> XConsumer.unchecked(c3).accept("s"))
 			.isA(UncheckedException.class)
 			.cause().isA(InterruptedException.class);
 		expectTrue(Thread.interrupted());
