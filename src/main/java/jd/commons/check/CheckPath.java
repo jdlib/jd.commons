@@ -30,13 +30,13 @@ public class CheckPath
 
 	/**
 	 * Creates a new CheckPath.
-	 * @param path a path, not nulk
+	 * @param path a path, not null
 	 * @param what describes the path
 	 * @param options options to be used when retrieving attributes of the path
 	 */
 	protected CheckPath(Path path, String what, LinkOption... options)
 	{
-		path_ 		= Check.notNull(path, "path");
+		path_ 		= Check.notNull(path, what != null ? what : "path");
 		what_ 		= what;
 		options_	= options != null ? options : new LinkOption[0];
 	}
