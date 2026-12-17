@@ -358,6 +358,8 @@ public class FileTree implements Cloneable
 	/**
 	 * Allows to copy the FileTree. It returns a FileTarget object to specify the target location
 	 * and then copies the tree, obying filters, to the new location.
+	 * If the target equals the root or a subfolder inside the root the copy operation
+	 * fails with an IllegalArgumentException.
 	 * @param options the copy options
 	 * @return the FileTarget builder
 	 */
@@ -369,13 +371,30 @@ public class FileTree implements Cloneable
 			@Override
 			protected void execute(FilePath target) throws IOException
 			{
-				Check.notNull(target, "target");
+				checkNotInsideRoot(root_.toNioPath(), target.toNioPath());
 				if (!target.exists())
 					target.createDirectories();
 				else
 					Check.path(target, "target").isDir();
 
 				accept(new CopyVisitor(target, options));
+			}
+
+			private void checkNotInsideRoot(Path rootPath, Path targetPath) throws IOException
+			{
+				Path targetLenient = realPathLenient(targetPath);
+				if (targetLenient.startsWith(rootPath))
+					throw new IllegalArgumentException("cannot copy " + rootPath + " into itself: " + targetPath);
+			}
+
+			// the target may not exist yet: resolve the nearest existing ancestor, append the rest
+			private Path realPathLenient(Path path) throws IOException
+			{
+				Path abs = path.toAbsolutePath();
+				Path existing = abs;
+				while (existing != null && !Files.exists(existing))
+					existing = existing.getParent();
+				return existing == null ? abs.normalize() : existing.toRealPath().resolve(existing.relativize(abs)).normalize();
 			}
 		};
 	}

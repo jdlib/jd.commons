@@ -243,6 +243,14 @@ public class FileTreeTest
 
 
 	@Test
+	public void testCopyToItselfFails() throws IOException
+	{
+		expectError(() -> FileTree.of(root).copy().to(root)).isA(IllegalArgumentException.class).message().contains("cannot copy");
+		expectError(() -> FileTree.of(root).copy().to(root_sub)).isA(IllegalArgumentException.class).message().contains("cannot copy");
+	}
+
+
+	@Test
 	public void testSkipRootProxy() throws Exception
 	{
 		FileTree rootTree = FileTree.of(root);
