@@ -29,8 +29,9 @@ public class GetStringTest
 	public void testAsBoolean()
 	{
 		expectTrue(of("true").asBoolean());
+		expectTrue(of(" TRUE").asBoolean());
 		expectFalse(of("false ").asBoolean());
-		expectTrue(of(" true").asBooleanOr(false));
+		expectFalse(of("\tFALSE ").asBoolean());
 		expectFalse(of(null).asBooleanOr(false));
 		expectIAE(() -> of("a").asBoolean(), "\"a\" can't be converted to boolean (true/false)");
 	}
@@ -40,7 +41,9 @@ public class GetStringTest
 	public void testAsBooleanYesNo()
 	{
 		expectTrue(of("yes").asBoolean("yes", "no"));
+		expectTrue(of(" YES ").asBoolean("yes", "no"));
 		expectFalse(of("no").asBoolean("yes", "no"));
+		expectFalse(of(" NO ").asBoolean("yes", "no"));
 		expectIAE(() -> of("a", "test").asBoolean("yes", "no"), "test \"a\" can't be converted to boolean (yes/no)");
 	}
 

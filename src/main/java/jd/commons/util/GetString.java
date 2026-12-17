@@ -170,17 +170,19 @@ public interface GetString
 
 
 	/**
-	 * @return the value as boolean.
+	 * Parses and returns the value as a boolean. The string value is trimmed and compared while ignoring case
+	 * with given true and false value.
 	 * @param trueValue the string value that corresponds to true
 	 * @param falseValue the string value that corresponds to false
-	 * @throws IllegalArgumentException if the value can't be converted to a boolean
+	 * @return the parsed boolean value
+	 * @throws IllegalArgumentException if the value is null or does not match the true or false constant.
 	 */
 	public default boolean asBoolean(String trueValue, String falseValue)
 	{
 		String value = notNull().value().trim();
-		if (value.equals(trueValue))
+		if (value.equalsIgnoreCase(trueValue))
 			return true;
-		else if (value.equals(falseValue))
+		else if (value.equalsIgnoreCase(falseValue))
 			return false;
 		else
 			throw Helper.convertError(this, "boolean (" + trueValue + '/' + falseValue + ')', null);
@@ -296,6 +298,18 @@ public interface GetString
 		{
 			throw Helper.convertError(this, "float", e);
 		}
+	}
+
+
+	/**
+	 * @return the value as float or the default value if the value is null or empty
+	 * @param defaultValue the default value
+	 * @throws IllegalArgumentException if the value can't be converted to a float
+	 * @see #asFloat()
+	 */
+	public default float asFloatOr(float defaultValue)
+	{
+		return isEmpty() ? defaultValue : asFloat();
 	}
 
 
