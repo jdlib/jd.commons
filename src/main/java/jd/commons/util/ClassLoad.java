@@ -89,6 +89,14 @@ public class ClassLoad<T>
 
 	/**
 	 * Loads and returns the specified class.
+	 * {@link Class#forName(String, boolean, ClassLoader)} is used to load the class.
+	 * The ClassLoader argument for that call is resolved as follows:
+	 * <ol>
+	 * <li>The ClassLoader specified by {@link #using(ClassLoader)} is used
+	 * <li>Else the non-null context ClassLoader is used (Thread.currentThread().getContextClassLoader())
+	 * <li>Else the non-null ClassLoader of this class is used
+	 * <li>Else the system ClassLoader is used (ClassLoader.getSystemClassLoader())
+	 * </ol>
 	 * @return the class
 	 * @throws ClassNotFoundException if the class was not found
 	 * @throws IllegalArgumentException if the class is not derived from the given superClass.
