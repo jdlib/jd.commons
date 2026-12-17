@@ -77,6 +77,8 @@ public class CheckElems<T> extends CheckHelper
 	/**
 	 * Checks that the elements do contain the given value.
 	 * If the iterable is a collection then {@link Collection#contains(Object)} is used for the check.
+	 * If the iterable is not a collection its elements are iterated, so for multiple checks
+	 * the iterable must be re-iterable.
 	 * @param value a value
 	 * @return this
 	 */
