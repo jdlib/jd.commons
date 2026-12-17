@@ -22,14 +22,14 @@ import java.util.Collection;
  * and additionally allows the index to be checked against
  * objects which have a size or length.
  */
-public class CheckIndex extends CheckIntBase<CheckIndex>
+public final class CheckIndex extends CheckIntBase<CheckIndex>
 {
 	/**
 	 * Creates a CheckIndex object.
 	 * @param index the index value. An exception is thrown if the index is &lt; 0.
 	 * @param what describes the index
 	 */
-	protected CheckIndex(int index, String what)
+	CheckIndex(int index, String what)
 	{
 		super(index, what);
 		greaterEq(0);
