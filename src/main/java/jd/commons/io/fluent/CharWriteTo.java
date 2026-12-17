@@ -144,6 +144,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 	/**
 	 * @return a new CharWrite which returns the number of chars written.
 	 */
+	@CheckReturnValue
 	public CharWriteTo<Long,E> countChars()
 	{
 		return new CharWriteTo<>(new CountCharsHandler<>(handler_));
