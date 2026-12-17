@@ -182,7 +182,7 @@ public class Slice
 	/**
 	 * Calculates the indexes if the slice is applied to a list with the given size
 	 * @param size a size
-	 * @return the Indexes. If size <= 0 or step is 0, then the Indexes are empty.
+	 * @return the Indexes. If size &lt;= 0 or step is 0, then the Indexes are empty.
 	 */
 	public Indexes indexes(int size)
 	{
