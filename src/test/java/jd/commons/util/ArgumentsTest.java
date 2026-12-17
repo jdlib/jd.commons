@@ -95,17 +95,18 @@ public class ArgumentsTest
 	public void testIncludes(@TempDir File dir) throws Exception
 	{
 		File includeFile = new File(dir, "inc.txt");
-		Chars.fromString("-i1 -i2").write().asUtf8().to(includeFile);
+		Chars.fromString(" -i1 -i2 \r\n -i3 ") // check that arg file lines are trimmed
+			.write().asUtf8().to(includeFile);
 		String includeArg = '@' + includeFile.toString();
 
 		Arguments args = new Arguments("one", includeArg, "two");
 		expectEqual(3, args.size());
 
 		args.resolveIncludes();
-		args.consume("one");
-		args.consume("-i1");
-		args.consume("-i2");
-		args.consume("two");
+		List<String> expected = List.of("one", "-i1", "-i2", "-i3", "two");
+		expectEqual(expected, args.getAll());
+		for (String exp : expected)
+			expectTrue(args.consume(exp));
 		expectFalse(args.hasMore());
 
 		Chars.fromString(includeArg).write().asUtf8().to(includeFile);

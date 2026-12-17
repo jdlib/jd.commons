@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -42,14 +43,7 @@ public class Arguments
 	 */
 	public Arguments(String... args)
 	{
-		if (args != null)
-		{
-			for (String arg : args)
-			{
-				if (arg != null)
-					args_.add(arg);
-			}
-		}
+		this(args != null ? Arrays.asList(args) : List.of());
 	}
 
 
@@ -128,7 +122,7 @@ public class Arguments
 		{
 			if (!Utils.isBlank(line) && !line.startsWith("#"))
 			{
-				String[] args = line.split("\\s+");
+				String[] args = line.trim().split("\\s+");
 				Collections.addAll(result, args);
 			}
 		}
