@@ -1734,7 +1734,7 @@ public class FilePath implements Comparable<FilePath>
 	/**
 	 * A builder class to select a target for a FilePath operation.
 	 */
-	protected abstract class FilePathTarget implements FileTarget
+	private abstract class FilePathTarget implements FileTarget
 	{
 		@Override
 		public FilePath toSibling(String name) throws IOException
