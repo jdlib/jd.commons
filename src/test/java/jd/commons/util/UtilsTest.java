@@ -263,12 +263,15 @@ public class UtilsTest
 		expectEqual("a.",  Utils.padEnd("a", 2, '.'));
 		expectEqual("a  ", Utils.padEnd("a", 3));
 		expectEqual("100", Utils.padEnd(1, 3));
+		expectEqual("-10", Utils.padEnd(-1, 3));
 		expectEqual("123", Utils.padEnd(123, 2));
 
 		expectEqual("..a", Utils.padStart("a", 3, '.'));
 		expectEqual(".a",  Utils.padStart("a", 2, '.'));
 		expectEqual("  a", Utils.padStart("a", 3));
 		expectEqual("001", Utils.padStart(1, 3));
+		expectEqual("-01", Utils.padStart(-1, 3));
+		expectEqual("-1",  Utils.padStart(-1, 1));
 		expectEqual("123", Utils.padStart(123, 2));
 		expectEqual("!1",  Utils.padStart(1, 2, '!'));
 	}
