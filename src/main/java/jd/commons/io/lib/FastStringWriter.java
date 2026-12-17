@@ -22,8 +22,7 @@ import jd.commons.check.Check;
 
 /**
  * A Writer that appends to a StringBuilder. Unlike {@link StringWriter}, it is
- * not synchronized and can write into an exsting StringBuilder.
- * based on a StringBuilder.
+ * not synchronized and can write to an existing StringBuilder.
  */
 public class FastStringWriter extends Writer
 {
@@ -49,7 +48,7 @@ public class FastStringWriter extends Writer
 
 
 	/**
-	 * Constructs a new StringWriter2.
+	 * Constructs a new FastStringWriter.
 	 */
 	public FastStringWriter()
 	{
@@ -58,7 +57,7 @@ public class FastStringWriter extends Writer
 
 
 	/**
-	 * Constructs a new StringWriter2.
+	 * Constructs a new FastStringWriter.
 	 * @param capacity initial capacity of StringBuilder
 	 */
 	public FastStringWriter(int capacity)
@@ -68,7 +67,7 @@ public class FastStringWriter extends Writer
 
 
 	/**
-	 * Constructs a new StringWriter2.
+	 * Constructs a new FastStringWriter.
 	 * @param builder the StringBuilder, if null a new instance will be created
 	 */
 	public FastStringWriter(StringBuilder builder)
