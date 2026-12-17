@@ -17,7 +17,6 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static java.util.stream.Collectors.*;
 import static jd.commons.io.fluent.IO.*;
-import static jd.commons.mock.Mock.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -26,7 +25,6 @@ import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-import java.sql.Clob;
 import java.sql.SQLException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -81,24 +79,6 @@ public class CharsTest
 	public void testFromString() throws Exception
 	{
 		expectEqual("abc", Chars.fromString("abc").read().all());
-	}
-
-
-	@Test
-	public void testFactoryToClob() throws Exception
-	{
-		Writer writer = new FastStringWriter();
-		Clob clob = mock(Clob.class).when("setCharacterStream", 1L).thenReturn(writer).create();
-		try (Writer blobWriter = Chars.to(clob).getWriter())
-		{
-			expectSame(writer, blobWriter);
-		}
-
-		clob = mock(Clob.class).when("setCharacterStream", 2L).thenReturn(writer).create();
-		try (Writer blobWriter = Chars.to(clob, 2L).getWriter())
-		{
-			expectSame(writer, blobWriter);
-		}
 	}
 
 

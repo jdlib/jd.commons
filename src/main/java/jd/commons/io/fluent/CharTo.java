@@ -14,7 +14,6 @@ package jd.commons.io.fluent;
 
 
 import java.io.Writer;
-import java.sql.Clob;
 import jd.commons.check.Check;
 import jd.commons.util.function.XSupplier;
 
@@ -62,33 +61,6 @@ public interface CharTo<T,E extends Exception>
 	public default T to(Appendable appendable) throws E
 	{
 		return to(IOHelper.toWriter(appendable));
-	}
-
-
-	/**
-	 * Accepts a Clob.
-	 * @param clob a Clob, not null
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 */
-	public default T to(Clob clob) throws E
-	{
-		return to(clob, 1);
-	}
-
-
-	/**
-	 * Accepts a Clob.
-	 * @param clob a Clob, not null
-	 * @param pos the position at which to start writing. The first position is 1
-	 * @return the computed result
-	 * @throws E if an error occurs
-	 */
-	public default T to(Clob clob, long pos) throws E
-	{
-		Check.notNull(clob, "clob");
-		Check.value(pos, "pos").greaterEq(1);
-		return toSupplier(() -> clob.setCharacterStream(pos));
 	}
 
 
