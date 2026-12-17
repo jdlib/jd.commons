@@ -73,6 +73,12 @@ public class GetStringTest
 		expectEqual(123.4, of("123.4").asDouble(), 0.0);
 		expectEqual(123.4, of(null).asDoubleOr(123.4), 0.0);
 		expectEqual(123.4, of("123.4").asDoubleOr(5), 0.0);
+		expectEqual(123.4d, of(" 123.4 ").asDouble(), 0.0);
+		expectEqual(5d, of("5f").asDouble(), 0.0);
+		expectEqual(5d, of("5d").asDouble(), 0.0);
+		expectEqual(8.0d, of("0x1p3").asDouble(), 0.0);
+		expectEqual(Double.NaN, of("NaN").asDouble(), 0.0);
+		expectEqual(Double.POSITIVE_INFINITY, of("Infinity").asDouble(), 0.0);
 		expectIAE(() -> of("a", "test").asDouble(), "test \"a\" can't be converted to double");
 	}
 
@@ -80,6 +86,12 @@ public class GetStringTest
 	@Test public void testAsFloat()
 	{
 		expectEqual(123.4f, of("123.4").asFloat(), 0.0);
+		expectEqual(123.4f, of(" 123.4 ").asFloat(), 0.0);
+		expectEqual(5f, of("5f").asFloat(), 0.0);
+		expectEqual(5f, of("5d").asFloat(), 0.0);
+		expectEqual(8.0f, of("0x1p3").asFloat(), 0.0);
+		expectEqual(Float.NaN, of("NaN").asFloat(), 0.0);
+		expectEqual(Float.NEGATIVE_INFINITY, of("-Infinity").asFloat(), 0.0);
 		expectIAE(() -> of("a", "test").asFloat(), "test \"a\" can't be converted to float");
 	}
 
@@ -205,7 +217,7 @@ public class GetStringTest
 		expectNull(of(null).asURL());
 		expectError(() -> of("a").asURL())
 			.isA(IllegalArgumentException.class)
-			.message("no protocol: a")
+			.message("\"a\" can't be converted to java.net.URL")
 			.cause().isA(MalformedURLException.class);
 	}
 

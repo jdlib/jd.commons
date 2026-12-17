@@ -160,7 +160,7 @@ public interface GetString
 
 	/**
 	 * @return the value as boolean or a default value if the value is null
-	 * @param defaultValue the result to use if the value is null
+	 * @param defaultValue the result to use if the value is null or empty
 	 * @see #asBoolean()
 	 */
 	public default boolean asBooleanOr(boolean defaultValue)
@@ -188,7 +188,9 @@ public interface GetString
 
 
 	/**
-	 * @return the value string as byte.
+	 * Return the value as byte.
+	 * {@link Byte#parseByte(String)} is used to parse the value,
+	 * which rejects "0x10", but accepts "+7" and non-ASCII digits
 	 * @throws IllegalArgumentException if the value can't be converted to a byte
 	 */
 	public default byte asByte()
@@ -248,7 +250,9 @@ public interface GetString
 
 
 	/**
-	 * @return the value as double.
+	 * Return the value as double. {@link Double#parseDouble(String)} is used to parse the value,
+	 * which trims the value, and also accepts values like "5d", "5f", "0x1p3" (= 8.0), "NaN", "-Infinity"
+	 * @return the parsed value.
 	 * @throws IllegalArgumentException if the value can't be converted to a double
 	 */
 	public default double asDouble()
@@ -265,9 +269,10 @@ public interface GetString
 
 
 	/**
-	 * @return the value as double or the default value if the
+	 * @return the value as double or the default value if the value is null or empty
 	 * @param defaultValue the default value
 	 * @throws IllegalArgumentException if the value can't be converted to a double
+	 * @see #asDouble()
 	 */
 	public default double asDoubleOr(double defaultValue)
 	{
@@ -276,7 +281,9 @@ public interface GetString
 
 
 	/**
-	 * @return the value as float.
+	 * Return the value as float. {@link Float#parseFloat(String)} is used to parse the value,
+	 * which trims the value, and also accepts values like "5d", "5f", "0x1p3" (= 8.0), "NaN", "-Infinity"
+	 * @return the parsed value.
 	 * @throws IllegalArgumentException if the value can't be converted to a float
 	 */
 	public default float asFloat()
@@ -305,7 +312,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as Enum or the defaultValue if the value is null.
+	 * @return the value as Enum or the defaultValue if the value is null or empty.
 	 * @param enumClass the class of the expected Enum
 	 * @param<E> the enum type
 	 * @throws IllegalArgumentException if the value can't be converted to the Enum
@@ -313,12 +320,11 @@ public interface GetString
 	public default <E extends Enum<E>> E asEnumOr(Class<E> enumClass, E defaultValue)
 	{
 		Check.notNull(enumClass, "enumClass");
-		String s = value();
-		if (s != null)
+		if (!isEmpty())
 		{
 			try
 			{
-				return Enum.valueOf(enumClass, s.trim());
+				return Enum.valueOf(enumClass, value().trim());
 			}
 			catch(IllegalArgumentException e)
 			{
@@ -340,7 +346,10 @@ public interface GetString
 
 
 	/**
-	 * @return the value as int.
+	 * Return the value as int.
+	 * {@link Integer#parseInt(String)} is used to parse the value,
+	 * which rejects "1e3" and "0x10", but accepts "+7" and non-ASCII digits
+	 * @return the parsed value
 	 * @throws IllegalArgumentException if the value can't be converted to an int
 	 */
 	public default int asInt()
@@ -358,7 +367,7 @@ public interface GetString
 
 	/**
 	 * @return the value as int or a default value if the value is null
-	 * @param defaultValue the result to use if the value is null
+	 * @param defaultValue the result to use if the value is null or empty
 	 * @see #asInt()
 	 */
 	public default int asIntOr(int defaultValue)
@@ -394,7 +403,10 @@ public interface GetString
 
 
 	/**
-	 * @return the value as long.
+	 * Return the value as long.
+	 * {@link Long#parseLong(String)} is used to parse the value,
+	 * which rejects "1e3" and "0x10", but accepts "+7" and non-ASCII digits
+	 * @return the parsed value
 	 * @throws IllegalArgumentException if the value can't be converted to a long
 	 */
 	public default long asLong()
@@ -412,7 +424,7 @@ public interface GetString
 
 	/**
 	 * @return the value as long or a default value if the value is null
-	 * @param defaultValue the result to use if the value is null
+	 * @param defaultValue the result to use if the value is null or empty
 	 * @see #asLong()
 	 */
 	public default long asLongOr(long defaultValue)
@@ -454,7 +466,7 @@ public interface GetString
 		}
 		catch (MalformedURLException e)
 		{
-			throw new IllegalArgumentException(e.getMessage(), e);
+			throw Helper.convertError(this, URL.class.getName(), e);
 		}
 	}
 
