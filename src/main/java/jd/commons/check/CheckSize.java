@@ -82,6 +82,30 @@ public class CheckSize extends CheckLong
 	}
 
 
+	public CheckSize startValid(int start)
+	{
+		return startValid(start, "start");
+	}
+
+
+	public CheckSize startValid(int start, String what)
+	{
+		if (start < 0 || start >= value_)
+			throw failContains(what, start, "<");
+		return this;
+	}
+
+
+	public CheckSize startEndValid(int start, int end)
+	{
+		startValid(start);
+		endValid(start);
+		if (start > end)
+			throw new IllegalArgumentException("start is " + start + ", expected to be >= 0 and < " + end);
+		return this;
+	}
+
+
 	@Override
 	protected String what()
 	{

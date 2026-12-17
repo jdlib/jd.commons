@@ -56,9 +56,8 @@ public interface Iterators
 	 */
 	public static <T> Iterator<T> of(T[] array, int start, int end)
 	{
-		Check.notNull(array, "array");
-		Check.index(start, "start").validFor(array).lessEq(end);
-		Check.index(end, "end").validFor(array);
+		Check.length(array, "array").endValid(end, "end");
+		Check.index(start, "start").lessEq(end);
 		return new ArrayIt<>(array, start, end);
 	}
 
