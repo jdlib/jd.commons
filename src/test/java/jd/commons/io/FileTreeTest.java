@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitor;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
@@ -184,10 +185,38 @@ public class FileTreeTest
 
 
 	@Test
-	public void testDeleteFilteredFollowLinks(@TempDir File temp) throws IOException
+	public void testDeleteFilteredFollowLinksRejected(@TempDir File temp) throws IOException
 	{
 		FileTree tree = FileTree.of(temp).setOptions(FileVisitOption.FOLLOW_LINKS);
 		expectError(() -> tree.delete()).isA(IllegalStateException.class).message("delete does not support FileVisitOption.FOLLOW_LINKS");
+	}
+
+
+	@Test
+	public void testDeleteRemovesWindowsJunctionNotItsTarget(@TempDir Path temp) throws Exception
+	{
+		IoTestUtil.assumeWindows();
+		FilePath root = FilePath.of(temp);
+
+		FilePath sub1 = root.resolve("sub1").createDirectory();
+		FilePath sub2 = root.resolve("sub2").createDirectory();
+		FilePath junction = sub1.resolve("junction");
+		IoTestUtil.createWindowsJunction(junction, sub2);
+		try
+		{
+			expectTrue(sub1.existsNoFollowLinks());
+			expectTrue(junction.existsNoFollowLinks());
+			expectTrue(sub2.existsNoFollowLinks());
+
+			FileTree.of(sub1).delete();
+			expectFalse(sub1.existsNoFollowLinks());
+			expectFalse(junction.existsNoFollowLinks());
+			expectTrue(sub2.existsNoFollowLinks());
+		}
+		finally
+		{
+			junction.deleteIfExists();
+		}
 	}
 
 

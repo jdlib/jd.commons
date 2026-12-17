@@ -316,10 +316,18 @@ public class FileTree implements Cloneable
 	public void accept(FileVisitor<FilePath> visitor) throws IOException
 	{
 		Check.notNull(visitor, "visitor");
+		walk(visitor, false);
+	}
+
+
+	private void walk(FileVisitor<FilePath> visitor, boolean treatLinksAsFiles) throws IOException
+	{
 		if (!includeRoot_)
 			visitor = new SkipRootProxy(visitor);
 		if (filter_ != null)
 			visitor = new FilterProxy(visitor);
+		if (treatLinksAsFiles)
+			visitor = new LinksAsFileProxy(visitor); // most be outermost
 		Files.walkFileTree(root_.toNioPath(), options_, maxDepth_, new VisitorAdapter(visitor));
 	}
 
@@ -449,7 +457,7 @@ public class FileTree implements Cloneable
 			return 0;
 
 		DeleteVisitor visitor = new DeleteVisitor();
-		accept(visitor);
+		walk(visitor, true);
 		return visitor.count_;
 	}
 
@@ -708,6 +716,49 @@ public class FileTree implements Cloneable
 		{
 			boolean filtered = filteredDirectories_.remove(dir);
 			return filtered && (e == null) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
+		}
+	}
+
+
+	private static class LinksAsFileProxy implements FileVisitor<FilePath>
+	{
+		private final FileVisitor<FilePath> inner_;
+
+		private static boolean isLink(BasicFileAttributes attrs)
+		{
+			return attrs.isSymbolicLink() || attrs.isOther();
+		}
+
+		public LinksAsFileProxy(FileVisitor<FilePath> inner)
+		{
+			inner_ = inner;
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
+		{
+			if (!isLink(attrs))
+				return inner_.preVisitDirectory(dir, attrs);
+			FileVisitResult result = inner_.visitFile(dir, attrs);
+			return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
+		}
+
+		@Override
+		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
+		{
+			return inner_.visitFile(file, attrs);
+		}
+
+		@Override
+		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
+		{
+			return inner_.visitFileFailed(file, e);
+		}
+
+		@Override
+		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
+		{
+			return inner_.postVisitDirectory(dir, e);
 		}
 	}
 
