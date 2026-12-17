@@ -46,7 +46,7 @@ import jd.commons.io.FilePath;
  * Check.size(items, "items").greater(5).less(10);
  * </code>
  * Failing checks always only throw IllegalArgumentException. This is a deliberate choice and deviates
- * from other check frameworks (e.g. Objects.requireNonNull throwing NullPointerException or Objects.checkIndex
+ * from other check frameworks (e.g. Objects#requireNonNull throwing NullPointerException or Objects.checkIndex
  * throwing IndexOutOfBoundsException).
  * <p>
  * Check is an abstract class. If you want to add own checks, derive from it and add own utility methods:
@@ -54,6 +54,8 @@ import jd.commons.io.FilePath;
  * MyCheck.notNull(title, "title");
  * MyCheck.notEmpty(duration, "duration");
  * </code>
+ * @see Objects#requireNonNull(Object)
+ * @see Objects#checkIndex(int, int)
  */
 public abstract class Check
 {
