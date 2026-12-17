@@ -85,7 +85,7 @@ public class IteratorsTest
 		expectEqual("2", it.next());
 		expectFalse(it.hasNext());
 		expectError(() -> it.next()).isA(NoSuchElementException.class);
-		expectError(() -> it.remove()).isA(NoSuchElementException.class);
+		expectError(() -> it.remove()).isA(IllegalStateException.class);
 	}
 
 

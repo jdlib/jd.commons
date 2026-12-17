@@ -233,7 +233,7 @@ class JoinIt<T> implements Iterator<T>
 		if (current_ != null)
 			current_.remove();
 		else
-			throw new NoSuchElementException();
+			throw new IllegalStateException();
 	}
 
 
