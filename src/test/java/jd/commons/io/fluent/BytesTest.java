@@ -181,7 +181,7 @@ public class BytesTest
 			expectInstance(ByteArrayOutputStream.class, out);
 		}
 
-		OpenOutputStream oo = new OpenOutputStream(bout);
+		OutputStream oo = OpenOutputStream.wrap(bout);
 		try (OutputStream out = Bytes.to(oo).getOutputStream())
 		{
 			expectSame(out, oo);

@@ -102,7 +102,7 @@ public class ByteFactory implements
 	public ByteTarget to(OutputStream out, boolean keepOpen)
 	{
 		Check.notNull(out, "out");
-		OutputStream finalOut = !keepOpen || (out instanceof OpenOutputStream) ? out : new OpenOutputStream(out);
+		OutputStream finalOut = keepOpen ? OpenOutputStream.wrap(out) : out;
 		return to(() -> finalOut);
 	}
 }

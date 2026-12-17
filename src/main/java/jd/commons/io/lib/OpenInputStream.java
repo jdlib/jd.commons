@@ -15,6 +15,7 @@ package jd.commons.io.lib;
 
 import java.io.FilterInputStream;
 import java.io.InputStream;
+import jd.commons.check.Check;
 
 
 /**
@@ -23,6 +24,19 @@ import java.io.InputStream;
  */
 public class OpenInputStream extends FilterInputStream
 {
+	/**
+	 * Returns an OpenInputStream which wraps the given InputStream and does nothing when its close method is called.
+	 * If the provided stream is already an OpenInputStream it is returned unchanged.
+	 * @param in an InputStream, not null
+	 * @return an OpenInputStream
+	 */
+	public static OpenInputStream wrap(InputStream in)
+	{
+		Check.notNull(in, "in");
+		return in instanceof OpenInputStream ? (OpenInputStream)in : new OpenInputStream(in);
+	}
+
+
 	/**
 	 * Creates a new OpenInputStream.
 	 * @param in another InputStream

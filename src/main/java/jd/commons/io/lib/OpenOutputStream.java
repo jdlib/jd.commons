@@ -15,6 +15,7 @@ package jd.commons.io.lib;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import jd.commons.check.Check;
 
 
 /**
@@ -24,10 +25,23 @@ import java.io.OutputStream;
 public class OpenOutputStream extends ProxyOutputStream
 {
 	/**
+	 * Returns am OpenOutputStream which wraps the given OutputStream and does nothing when its close method is called.
+	 * If the provided stream is already an OpenOutputStream it is returned unchanged.
+	 * @param out an OutputStream, not null
+	 * @return an OpenOutputStream
+	 */
+	public static OpenOutputStream wrap(OutputStream out)
+	{
+		Check.notNull(out, "out");
+		return out instanceof OpenOutputStream ? (OpenOutputStream)out : new OpenOutputStream(out);
+	}
+
+
+	/**
 	 * Creates a new OpenOutputStream.
 	 * @param out another OutputStream
 	 */
-	public OpenOutputStream(OutputStream out)
+	private OpenOutputStream(OutputStream out)
 	{
 		super(out);
 	}

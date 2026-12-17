@@ -51,7 +51,7 @@ public class EncodeHandler<R,E extends Exception> extends IOHandler<ByteTarget,O
 		// but charHandler_.runDirect does not close the provided OutputStream but only flushes it
 		// and OutputStreamWriter.flush does not write a pending high surrogate, only close() does
 		// there wrap in a OpenOutputStream and forward to the closing runSupplier
-		return runSupplier(() -> new OpenOutputStream(out));
+		return runSupplier(() -> OpenOutputStream.wrap(out));
 	}
 
 

@@ -25,7 +25,7 @@ public class OpenOutputStreamTest
 	public void test() throws IOException
 	{
 		TestOutputStream testOut = new TestOutputStream();
-		OpenOutputStream openOut = new OpenOutputStream(testOut);
+		OutputStream openOut = OpenOutputStream.wrap(testOut);
 
 		expectEqual(0, testOut.flushed);
 		openOut.flush();
