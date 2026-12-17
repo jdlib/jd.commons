@@ -184,6 +184,14 @@ public class FileTreeTest
 
 
 	@Test
+	public void testDeleteFilteredFollowLinks(@TempDir File temp) throws IOException
+	{
+		FileTree tree = FileTree.of(temp).setOptions(FileVisitOption.FOLLOW_LINKS);
+		expectError(() -> tree.delete()).isA(IllegalStateException.class).message("delete does not support FileVisitOption.FOLLOW_LINKS");
+	}
+
+
+	@Test
 	public void testCopy(@TempDir File temp) throws IOException
 	{
 		FilePath target = FilePath.of(temp);

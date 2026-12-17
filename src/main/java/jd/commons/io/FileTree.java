@@ -435,11 +435,16 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Recursively walks this file tree and deletes the files included in this tree.
+	 * Delete does not support FileVisitOption.FOLLOW_LINKS, if it is set a IllegalStateException is thrown.
 	 * @return the number of deleted files and directories
 	 * @throws IOException if an I/O error occurs
+	 * @throws IllegalStateException if FOLLOW_LINKS is set.
 	 */
 	public int delete() throws IOException
 	{
+		if (options_.contains(FileVisitOption.FOLLOW_LINKS))
+			throw new IllegalStateException("delete does not support FileVisitOption.FOLLOW_LINKS");
+
 		if (!root_.existsNoFollowLinks())
 			return 0;
 
