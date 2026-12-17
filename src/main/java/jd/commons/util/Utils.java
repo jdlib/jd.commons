@@ -51,8 +51,9 @@ public interface Utils
 
 	/**
 	 * Returns an array, with the given items appended. If newItems is null or empty
+	 * then array is returned unchanged.
 	 * @param array an array, not null.
-	 * @param newItems the new items to append
+	 * @param newItems the new items to append. They must be assignable to the component type of the array
 	 * @param<T> the item type
 	 * @return the result array
 	 */
