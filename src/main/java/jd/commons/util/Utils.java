@@ -132,6 +132,18 @@ public interface Utils
 
 
 	/**
+	 * @return if the given item is contained in the array.
+	 * @param item the item
+	 * @param array an array
+	 * @param<T> the item type
+	 */
+	public static <T> boolean contains(T item, @SuppressWarnings("unchecked") T... array)
+	{
+		return indexOf(item, array) >= 0;
+	}
+
+
+	/**
 	 * Returns the given string with the suffix removed from its end.
 	 * If the string is null or does not end with the suffix it is returned unchanged.
 	 * @param s a string

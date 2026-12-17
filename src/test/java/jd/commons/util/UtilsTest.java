@@ -102,6 +102,16 @@ public class UtilsTest
 
 
 	@Test
+	public void testContains()
+	{
+		expectFalse(Utils.contains("a", (String[])null));
+		expectFalse(Utils.contains("a"));
+		expectFalse(Utils.contains("a", "b"));
+		expectTrue(Utils.contains("a", "b", "a", "c"));
+	}
+
+
+	@Test
 	public void testCut()
 	{
 		expectNull(Utils.cutStart(null, "x"));
