@@ -49,7 +49,7 @@ public interface XBiFunction<T, U, R, E extends Exception>
 	 * @param after the function to apply after this function is applied
 	 * @return a composed function that first applies this function and then applies the {@code after}
 	 *		function
-	 * @throws NullPointerException if after is null
+	 * @throws IllegalArgumentException if after is null
 	 */
 	default <V> XBiFunction<T, U, V, E> andThen(XFunction<? super R, ? extends V, E> after)
 	{

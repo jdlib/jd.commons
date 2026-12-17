@@ -51,7 +51,7 @@ public class CheckLong extends CheckHelper
 
 
 	/**
-	 * Checks that the size is greater than the given value.
+	 * Checks that this value is greater than the given value.
 	 * @param other a value to compare
 	 * @return this
 	 */
@@ -62,7 +62,7 @@ public class CheckLong extends CheckHelper
 
 
 	/**
-	 * Checks that the size is greater than or equal to the given value.
+	 * Checks that this value is greater than or equal to the given value.
 	 * @param other a value to compare
 	 * @return this
 	 */
@@ -73,7 +73,7 @@ public class CheckLong extends CheckHelper
 
 
 	/**
-	 * Checks that the size is less than the given value.
+	 * Checks that this value is less than the given value.
 	 * @param other a value to compare
 	 * @return this
 	 */
@@ -84,7 +84,7 @@ public class CheckLong extends CheckHelper
 
 
 	/**
-	 * Checks that the size is less than or equal to the given value.
+	 * Checks that this value is less than or equal to the given value.
 	 * @param other a value to compare
 	 * @return this
 	 */
@@ -95,7 +95,7 @@ public class CheckLong extends CheckHelper
 
 
 	/**
-	 * Checks that the size is equal to the given value.
+	 * Checks that this value is equal to the given value.
 	 * @param other a value to compare
 	 * @return this
 	 */
@@ -106,7 +106,7 @@ public class CheckLong extends CheckHelper
 
 
 	/**
-	 * Checks that the size is not equal to the given value.
+	 * Checks that this value is not equal to the given value.
 	 * @param other a value to compare
 	 * @return this
 	 */

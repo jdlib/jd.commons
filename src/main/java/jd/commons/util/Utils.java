@@ -231,7 +231,7 @@ public interface Utils
 	/**
 	 * Returns a string which starts with the given prefix.
 	 * If the string is null, the prefix is returned. If the string already starts with
-	 * the prefix or is null it is returned unchanged.
+	 * the prefix it is returned unchanged.
 	 * @param s a string, can be null
 	 * @param prefix a prefix, not null
 	 * @return the string s with the prefix
@@ -408,8 +408,8 @@ public interface Utils
 
 	/**
 	 * Returns the package part of a class name.
-	 * @param className the name of a class
-	 * @return the package, or "" if in the default package, or null if the className is null
+	 * @param className the name of a class, not null
+	 * @return the package name, or "" if the class lives in the default package
 	 */
 	public static String packageName(String className)
 	{
@@ -446,7 +446,7 @@ public interface Utils
 
 
 	/**
-	 * Converts the number to a string nad pads on the end with a '0' character until the string reaches the requested length.
+	 * Converts the number to a string and pads on the end with a '0' character until the string reaches the requested length.
 	 * @param n a number
 	 * @param newlen the requested minimal length of the resulting string
 	 * @return the new string
@@ -485,7 +485,7 @@ public interface Utils
 
 
 	/**
-	 * Converts the number to a string nad pads on the start with a '0' character until the string reaches the requested length.
+	 * Converts the number to a string and pads on the start with a '0' character until the string reaches the requested length.
 	 * @param n a number
 	 * @param newlen the requested minimal length of the resulting string
 	 * @return the new string
@@ -499,7 +499,6 @@ public interface Utils
 
 
 	/**
-	 * Converts the number to a string nad pads on the start with the specified character until the string reaches the requested length.
 	 * @param n a number
 	 * @param newlen the requested minimal length of the resulting string
 	 * @param fillChar the character to pad the string with

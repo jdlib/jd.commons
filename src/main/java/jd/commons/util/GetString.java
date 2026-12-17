@@ -123,7 +123,7 @@ public interface GetString
 
 	/**
 	 * Replaces a null value with another value.
-	 * @param other the other valze
+	 * @param other the other value
 	 * @return this
 	 */
 	public GetString replaceNull(String other);
@@ -377,7 +377,7 @@ public interface GetString
 
 
 	/**
-	 * Splits the value by the given pattern and returns an arry of the parts.
+	 * Splits the value by the given pattern and returns an array of the parts.
 	 * If the value is null, an empty array is returned.
 	 * @param splitPattern a pattern
 	 * @return the splitted elements
@@ -390,7 +390,7 @@ public interface GetString
 
 
 	/**
-	 * Splits the value by the given pattern and returns an arry of the parts.
+	 * Splits the value by the given pattern and returns an array of the parts.
 	 * If the value is null, an empty array is returned.
 	 * @param splitPattern a pattern
 	 * @return the splitted elements

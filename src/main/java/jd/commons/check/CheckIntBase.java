@@ -98,7 +98,7 @@ abstract class CheckIntBase<T extends CheckIntBase<T>> extends CheckHelper
 
 
 	/**
-	 * Checks that the size is not equal to the given value.
+	 * Checks that this value is not equal to the given value.
 	 * @param other a value to compare
 	 * @return this
 	 */

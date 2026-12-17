@@ -68,7 +68,7 @@ public interface XPredicate<T,E extends Exception>
 	 * @param other a predicate that will be logically-ANDed with thispredicate
 	 * @return a composed predicate that represents the short-circuiting logical
 	 * AND of this predicate and the {@code other} predicate
-	 * @throws NullPointerException if other is null
+	 * @throws IllegalArgumentException if other is null
 	 */
 	default XPredicate<T,E> and(XPredicate<? super T,E> other)
 	{
@@ -103,7 +103,7 @@ public interface XPredicate<T,E extends Exception>
 	 *              predicate
 	 * @return a composed predicate that represents the short-circuiting logical
 	 * OR of this predicate and the {@code other} predicate
-	 * @throws NullPointerException if other is null
+	 * @throws IllegalArgumentException if other is null
 	 */
 	default XPredicate<T,E> or(XPredicate<? super T,E> other)
 	{
