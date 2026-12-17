@@ -13,165 +13,135 @@
 package jd.commons.check;
 
 
-interface CheckOp
+enum CheckOp
 {
-	public static final CheckOp GREATER = new CheckOpGreater();
-	public static final CheckOp GREATER_EQ = new CheckOpGreaterEq();
-	public static final CheckOp LESS = new CheckOpLess();
-	public static final CheckOp LESS_EQ = new CheckOpLessEq();
-	public static final CheckOp EQ = new CheckOpEq();
-	public static final CheckOp NOT_EQ = new CheckOpNotEq();
-
-
-	public String symbol();
-
-
-	public boolean compare(double v1, double v2);
-
-
-	public boolean compare(long v1, long v2);
-}
-
-
-class CheckOpGreater implements CheckOp
-{
-	@Override
-	public String symbol()
+	GREATER
 	{
-		return ">";
-	}
+		@Override
+		public String symbol()
+		{
+			return ">";
+		}
 
+		@Override
+		public boolean compare(double v1, double v2)
+		{
+			return v1 > v2;
+		}
 
-	@Override
-	public boolean compare(double v1, double v2)
+		@Override
+		public boolean compare(long v1, long v2)
+		{
+			return v1 > v2;
+		}
+	},
+	GREATER_EQ
 	{
-		return v1 > v2;
-	}
+		@Override
+		public String symbol()
+		{
+			return ">=";
+		}
 
+		@Override
+		public boolean compare(double v1, double v2)
+		{
+			return v1 >= v2;
+		}
 
-	@Override
-	public boolean compare(long v1, long v2)
+		@Override
+		public boolean compare(long v1, long v2)
+		{
+			return v1 >= v2;
+		}
+	},
+	LESS
 	{
-		return v1 > v2;
-	}
-}
+		@Override
+		public String symbol()
+		{
+			return "<";
+		}
 
+		@Override
+		public boolean compare(double v1, double v2)
+		{
+			return v1 < v2;
+		}
 
-class CheckOpGreaterEq implements CheckOp
-{
-	@Override
-	public String symbol()
+		@Override
+		public boolean compare(long v1, long v2)
+		{
+			return v1 < v2;
+		}
+	},
+	LESS_EQ
 	{
-		return ">=";
-	}
+		@Override
+		public String symbol()
+		{
+			return "<=";
+		}
 
+		@Override
+		public boolean compare(double v1, double v2)
+		{
+			return v1 <= v2;
+		}
 
-	@Override
-	public boolean compare(double v1, double v2)
+		@Override
+		public boolean compare(long v1, long v2)
+		{
+			return v1 <= v2;
+		}
+	},
+	EQ
 	{
-		return v1 >= v2;
-	}
+		@Override
+		public String symbol()
+		{
+			return "==";
+		}
 
+		@Override
+		public boolean compare(double v1, double v2)
+		{
+			return v1 == v2;
+		}
 
-	@Override
-	public boolean compare(long v1, long v2)
+		@Override
+		public boolean compare(long v1, long v2)
+		{
+			return v1 == v2;
+		}
+	},
+	NOT_EQ
 	{
-		return v1 >= v2;
-	}
-}
+		@Override
+		public String symbol()
+		{
+			return "!=";
+		}
+
+		@Override
+		public boolean compare(double v1, double v2)
+		{
+			return v1 != v2;
+		}
+
+		@Override
+		public boolean compare(long v1, long v2)
+		{
+			return v1 != v2;
+		}
+	};
 
 
-class CheckOpLess implements CheckOp
-{
-	@Override
-	public String symbol()
-	{
-		return "<";
-	}
+	public abstract String symbol();
 
 
-	@Override
-	public boolean compare(double v1, double v2)
-	{
-		return v1 < v2;
-	}
+	public abstract boolean compare(double v1, double v2);
 
 
-	@Override
-	public boolean compare(long v1, long v2)
-	{
-		return v1 < v2;
-	}
-}
-
-
-class CheckOpLessEq implements CheckOp
-{
-	@Override
-	public String symbol()
-	{
-		return "<=";
-	}
-
-
-	@Override
-	public boolean compare(double v1, double v2)
-	{
-		return v1 <= v2;
-	}
-
-
-	@Override
-	public boolean compare(long v1, long v2)
-	{
-		return v1 <= v2;
-	}
-}
-
-
-class CheckOpEq implements CheckOp
-{
-	@Override
-	public String symbol()
-	{
-		return "==";
-	}
-
-
-	@Override
-	public boolean compare(double v1, double v2)
-	{
-		return v1 == v2;
-	}
-
-
-	@Override
-	public boolean compare(long v1, long v2)
-	{
-		return v1 == v2;
-	}
-}
-
-
-class CheckOpNotEq implements CheckOp
-{
-	@Override
-	public String symbol()
-	{
-		return "!=";
-	}
-
-
-	@Override
-	public boolean compare(double v1, double v2)
-	{
-		return v1 != v2;
-	}
-
-
-	@Override
-	public boolean compare(long v1, long v2)
-	{
-		return v1 != v2;
-	}
+	public abstract boolean compare(long v1, long v2);
 }
