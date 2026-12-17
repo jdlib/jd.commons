@@ -20,13 +20,13 @@ provides easy class loading:
 	import jd.commons.util.ClassLoad;
 	import org.example.Type;
 	
-	Class<?> cls = ClassLoad.forName("org.example.StringType").orNull();
+	Class<?> cls = ClassLoad.forName("org.example.StringType").getOrNull();
 	ClassLoader cl = ...;
 	Class<? extends Type> cls = ClassLoad
 		.forName("org.example.StringType")
 		.using(cl)
 		.derivedFrom(Type.class)
-		.orThrow(IllegalStateException::new);
+		.getOrThrow(IllegalStateException::new);
 
 
 ## jd.commons.util.Slice
