@@ -1648,13 +1648,9 @@ public class FilePath implements Comparable<FilePath>
 		@Override
 		public void close() throws IOException
 		{
-			if (isDirectory())
-				deleteRecursively();
-			else
-				deleteIfExists();
+			deleteRecursively(); // handles files, links, junctions and non-existing paths
 		}
 	}
-
 
 
 	/**
