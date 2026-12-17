@@ -145,7 +145,7 @@ public class Slice
 	 * @param array an array, not null
 	 * @return the result list.
 	 */
-	public <T> T[] applyTo(@SuppressWarnings("unchecked") T... array)
+	public <T> T[] applyTo(T[] array)
 	{
 		Check.notNull(array, "array");
 		Indexes indexes = indexes(array.length);

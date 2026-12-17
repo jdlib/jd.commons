@@ -62,7 +62,7 @@ public class SliceTest
 	public void testApplyToArray()
 	{
 		Slice slice = Slice.builder().end(2).build();
-		expectThat(slice.applyTo("a", "b", "c")).elems("a", "b");
+		expectThat(slice.applyTo(new String[] { "a", "b", "c" })).elems("a", "b");
 	}
 
 
