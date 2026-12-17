@@ -55,7 +55,7 @@ Additionally `Check` provides methods which return a specialized `Check` object 
 * `Check.elems(Array|Iterable)`,
 * `Check.file(File)`
 * `Check.index(int)`
-* `Check.length(long|CharSequence|Array|Filet)`
+* `Check.length(long|CharSequence|Array|File)`
 * `Check.path(Path|FilePath)`
 * `Check.size(long|Collection|Map)`
 * `Check.value(double|int|long)`
