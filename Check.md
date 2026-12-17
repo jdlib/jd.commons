@@ -118,3 +118,11 @@ An Apache Commons solution:
 		Validate.notEmpty(names, "names cannot be null or empty");
 		Validate.noNullElements(names, "names cannot contain null elements");
 		Validate.inclusiveBetween(0.0, 100.0, percent, "percent must be between 0.0 and 100.0");
+		
+## Used Exceptions
+
+Failing checks always only throw IllegalArgumentException. This is a deliberate choice and deviates
+from other check frameworks (e.g. Objects.requireNonNull throwing NullPointerException or Objects.checkIndex
+throwing IndexOutOfBoundsException).
+
+		
