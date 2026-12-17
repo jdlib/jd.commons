@@ -16,6 +16,11 @@ package jd.commons.util;
 /**
  * Provides utility methods to obtain primitive values from their
  * Object counterparts while avoiding NullPointerExceptions.
+ * <p>
+ * Note that numeric conversion methods narrow silently as do the Number counterparts:
+ * <code>
+ * Unbox.toInt(Long.MAX_VALUE) = -1<br>
+ * </code>
  */
 public interface Unbox
 {
