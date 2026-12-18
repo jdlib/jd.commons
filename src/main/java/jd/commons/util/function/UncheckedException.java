@@ -30,6 +30,9 @@ public class UncheckedException extends RuntimeException
 
 	/**
 	 * Turns an Exception into a unchecked exception, i.e. a RuntimeException.
+	 * If e is a caught exception and you want to rethrow it as RuntimeException then you might want to
+	 * call {@link #wrapCaught(Exception)} instead which recognized if e is an InterruptedException
+	 * and restores the interrupt flag.
 	 * @param e an exception, not null
 	 * @return If the exception is a RuntimeException it is returned. Else a new UncheckedException is
 	 *		created and returned for the checked exception.
