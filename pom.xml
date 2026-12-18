@@ -27,7 +27,9 @@
 		</developer>
 	</developers>
 	<scm>
-		<url>https://github.com/jdlib/jdcommons/tree/master</url>
+		<connection>scm:git:https://github.com/jdlib/jd.commons.git</connection>
+		<developerConnection>scm:git:git@github.com:jdlib/jd.commons.git</developerConnection>
+		<url>https://github.com/jdlib/jdcommons</url>
 	</scm>
 	<properties>
 		<maven.compiler.release>11</maven.compiler.release>
