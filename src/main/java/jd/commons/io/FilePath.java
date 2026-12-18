@@ -129,7 +129,6 @@ public class FilePath implements Comparable<FilePath>
 		/**
 		 * The path exists but is neither a directory, a regular file nor a symbolic link,
 		 * for example a device, a named pipe or a socket.
-		 * Also returned if the path's attributes can't be read, for example because access is denied.
 		 */
 		OTHER,
 
@@ -1068,6 +1067,15 @@ public class FilePath implements Comparable<FilePath>
 			return Type.SYMBOLIC_LINK;
 		else
 			return Type.OTHER;
+	}
+
+
+	/**
+	 * @return calls and returns {@link #getType(LinkOption...)} passing {@link LinkOption#NOFOLLOW_LINKS}.
+	 */
+	public Type getTypeNoFollowLinks()
+	{
+		return getType(LinkOption.NOFOLLOW_LINKS);
 	}
 
 

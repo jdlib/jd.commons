@@ -484,7 +484,8 @@ public class FilePathTest
 			{
 				symlink.createSymbolicLink().to(tempFile);
 				expectEqual(tempFile, symlink.resolveSymbolicLink());
-				expectSame(FilePath.Type.SYMBOLIC_LINK, symlink.getType());
+				expectSame(FilePath.Type.REGULAR_FILE, symlink.getType());
+				expectSame(FilePath.Type.SYMBOLIC_LINK, symlink.getTypeNoFollowLinks());
 			}
 			catch (FileSystemException e)
 			{
