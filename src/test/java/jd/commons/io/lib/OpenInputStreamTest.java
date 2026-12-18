@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 public class OpenInputStreamTest
 {
 	@Test
-	public void test()
+	public void testWrap()
 	{
 		InputStream in = new ByteArrayInputStream(new byte[0]);
 		InputStream open = OpenInputStream.wrap(in);

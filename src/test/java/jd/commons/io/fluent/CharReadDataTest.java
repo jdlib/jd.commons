@@ -14,6 +14,7 @@ package jd.commons.io.fluent;
 
 
 import static deepdive.ExpectStatic.*;
+import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,13 @@ public class CharReadDataTest
 		StringBuilder sb = new StringBuilder();
 		Chars.fromString("abc").read().all(sb);
 		expectEqual("abc", sb.toString());
+	}
+
+
+	@Test
+	public void testLines() throws Exception
+	{
+		expectThat(Chars.fromString("abc \n def").read().lines().trim().toList()).elems("abc", "def");
 	}
 
 

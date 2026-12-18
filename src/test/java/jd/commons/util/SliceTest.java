@@ -115,6 +115,7 @@ public class SliceTest
 		Slice start0 = Slice.builder().start(0).build();
 		Slice end1 = Slice.builder().end(1).build();
 		Slice step2 = Slice.builder().step(2).build();
+		Slice step3 = Slice.builder().step(3).build();
 		Slice start0End1 = Slice.builder().start(0).end(1).build();
 		Slice start0Step2 = Slice.builder().start(0).step(2).build();
 
@@ -129,6 +130,8 @@ public class SliceTest
 		not().expectEqual(start0, step2);
 		not().expectEqual(start0, start0End1);
 		not().expectEqual(start0, start0Step2);
+		not().expectEqual(end1, step2);
+		not().expectEqual(step2, step3);
 	}
 
 
