@@ -150,6 +150,7 @@ public interface GetString
 
 	/**
 	 * @return the value as boolean, using "true" for the true value and "false" for the false value.
+	 * 		Parsing is lenient: Whitespace is trimmed and comparison ignores case.
 	 * @throws IllegalArgumentException if the value can't be converted to a boolean
 	 */
 	public default boolean asBoolean()
@@ -160,6 +161,7 @@ public interface GetString
 
 	/**
 	 * @return the value as boolean or a default value if the value is null
+	 * 		Parsing is lenient: Whitespace is trimmed and comparison ignores case.
 	 * @param defaultValue the result to use if the value is null or empty
 	 * @see #asBoolean()
 	 */
@@ -350,7 +352,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as File.
+	 * @return the value as File or null if the value is null.
 	 */
 	public default File asFile()
 	{
@@ -448,7 +450,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as URL.
+	 * @return the value as URL or null if the value is null.
 	 */
 	public default URI asURI()
 	{
@@ -469,7 +471,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as URL.
+	 * @return the value as URL or null if the value is null.
 	 */
 	public default URL asURL()
 	{

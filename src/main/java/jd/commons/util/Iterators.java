@@ -48,7 +48,7 @@ public interface Iterators
 
 
 	/**
-	 * @return an Iterator for an array slice. If the array is null, an empty iterator is returned
+	 * @return an Iterator for an array slice.
 	 * @param array an array, must not be null
 	 * @param start the start index
 	 * @param end the end index.

@@ -32,7 +32,7 @@ public interface Utils
 	 * Returns an array, with the given items prepended. If newItems is null or empty
 	 * then array is returned unchanged.
 	 * @param array an array, not null.
-	 * @param newItems the new items to prepend
+	 * @param newItems the new items to prepend, must fit the runtime component type of the array
 	 * @param<T> the item type
 	 * @return the result array
 	 */

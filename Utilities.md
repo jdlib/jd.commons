@@ -22,7 +22,7 @@ provides easy class loading:
 	
 	Class<?> cls = ClassLoad.forName("org.example.StringType").getOrNull();
 	ClassLoader cl = ...;
-	Class<? extends Type> cls = ClassLoad
+	Class<? extends Type> cls2 = ClassLoad
 		.forName("org.example.StringType")
 		.using(cl)
 		.derivedFrom(Type.class)
@@ -53,13 +53,12 @@ allows to process command-line arguments passed to the `main` method:
 	
 ## jd.commons.util.Unbox
 
-provides null-safe conversion methods from Number, Character and Boolean objects to primitive values
-:
+provides null-safe conversion methods from Number, Character and Boolean objects to primitive values:
 
 	import jd.commons.util.Unbox;
 	
-	Number n = ...
-	double d = Unbox.toDouble(n);
-	double d = Unbox.toDouble(n, 1.0);
-	int i    = Unbox.toInt(n);
-	int i    = Unbox.toInt(n, 5);
+	Number n  = ...
+	double d1 = Unbox.toDouble(n);
+	double d2 = Unbox.toDouble(n, 1.0);
+	int i1    = Unbox.toInt(n);
+	int i2    = Unbox.toInt(n, 5);
