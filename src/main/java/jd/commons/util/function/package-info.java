@@ -32,7 +32,7 @@
  * Like their unchecked counterparts, you can combine or chain them.<br>
  * Every checked instance can be also turned into their unchecked counterpart.
  * Any checked exception is turned automatically into a RuntimeException
- * {@code jd.commons.util.UncheckedException} having the checked exception as cause:
+ * {@code jd.commons.util.function.UncheckedException} having the checked exception as cause:
  * <pre><code>
  * XFunction&lt;File,InputStream,IOException&gt; fopenChecked = FileInputStream::new;
  * Function&lt;File,InputStream&gt; fopenUnchecked = fopen.unchecked();

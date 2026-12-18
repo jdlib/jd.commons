@@ -19,7 +19,7 @@ have an additional type parameter to specify the type of thrown Exceptions:
 
 Like their unchecked counterparts, you can combine or chain them.
 
-Every checked instance can be also turned into its unchecked counterpart: Any checked exception is turned automatically into a  `jd.commons.util.UncheckedException` having the checked exception as cause:
+Every checked instance can be also turned into its unchecked counterpart: Any checked exception is turned automatically into a  `jd.commons.util.function.UncheckedException` having the checked exception as cause:
 
 	XFunction<File,InputStream,IOException> fopenChecked = FileInputStream::new;
 	Function<File,InputStream> fopenUnchecked = fopenChecked.unchecked();
