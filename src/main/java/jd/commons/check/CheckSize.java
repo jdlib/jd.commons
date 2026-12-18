@@ -99,7 +99,7 @@ public class CheckSize extends CheckLong
 	public CheckSize startEndValid(int start, int end)
 	{
 		startValid(start);
-		endValid(start);
+		endValid(end);
 		if (start > end)
 			throw new IllegalArgumentException("start is " + start + ", expected to be >= 0 and < " + end);
 		return this;
