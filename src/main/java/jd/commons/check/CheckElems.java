@@ -14,16 +14,14 @@ package jd.commons.check;
 
 
 import java.util.Collection;
-import java.util.Objects;
 
 
 /**
- * Allows to check the values of an Iterable.
  * @param <T> the type of the elements
  */
 public class CheckElems<T> extends CheckHelper
 {
-	private final Iterable<T> iterable_;
+	private final Collection<T> collection_;
 	private final String what_;
 
 
@@ -32,9 +30,9 @@ public class CheckElems<T> extends CheckHelper
 	 * @param it the iterator
 	 * @param what describes the value
 	 */
-	protected CheckElems(Iterable<T> it, String what)
+	protected CheckElems(Collection<T> collection, String what)
 	{
-		iterable_	= Check.notNull(it, what);
+		collection_	= Check.notNull(collection, what);
 		what_ 		= what;
 	}
 
@@ -45,7 +43,7 @@ public class CheckElems<T> extends CheckHelper
 	 */
 	public CheckElems<T> notEmpty()
 	{
-		if (!iterable_.iterator().hasNext())
+		if (collection_.isEmpty())
 			throw new IllegalArgumentException(normWhat(what_) + " is empty");
 		return this;
 	}
@@ -76,9 +74,6 @@ public class CheckElems<T> extends CheckHelper
 
 	/**
 	 * Checks that the elements do contain the given value.
-	 * If the iterable is a collection then {@link Collection#contains(Object)} is used for the check.
-	 * If the iterable is not a collection its elements are iterated, so for multiple checks
-	 * the iterable must be re-iterable.
 	 * @param value a value
 	 * @return this
 	 */
@@ -92,17 +87,21 @@ public class CheckElems<T> extends CheckHelper
 
 	private boolean doesContain(T value)
 	{
-		// JDK immutable collections throw a NPE for null values
-		// therefore if value_ is null, fall back to iteration
-		if ((value != null) && (iterable_ instanceof Collection))
-			return ((Collection<T>)iterable_).contains(value);
-
-		for (Object elem : iterable_)
+		try
 		{
-			if (Objects.equals(elem, value))
-				return true;
+			return collection_.contains(value);
 		}
-		return false;
+		catch (NullPointerException e)
+		{
+			if (value == null)
+				return false; // the collection does not permit null elements, e.g. List.of, Set.of, a TreeSet with natural order etc.
+			throw e;
+		}
+		catch (ClassCastException e)
+		{
+			// value's type is incompatible with the collection, e.g. a Treeset with a type comparator (raw types only)
+			return false;
+		}
 	}
 }
 

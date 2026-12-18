@@ -52,7 +52,7 @@ The following list shows the methods provided by `Check` for *simple* argument c
 
 Additionally `Check` provides methods which return a specialized `Check` object for the value under test, providing a fluent API for a series of checks:
 
-* `Check.elems(Array|Iterable)`,
+* `Check.elems(Array|Collection)`,
 * `Check.file(File)`
 * `Check.index(int)`
 * `Check.length(long|CharSequence|Array|File)`

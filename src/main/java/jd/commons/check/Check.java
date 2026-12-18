@@ -73,12 +73,12 @@ public abstract class Check
 
 
 	/**
-	 * @return a CheckElems object which allows to check the elements of the given Iterable.
-	 * @param arg the iterable
+	 * @return a CheckElems object which allows to check the elements of the given Collection.
+	 * @param arg the Collection
 	 * @param what describes the argument
 	 * @param <T> the element type
 	 */
-	public static <T> CheckElems<T> elems(Iterable<T> arg, String what)
+	public static <T> CheckElems<T> elems(Collection<T> arg, String what)
 	{
 		return new CheckElems<>(arg, what);
 	}
