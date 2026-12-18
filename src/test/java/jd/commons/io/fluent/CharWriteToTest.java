@@ -127,7 +127,7 @@ public class CharWriteToTest
 	@Test
 	public void testWrap() throws Exception
 	{
-		expectNull(Chars.fromString("a").write().wrap(OpenWriter::new).toNull());
-		expectNull(Chars.fromString("a").write().wrap(OpenWriter::new).to(Chars.toNull()));
+		expectNull(Chars.fromString("a").write().wrap(OpenWriter::wrap).toNull());
+		expectNull(Chars.fromString("a").write().wrap(OpenWriter::wrap).to(Chars.toNull()));
 	}
 }

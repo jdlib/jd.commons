@@ -15,6 +15,7 @@ package jd.commons.io.lib;
 
 import java.io.FilterReader;
 import java.io.Reader;
+import jd.commons.check.Check;
 
 
 /**
@@ -23,6 +24,19 @@ import java.io.Reader;
  */
 public class OpenReader extends FilterReader
 {
+	/**
+	 * Returns an OpenReader which wraps the given Reader and does nothing when its close method is called.
+	 * If the provided stream is already an OpenReader it is returned unchanged.
+	 * @param reader a Reader, not null
+	 * @return an OpenReader
+	 */
+	public static OpenReader wrap(Reader reader)
+	{
+		Check.notNull(reader, "reader");
+		return reader instanceof OpenReader ? (OpenReader)reader : new OpenReader(reader);
+	}
+
+
 	/**
 	 * Creates a new OpenReader.
 	 * @param reader another reader

@@ -16,6 +16,7 @@ package jd.commons.io.lib;
 import java.io.FilterWriter;
 import java.io.IOException;
 import java.io.Writer;
+import jd.commons.check.Check;
 
 
 /**
@@ -24,6 +25,19 @@ import java.io.Writer;
  */
 public class OpenWriter extends FilterWriter
 {
+	/**
+	 * Returns an OpenWriter which wraps the given Writer and does nothing when its close method is called.
+	 * If the provided stream is already an OpenWriter it is returned unchanged.
+	 * @param writer a Writer, not null
+	 * @return an OpenWriter
+	 */
+	public static OpenWriter wrap(Writer writer)
+	{
+		Check.notNull(writer, "reader");
+		return writer instanceof OpenWriter ? (OpenWriter)writer : new OpenWriter(writer);
+	}
+
+
 	/**
 	 * Creates a new OpenWriter.
 	 * @param writer Writer reader

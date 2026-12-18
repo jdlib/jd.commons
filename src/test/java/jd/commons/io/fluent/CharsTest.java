@@ -178,7 +178,7 @@ public class CharsTest
 	@Test
 	public void testTargetWrap() throws Exception
 	{
-		try (Writer writer = Chars.toNull().wrap(OpenWriter::new).getWriter())
+		try (Writer writer = Chars.toNull().wrap(OpenWriter::wrap).getWriter())
 		{
 			expectInstance(OpenWriter.class, writer);
 		}
