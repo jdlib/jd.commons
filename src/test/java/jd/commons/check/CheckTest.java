@@ -353,6 +353,7 @@ public class CheckTest
 		expectEqual(2.5, Check.value(2.5, null).get());
 		failCheck(() -> Check.value(2.5, "price").greater(3), "price is 2.5, expected to be > 3.0");
 		failCheck(() -> Check.value(Float.NaN, "price").notNaN(), "price is NaN");
+		failCheck(() -> Check.value(1.4, "price").isNaN(), "price is not NaN but 1.4");
 		failCheck(() -> Check.value(Double.NEGATIVE_INFINITY, "price").finite(), "price is -Infinity");
 		failCheck(() -> Check.value(1.0, null).equal(4.0), "arg is 1.0, expected to be == 4.0");
 	}
