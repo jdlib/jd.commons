@@ -19,6 +19,7 @@ import java.io.OutputStream;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.ByteSource;
 import jd.commons.io.fluent.ByteTarget;
+import jd.commons.io.fluent.PathSupplier;
 
 
 public class TransferBytesHandler extends IOHandler<ByteTarget,OutputStream,Void,IOException>
@@ -35,6 +36,8 @@ public class TransferBytesHandler extends IOHandler<ByteTarget,OutputStream,Void
 	@Override
 	public Void runSupplier(ByteTarget target) throws IOException
 	{
+		PathSupplier.checkNotSamePath(source_, target);
+
 		// create input stream before outputstream
 		try (InputStream in = source_.getInputStream(); OutputStream out = target.getOutputStream())
 		{

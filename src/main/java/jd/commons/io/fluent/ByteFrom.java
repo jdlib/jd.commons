@@ -103,7 +103,7 @@ public interface ByteFrom<R,E extends Exception>
 	public default R from(File file) throws E
 	{
 		Check.notNull(file, "file");
-		return from(() -> new FileInputStream(file));
+		return from(new FileByteSource(file));
 	}
 
 

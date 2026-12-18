@@ -24,7 +24,7 @@ import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.util.function.UncheckedException;
 
 
-class PathByteSource implements ByteSource
+class PathByteSource implements ByteSource, PathSupplier
 {
 	private final Path path_;
 	private final OpenOption[] options_;
@@ -34,6 +34,13 @@ class PathByteSource implements ByteSource
 	{
 		path_	 = path;
 		options_ = options;
+	}
+
+
+	@Override
+	public Path getPath()
+	{
+		return path_;
 	}
 
 

@@ -24,7 +24,7 @@ import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.util.function.UncheckedException;
 
 
-class PathCharSource implements CharSource
+class PathCharSource implements CharSource, PathSupplier
 {
 	private final Path path_;
 	private final OpenOption[] options_;
@@ -36,6 +36,13 @@ class PathCharSource implements CharSource
 		path_	 = path;
 		options_ = options;
 		charset_ = charset;
+	}
+
+
+	@Override
+	public Path getPath()
+	{
+		return path_;
 	}
 
 

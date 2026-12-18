@@ -14,12 +14,10 @@ package jd.commons.io.fluent;
 
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
-import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import jd.commons.check.Check;
@@ -96,7 +94,7 @@ public interface ByteTo<R,E extends Exception>
 	public default R to(File file, boolean append) throws E
 	{
 		Check.notNull(file, "file");
-		return to(() -> new FileOutputStream(file, append));
+		return to(new FileByteTarget(file, append));
 	}
 
 
@@ -110,7 +108,7 @@ public interface ByteTo<R,E extends Exception>
 	public default R to(Path path, OpenOption... options) throws E
 	{
 		Check.notNull(path, "path");
-		return to(() -> Files.newOutputStream(path, options));
+		return to(new PathByteTarget(path, options));
 	}
 
 

@@ -19,6 +19,7 @@ import java.io.Writer;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.CharSource;
 import jd.commons.io.fluent.CharTarget;
+import jd.commons.io.fluent.PathSupplier;
 
 
 public class TransferCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>
@@ -35,6 +36,8 @@ public class TransferCharsHandler extends IOHandler<CharTarget,Writer,Void,IOExc
 	@Override
 	public Void runSupplier(CharTarget target) throws IOException
 	{
+		PathSupplier.checkNotSamePath(source_, target);
+
 		// create reader before writer
 		try (Reader reader = source_.getReader(); Writer out = target.getWriter())
 		{
