@@ -122,7 +122,7 @@ public class FilePath implements Comparable<FilePath>
 		 * A symbolic link, whether its target exists or not.
 		 * Only returned with {@link LinkOption#NOFOLLOW_LINKS}; by default links are
 		 * followed and report the type of their target.
-		 * A Windows directory junction is reported as {@link #DIRECTORY}, not as {@link #SYMBOLIC_LINK}.y
+		 * A Windows directory junction is reported as {@link #DIRECTORY}, not as {@link #SYMBOLIC_LINK}.
 		 */
 		SYMBOLIC_LINK,
 
@@ -868,7 +868,7 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * Creates a new empty file in the directory represented by this FilePath, using the given prefix and suffix to generate its name.
-	 * @param prefix the prefix string to be used in generating the directory's name; may be {@code null}
+	 * @param prefix the prefix string to be used in generating the file's name; may be {@code null}
 	 * @param suffix the suffix string to be used in generating the file's name; may be {@code null}, in which case "{@code .tmp}" is used
 	 * @param attrs an optional list of file attributes to set atomically when creating the directory
 	 * @throws IOException if an I/O error occurs
