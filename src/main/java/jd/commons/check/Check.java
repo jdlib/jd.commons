@@ -596,7 +596,7 @@ public abstract class Check
 	 */
 	public static CheckPath path(FilePath path, String what, LinkOption... options)
 	{
-		return new CheckPath(Check.notNull(path, "path").toNioPath(), what, options);
+		return new CheckPath(Check.notNull(path, what != null ? what : "path").toNioPath(), what, options);
 	}
 
 
