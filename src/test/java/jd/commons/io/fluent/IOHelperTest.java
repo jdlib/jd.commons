@@ -15,6 +15,7 @@ package jd.commons.io.fluent;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.Writer;
 import java.sql.SQLException;
@@ -50,5 +51,20 @@ public class IOHelperTest
 	private ThrowableActual<?,?,?> expectGetThrowsIOorRTException(Object e)
 	{
 		return expectError(() -> IOHelper.getThrowsIOorRTException(e).get());
+	}
+
+
+	@Test
+	public void testWrapOrClose()
+	{
+		Error error1 = new Error();
+		Error error2 = new Error();
+		IllegalStateException ise = new IllegalStateException();
+		Closeable silent = () -> {};
+
+		expectError(() -> IOHelper.wrapOrClose(silent, c -> { throw ise; })).same(ise);
+		expectError(() -> IOHelper.wrapOrClose(silent, c -> { throw error1; })).same(error1);
+		expectError(() -> IOHelper.wrapOrClose(() -> { throw error1; }, c -> { throw error1; })).same(error1);
+		expectError(() -> IOHelper.wrapOrClose(() -> { throw error2; }, c -> { throw error1; })).same(error1);
 	}
 }
