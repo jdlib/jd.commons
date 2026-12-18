@@ -6,6 +6,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
+import jd.commons.io.fluent.handler.PathSupplier;
 
 
 class FileByteSource implements ByteSource, PathSupplier

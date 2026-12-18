@@ -19,7 +19,6 @@ import java.io.Writer;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.CharSource;
 import jd.commons.io.fluent.CharTarget;
-import jd.commons.io.fluent.PathSupplier;
 
 
 public class TransferCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>

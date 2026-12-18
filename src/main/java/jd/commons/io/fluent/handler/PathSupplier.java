@@ -1,4 +1,4 @@
-package jd.commons.io.fluent;
+package jd.commons.io.fluent.handler;
 
 
 import java.io.IOException;
@@ -14,7 +14,7 @@ public interface PathSupplier
 		{
 			Path sourcePath = ((PathSupplier)source).getPath();
 			Path targetPath = ((PathSupplier)target).getPath();
-			if (Files.isSameFile(sourcePath, targetPath))
+			if (Files.exists(sourcePath) && Files.exists(targetPath) && Files.isSameFile(sourcePath, targetPath))
 				throw new IllegalArgumentException("source equals target: " + sourcePath);
 		}
 	}

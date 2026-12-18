@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Path;
+import jd.commons.io.fluent.handler.PathSupplier;
 
 
 class FileByteTarget implements ByteTarget, PathSupplier
