@@ -492,7 +492,7 @@ public interface Utils
 	 */
 	public static String padStart(long n, int newlen)
 	{
-		return n >= 0 ?
+		return n >= 0 || n == Long.MIN_VALUE ?
 			padStart(String.valueOf(n), newlen, '0') :
 			'-' + padStart(String.valueOf(-n), newlen-1, '0');
 	}

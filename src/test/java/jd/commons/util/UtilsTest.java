@@ -82,9 +82,9 @@ public class UtilsTest
 	public void testBeforeOr()
 	{
 		expectNull(Utils.beforeOr(null, '=', null));
-		expectEqual("abc", Utils.beforeOr("abc", '=', "abc"));
-		expectEqual("abc", Utils.beforeOr("abc=123", '=', ""));
-		expectEqual("", 	Utils.beforeOr("=123", '=', null));
+		expectEqual("abc",	Utils.beforeOr("abc", '=', "abc"));
+		expectEqual("abc",	Utils.beforeOr("abc=123", '=', ""));
+		expectEqual("",		Utils.beforeOr("=123", '=', null));
 		expectEqual("", 	Utils.beforeOr(null, '=', ""));
 	}
 
@@ -93,11 +93,11 @@ public class UtilsTest
 	public void testBeforeLastOr()
 	{
 		expectNull(Utils.beforeLastOr(null, '=', null));
-		expectEqual("abc", Utils.beforeLastOr("abc", '=', "abc"));
-		expectEqual("abc", Utils.beforeLastOr("abc=123", '=', ""));
-		expectEqual("", 	Utils.beforeLastOr("=123", '=', null));
-		expectEqual("1.2", Utils.beforeLastOr("1.2.3", '.', null));
-		expectEqual("", 	Utils.beforeLastOr(null, '=', ""));
+		expectEqual("abc",	Utils.beforeLastOr("abc", '=', "abc"));
+		expectEqual("abc",	Utils.beforeLastOr("abc=123", '=', ""));
+		expectEqual("",		Utils.beforeLastOr("=123", '=', null));
+		expectEqual("1.2",	Utils.beforeLastOr("1.2.3", '.', null));
+		expectEqual("",		Utils.beforeLastOr(null, '=', ""));
 	}
 
 
@@ -117,7 +117,7 @@ public class UtilsTest
 		expectNull(Utils.cutStart(null, "x"));
 		expectEqual("",	Utils.cutStart("", "x"));
 		expectEqual("",	Utils.cutStart("x", "x"));
-		expectEqual("ax",	Utils.cutStart("ax", "x"));
+		expectEqual("ax", Utils.cutStart("ax", "x"));
 
 		expectNull(Utils.cutEnd(null, "x"));
 		expectEqual("",	Utils.cutEnd("", "x"));
@@ -259,21 +259,25 @@ public class UtilsTest
 	@Test
 	public void testPad()
 	{
+		System.out.println(Long.MIN_VALUE);
+		System.out.println(-Long.MIN_VALUE);
 		expectEqual("a..", Utils.padEnd("a", 3, '.'));
 		expectEqual("a.",  Utils.padEnd("a", 2, '.'));
 		expectEqual("a  ", Utils.padEnd("a", 3));
 		expectEqual("100", Utils.padEnd(1, 3));
-		expectEqual("-10", Utils.padEnd(-1, 3));
 		expectEqual("123", Utils.padEnd(123, 2));
 
 		expectEqual("..a", Utils.padStart("a", 3, '.'));
 		expectEqual(".a",  Utils.padStart("a", 2, '.'));
 		expectEqual("  a", Utils.padStart("a", 3));
 		expectEqual("001", Utils.padStart(1, 3));
-		expectEqual("-01", Utils.padStart(-1, 3));
-		expectEqual("-1",  Utils.padStart(-1, 1));
 		expectEqual("123", Utils.padStart(123, 2));
 		expectEqual("!1",  Utils.padStart(1, 2, '!'));
+
+		expectEqual("-10", Utils.padEnd(-1, 3));
+		expectEqual("-01", Utils.padStart(-1, 3));
+		expectEqual("-01", Utils.padStart(-1, 3));
+		expectEqual("-9223372036854775808",  Utils.padStart(Long.MIN_VALUE, 10));
 	}
 
 
