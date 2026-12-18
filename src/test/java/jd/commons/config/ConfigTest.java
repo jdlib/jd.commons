@@ -101,6 +101,7 @@ public class ConfigTest
 			.contains("c", false)
 			.get("a", "a1")
 			.get("b", "b2")
+			.get("c", null)
 			.toString("Config[map | map]")
 			.keys("a", "b");
 
@@ -236,6 +237,7 @@ public class ConfigTest
 		pc.setValue("a", "1");
 		ConfigActual.of(pc)
 			.contains("a", true)
+			.contains("b", false)
 			.set("b", "2")
 			.get("b", "2")
 			.remove("b")
@@ -254,10 +256,13 @@ public class ConfigTest
 
 		PropsConfig pcread1a = PropsConfig.readProps().from(propsBytes);
 		PropsConfig pcread1b = PropsConfig.readProps().from(Bytes.from(propsBytes));
+		PropsConfig pcread1c = PropsConfig.readProps().asAscii().from(Bytes.from(propsBytes));
 		PropsConfig pcread2  = PropsConfig.readProps().xml().from(xmlBytes);
+		expectError(() -> PropsConfig.readProps().xml().asUtf8().from(xmlBytes)).message("can't combine xml loading with a charset");
 
 		expectEqual(pc.getProperties(), pcread1a.getProperties());
 		expectEqual(pc.getProperties(), pcread1b.getProperties());
+		expectEqual(pc.getProperties(), pcread1c.getProperties());
 		expectEqual(pc.getProperties(), pcread2.getProperties());
 	}
 

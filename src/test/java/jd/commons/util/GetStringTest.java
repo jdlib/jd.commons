@@ -19,6 +19,7 @@ import static jd.commons.util.GetString.*;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.nio.file.AccessMode;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import deepdive.function.CheckedRunnable;
 
@@ -33,6 +34,7 @@ public class GetStringTest
 		expectFalse(of("false ").asBoolean());
 		expectFalse(of("\tFALSE ").asBoolean());
 		expectFalse(of(null).asBooleanOr(false));
+		expectTrue(of("true").asBooleanOr(false));
 		expectIAE(() -> of("a").asBoolean(), "\"a\" can't be converted to boolean (true/false)");
 	}
 
@@ -96,6 +98,9 @@ public class GetStringTest
 		expectEqual(Float.NaN, of("NaN").asFloat(), 0.0);
 		expectEqual(Float.NEGATIVE_INFINITY, of("-Infinity").asFloat(), 0.0);
 		expectIAE(() -> of("a", "test").asFloat(), "test \"a\" can't be converted to float");
+
+		expectEqual(123.5f, of(null).asFloatOr(123.5f), 0.0);
+		expectEqual(123.6f, of("123.6").asFloatOr(123.5f), 0.0);
 	}
 
 
@@ -124,13 +129,6 @@ public class GetStringTest
 	}
 
 
-	@Test public void testAsList()
-	{
-		expectThat(of(null).asSplit(",")).empty();
-		expectThat(of("a,b").asSplit(",")).elems("a", "b");
-	}
-
-
 	@Test public void testAsLong()
 	{
 		expectEqual(1234L, of("1234").asLong());
@@ -145,6 +143,14 @@ public class GetStringTest
 	{
 		expectEqual((short)123, of("123").asResult(Short::parseShort).shortValue());
 		expectIAE(() -> of("a").asResult(Short::parseShort), "\"a\" can't be converted");
+	}
+
+
+	@Test public void testAsSplit()
+	{
+		expectThat(of(null).asSplit(",")).empty();
+		expectThat(of("a,b").asSplit(",")).elems("a", "b");
+		expectThat(of(null).asSplit(Pattern.compile(","))).empty();
 	}
 
 

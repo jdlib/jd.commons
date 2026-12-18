@@ -15,6 +15,7 @@ package jd.commons.config;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -22,11 +23,13 @@ import java.util.Properties;
 import java.util.stream.Stream;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
+import jd.commons.io.fluent.AsCharset;
 import jd.commons.io.fluent.ByteReadFrom;
 import jd.commons.io.fluent.ByteSource;
 import jd.commons.io.fluent.ByteTarget;
 import jd.commons.io.fluent.ByteWriteTo;
 import jd.commons.io.fluent.handler.IOHandler;
+import jd.commons.io.lib.OpenInputStream;
 
 
 /**
@@ -114,13 +117,17 @@ public class PropsConfig extends Config
 	/**
 	 * PropsRead allows to define the source where to read the properties from.
 	 */
-	public static class PropsRead extends ByteReadFrom<PropsConfig,IOException>
+	public static class PropsRead extends ByteReadFrom<PropsConfig,IOException> implements AsCharset<PropsRead>
 	{
 		private PropsRead(PropReadHandler handler)
 		{
 			super(handler);
 		}
 
+		private PropReadHandler propReadHandler()
+		{
+			return (PropReadHandler)handler_;
+		}
 
 		/**
 		 * Instructs the builder to read a XML source.
@@ -128,7 +135,19 @@ public class PropsConfig extends Config
 		 */
 		public PropsRead xml()
 		{
-			((PropReadHandler)handler_).xml_ = true;
+			propReadHandler().xml_ = true;
+			return this;
+		}
+
+
+		/**
+		 * Specifies the charset that is used to load the properties.
+		 * By default this equals ISO-8859-1.
+		 */
+		@Override
+		public PropsRead as(Charset charset)
+		{
+			propReadHandler().charset_ = charset;
 			return this;
 		}
 	}
@@ -137,26 +156,41 @@ public class PropsConfig extends Config
 	private class PropReadHandler extends IOHandler<ByteSource,InputStream,PropsConfig,IOException>
 	{
 		private boolean xml_;
-
+		private Charset charset_;
 
 		@Override
 		public PropsConfig runSupplier(ByteSource source) throws IOException
 		{
+			checkValid();
 			try (InputStream in = source.getInputStream())
 			{
 				return runDirect(in);
 			}
 		}
 
-
 		@Override
 		public PropsConfig runDirect(InputStream in) throws IOException
 		{
+			checkValid();
 			if (xml_)
 				props_.loadFromXML(in);
-			else
+			else if (charset_ == null)
 				props_.load(in);
+			else
+			{
+				try (InputStreamReader reader = new InputStreamReader(new OpenInputStream(in), charset_))
+				{
+					props_.load(reader);
+				}
+			}
 			return PropsConfig.this;
+		}
+
+
+		private void checkValid()
+		{
+			if (xml_ && charset_ != null)
+				throw new IllegalStateException("can't combine xml loading with a charset");
 		}
 	}
 
