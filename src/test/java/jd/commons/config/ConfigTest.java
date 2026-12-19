@@ -128,8 +128,7 @@ public class ConfigTest
 	@Test
 	public void testMapConfig()
 	{
-		MapConfig c = MapConfig.env();
-		expectNotNull(c.getMap()); 		// covers .getMap()
+		Config c = MapConfig.getenv();
 		expectTrue(c.isImmutable());
 		Map.Entry<String,String> envEntry = System.getenv().entrySet().iterator().next();
 		expectEqual(envEntry.getValue(), c.getValue(envEntry.getKey()));
@@ -141,12 +140,6 @@ public class ConfigTest
 			.immutable(false)
 			.clear()
 			.get("a", null);
-
-		ConfigActual.of(new MapConfig(Map.of()))
-			.immutable(true);
-
-		ConfigActual.of(new MapConfig(Map.of(), true))
-			.immutable(true);
 	}
 
 
@@ -157,7 +150,7 @@ public class ConfigTest
 		backingMap.put("a", "1");
 		backingMap.put("b", "2");
 
-		MapConfig c = new MapConfig(backingMap, false);
+		MapConfig c = new MapConfig(backingMap);
 		expectTrue(c.contains("a"));
 		c.remove("a");
 		expectFalse(c.contains("a"));
@@ -298,11 +291,11 @@ public class ConfigTest
 	@Test
 	public void testTranslateConfig()
 	{
-		ConfigActual.of(TranslateConfig.norm(new MapConfig(Map.of("a", "1 "), true)))
+		ConfigActual.of(TranslateConfig.norm(new MapConfig(Map.of("a", "1 "))))
 			.get("a", "1")
 			.get("b", null)
 			.get("c", null)
-			.immutable(true)
+			.immutable(false)
 			.contains("a", true)
 			.contains("b", false)
 			.toString("Config[translate->map]");

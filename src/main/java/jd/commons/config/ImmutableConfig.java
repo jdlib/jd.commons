@@ -17,7 +17,8 @@ import jd.commons.check.Check;
 
 
 /**
- * A Config implementation which cannot be modified.
+ * A Config which wraps another config and rejects any modifying operation
+ * with a {@link UnsupportedOperationException}.
  */
 public class ImmutableConfig extends ProxyConfig
 {
