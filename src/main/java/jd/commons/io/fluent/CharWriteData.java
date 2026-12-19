@@ -70,8 +70,8 @@ public class CharWriteData<R,E extends Exception>
 
 
 	/**
-	 * Writes the given CharSequence as lines to the target. <code>System.lineSeparator()</code>
-	 * is used as line separator
+	 * Writes the given CharSequences as lines to the target.
+	 * <code>System.lineSeparator()</code> is used as line separator.
 	 * @param lines the lines, not null
 	 * @return the write result
 	 * @throws E thrown if an error occurs
@@ -79,11 +79,26 @@ public class CharWriteData<R,E extends Exception>
 	public R lines(Iterable<? extends CharSequence> lines) throws E
 	{
 		Check.notNull(lines, "lines");
+		return linesUsingSeparator(System.lineSeparator(), lines);
+	}
+
+
+	/**
+	 * Writes the given CharSequences as lines to the target.
+	 * @param separator the line separator, not null
+	 * @param lines the lines, not null
+	 * @return the write result
+	 * @throws E thrown if an error occurs
+	 */
+	public R linesUsingSeparator(String separator, Iterable<? extends CharSequence> lines) throws E
+	{
+		Check.notNull(separator, "separator");
+		Check.notNull(lines, "lines");
 		return apply(writer -> {
 			for (CharSequence line : lines)
 			{
 				writer.append(line);
-				writer.write(System.lineSeparator());
+				writer.write(separator);
 			}
 		});
 	}

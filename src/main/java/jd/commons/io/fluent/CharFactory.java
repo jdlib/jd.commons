@@ -77,28 +77,41 @@ public class CharFactory implements
 	 * @return a CharWritable which can write the lines + line separator to a target.
 	 * @param lines the lines, not null
 	 */
+	public CharWritable fromLines(CharSequence... lines)
+	{
+		return fromLines(Arrays.asList(lines));
+	}
+
+
+	/**
+	 * @return a CharWritable which can write the lines + line separator to a target.
+	 * {@link System#lineSeparator()} is used as separator.
+	 * @param lines the lines, not null
+	 */
 	public CharWritable fromLines(Iterable<? extends CharSequence> lines)
 	{
+		return fromLinesUsingSeparator(System.lineSeparator(), lines);
+	}
+
+
+	/**
+	 * @return a CharWritable which can write the lines to a target.
+	 * @param separator the line separator, not null
+	 * @param lines the lines, not null
+	 */
+	public CharWritable fromLinesUsingSeparator(String separator, Iterable<? extends CharSequence> lines)
+	{
+		Check.notNull(separator, "separator");
 		Check.notNull(lines, "lines");
 		return CharWritable.from(w -> {
 			BufferedWriter bw = new BufferedWriter(w);
 			for (CharSequence line : lines)
 			{
 				bw.append(line);
-				bw.newLine();
+				bw.write(separator);
 			}
 			bw.flush();
 		});
-	}
-
-
-	/**
-	 * @return a CharWritable which can write the lines + line separator to a target.
-	 * @param lines the lines, not null
-	 */
-	public CharWritable fromLines(CharSequence... lines)
-	{
-		return fromLines(Arrays.asList(lines));
 	}
 
 
