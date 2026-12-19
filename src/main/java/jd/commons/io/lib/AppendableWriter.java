@@ -17,6 +17,7 @@ import java.io.Closeable;
 import java.io.Flushable;
 import java.io.IOException;
 import java.io.Writer;
+import java.nio.CharBuffer;
 import jd.commons.check.Check;
 
 
@@ -89,10 +90,7 @@ public class AppendableWriter extends Writer
 		Check.notNull(cbuf, "cbuf");
 		if ((off < 0) || (off > cbuf.length) || (len < 0) || ((off + len) > cbuf.length) || ((off + len) < 0))
 			throw new IndexOutOfBoundsException();
-
-		int max = off + len;
-		for (; off < max; off++)
-			appendable_.append(cbuf[off]);
+		appendable_.append(CharBuffer.wrap(cbuf, off, len));
 	}
 
 
