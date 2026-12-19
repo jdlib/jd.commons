@@ -168,7 +168,8 @@ public interface ByteFrom<R,E extends Exception>
 	 */
 	public default R from(URI uri) throws E
 	{
-		return from(Path.of(Check.notNull(uri, "uri")));
+		Check.notNull(uri, "uri");
+		return from(() -> uri.toURL().openStream());
 	}
 
 
