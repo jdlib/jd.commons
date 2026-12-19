@@ -259,8 +259,6 @@ public class UtilsTest
 	@Test
 	public void testPad()
 	{
-		System.out.println(Long.MIN_VALUE);
-		System.out.println(-Long.MIN_VALUE);
 		expectEqual("a..", Utils.padEnd("a", 3, '.'));
 		expectEqual("a.",  Utils.padEnd("a", 2, '.'));
 		expectEqual("a  ", Utils.padEnd("a", 3));
