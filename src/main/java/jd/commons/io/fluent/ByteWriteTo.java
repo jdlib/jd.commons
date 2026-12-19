@@ -68,7 +68,7 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 	public R to(ByteTarget target) throws E
 	{
 		Check.notNull(target, "target");
-		return handler_.runSupplier(target);
+		return handler_.runSupplier(SameFile.guard(handler_, target));
 	}
 
 

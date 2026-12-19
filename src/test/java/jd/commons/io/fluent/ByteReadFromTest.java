@@ -24,7 +24,14 @@ import jd.commons.io.fluent.handler.IOHandler;
 
 public class ByteReadFromTest
 {
-	private static final IOHandler<ByteSource,InputStream,String,Exception> HANDLER = new IOHandler<>() {
+	private static final IOHandler<ByteSource,InputStream,String,Exception> HANDLER = new IOHandler<>()
+	{
+		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
 		@Override
 		public String runSupplier(ByteSource arg) throws Exception
 		{

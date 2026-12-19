@@ -6,10 +6,9 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
-import jd.commons.io.fluent.handler.PathSupplier;
 
 
-public class PathByteTarget implements ByteTarget, PathSupplier
+class PathByteTarget implements ByteTarget, PathSupplier
 {
 	private final Path path_;
 	private final OpenOption[] options_;

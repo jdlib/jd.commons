@@ -36,12 +36,9 @@ public abstract class IOHandler<AS,AD extends Closeable,R,E extends Exception>
 
 
 	/**
-	 * Returns the inner IOHandler. The default implementation returns null.
+	 * Returns the inner IOHandler.
 	 */
-	public IOHandler<?,?,?,?> getInner()
-	{
-		return null;
-	}
+	public abstract IOHandler<?,?,?,?> getInner();
 
 
 	@Override

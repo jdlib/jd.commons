@@ -29,6 +29,12 @@ public class CharReadFromTest
 {
 	private static final IOHandler<CharSource,Reader,String,Exception> HANDLER = new IOHandler<>() {
 		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
+		@Override
 		public String runSupplier(CharSource arg) throws Exception
 		{
 			try (Reader reader = arg.getReader())

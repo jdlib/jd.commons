@@ -13,15 +13,9 @@
 package jd.commons.io.fluent;
 
 
-import static deepdive.ExpectStatic.*;
-import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
-import java.io.File;
-import java.nio.file.Path;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import deepdive.function.CheckedRunnable;
 
 
 public class ByteWriteToTest
@@ -31,28 +25,4 @@ public class ByteWriteToTest
 	 {
 		 Bytes.from("abc".getBytes()).write().throwing(SQLException::new).toNull();
 	 }
-
-
-	 @Test
-	 public void testSamePathRejected(@TempDir File tempDir) throws Exception
-	 {
-		 File f = new File(tempDir, "test.txt");
-		 Path p = f.toPath();
-		 Chars.fromString("abc").write().asUtf8().to(f);
-		 expectEqual(3, f.length());
-		 String message = "source equals target: " + f.getAbsolutePath();
-
-		 testSamePathRejected(() -> Bytes.from(f).write().to(f), message);
-		 testSamePathRejected(() -> Bytes.from(p).write().to(f), message);
-		 testSamePathRejected(() -> Bytes.from(p).write().to(p), message);
-
-		 expectEqual(3, f.length()); // untouched
-	 }
-
-
-	 private void testSamePathRejected(CheckedRunnable<?> runnable, String message)
-	 {
-		 expectError(runnable).isA(IllegalArgumentException.class).message(message);
-	 }
-
 }

@@ -32,11 +32,28 @@ public class TransferCharsHandler extends IOHandler<CharTarget,Writer,Void,IOExc
 	}
 
 
+	/**
+	 * @return the source
+	 */
+	public CharSource getSource()
+	{
+		return source_;
+	}
+
+
+	/**
+	 * @return null
+	 */
+	@Override
+	public IOHandler<?,?,?,?> getInner()
+	{
+		return null;
+	}
+
+
 	@Override
 	public Void runSupplier(CharTarget target) throws IOException
 	{
-		PathSupplier.checkNotSamePath(source_, target);
-
 		// create reader before writer
 		try (Reader reader = source_.getReader(); Writer out = target.getWriter())
 		{

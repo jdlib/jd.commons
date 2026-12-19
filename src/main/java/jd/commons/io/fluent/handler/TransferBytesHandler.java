@@ -32,11 +32,28 @@ public class TransferBytesHandler extends IOHandler<ByteTarget,OutputStream,Void
 	}
 
 
+	/**
+	 * @return the source
+	 */
+	public ByteSource getSource()
+	{
+		return source_;
+	}
+
+
+	/**
+	 * @return null
+	 */
+	@Override
+	public IOHandler<?,?,?,?> getInner()
+	{
+		return null;
+	}
+
+
 	@Override
 	public Void runSupplier(ByteTarget target) throws IOException
 	{
-		PathSupplier.checkNotSamePath(source_, target);
-
 		// create input stream before outputstream
 		try (InputStream in = source_.getInputStream(); OutputStream out = target.getOutputStream())
 		{

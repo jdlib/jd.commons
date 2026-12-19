@@ -54,7 +54,7 @@ public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 	public default ByteSource wrap(Function<InputStream,? extends InputStream> wrapper)
 	{
 		Check.notNull(wrapper, "wrapper");
-		return () -> IOHelper.wrapOrClose(getInputStream(), wrapper);
+		return SameFile.keepPath(this, () -> IOHelper.wrapOrClose(getInputStream(), wrapper));
 	}
 
 
@@ -68,7 +68,7 @@ public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 	public default CharSource as(Charset charset)
 	{
 		Check.notNull(charset, "charset");
-		return () -> new InputStreamReader(getInputStream(), charset);
+		return SameFile.keepPath(this, () -> new InputStreamReader(getInputStream(), charset));
 	}
 
 

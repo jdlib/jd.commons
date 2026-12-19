@@ -5,8 +5,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import jd.commons.io.fluent.handler.PathSupplier;
 
 
 class FileByteSource implements ByteSource, PathSupplier
@@ -23,7 +23,14 @@ class FileByteSource implements ByteSource, PathSupplier
 	@Override
 	public Path getPath()
 	{
-		return file_.toPath();
+		try
+		{
+			return file_.toPath();
+		}
+		catch (InvalidPathException e)
+		{
+			return null;
+		}
 	}
 
 

@@ -257,6 +257,9 @@ public class BytesTest
 		CountBytesHandler<?> c = new CountBytesHandler<>(new IOHandler<ByteTarget,OutputStream,Object,Exception>()
 		{
 			@Override
+			public IOHandler<?,?,?,?> getInner() { return null; }
+
+			@Override
 			public Object runSupplier(ByteTarget target) throws Exception { return null; }
 
 			@Override

@@ -159,6 +159,12 @@ public class PropsConfig extends Config
 		private Charset charset_;
 
 		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
+		@Override
 		public PropsConfig runSupplier(ByteSource source) throws IOException
 		{
 			checkValid();
@@ -262,6 +268,12 @@ public class PropsConfig extends Config
 
 
 		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
+		@Override
 		public Void runSupplier(ByteTarget target) throws IOException
 		{
 			Check.notNull(target, "target");
@@ -270,7 +282,6 @@ public class PropsConfig extends Config
 				return runDirect(out);
 			}
 		}
-
 
 		@Override
 		public Void runDirect(OutputStream out) throws IOException

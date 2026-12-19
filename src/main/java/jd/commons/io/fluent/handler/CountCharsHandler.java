@@ -33,6 +33,13 @@ public class CountCharsHandler<E extends Exception>
 
 
 	@Override
+	public IOHandler<?,?,?,?> getInner()
+	{
+		return inner_;
+	}
+
+
+	@Override
 	public Long runSupplier(CharTarget target) throws E
 	{
 		Holder<CountingWriter> holder = new Holder<>();

@@ -33,6 +33,13 @@ public class CountBytesHandler<E extends Exception>
 
 
 	@Override
+	public IOHandler<?,?,?,?> getInner()
+	{
+		return inner_;
+	}
+
+
+	@Override
 	public Long runSupplier(ByteTarget target) throws E
 	{
 		Holder<CountingOutputStream> holder = new Holder<>();
