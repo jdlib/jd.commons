@@ -63,6 +63,18 @@ class PrefixedConfig extends ProxyConfig
 	}
 
 
+	private boolean matchPrefix(String key)
+	{
+		return key.startsWith(prefix_) && key.length() > prefix_.length();
+	}
+
+
+	private Stream<String> matchedKeys()
+	{
+		return wrapped_.keys().filter(this::matchPrefix);
+	}
+
+
 	/**
 	 * Removes all keys from the backing config that start with the prefix.
 	 * @return this
@@ -70,7 +82,7 @@ class PrefixedConfig extends ProxyConfig
 	@Override
 	public Config clear()
 	{
-		List<String> keysToRemove = wrapped_.keys().filter(s -> s.startsWith(prefix_)).collect(Collectors.toList());
+		List<String> keysToRemove = matchedKeys().collect(Collectors.toList());
 		for (String key : keysToRemove)
 			wrapped_.remove(key);
 		return this;
@@ -88,7 +100,7 @@ class PrefixedConfig extends ProxyConfig
 	public Stream<String> keys()
 	{
 		int len = prefix_.length();
-		return wrapped_.keys().filter(s -> s.startsWith(prefix_)).map(s -> s.substring(len)).distinct();
+		return matchedKeys().map(s -> s.substring(len)).distinct();
 	}
 
 

@@ -15,6 +15,7 @@ package jd.commons.config;
 
 import java.util.stream.Stream;
 import javax.naming.Context;
+import javax.naming.NameNotFoundException;
 import javax.naming.NamingException;
 import jd.commons.check.Check;
 
@@ -91,13 +92,20 @@ public class JndiConfig extends Config
 			Object value = context_.lookup(key);
 			return value != null ? value.toString() : null;
 		}
-		catch (NamingException e)
+		catch (NameNotFoundException e)
 		{
 			return null;
+		}
+		catch (NamingException e)
+		{
+			throw new IllegalStateException(e);
 		}
 	}
 
 
+	/**
+	 * Returns true.
+	 */
 	@Override
 	public boolean isImmutable()
 	{
@@ -105,12 +113,18 @@ public class JndiConfig extends Config
 	}
 
 
+	/**
+	 * Throws an exception.
+	 */
 	@Override protected void setInternal(String key, String value)
 	{
 		throw createImmutableException();
 	}
 
 
+	/**
+	 * Throws an exception.
+	 */
 	@Override
 	public Config clear()
 	{
@@ -118,6 +132,9 @@ public class JndiConfig extends Config
 	}
 
 
+	/**
+	 * Returns an empty Stream.
+	 */
 	@Override public Stream<String> keys()
 	{
 		return Stream.of();

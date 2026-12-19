@@ -22,7 +22,7 @@ import java.util.Map;
 import java.util.Properties;
 import javax.naming.Context;
 import javax.naming.InitialContext;
-import javax.naming.NamingException;
+import javax.naming.NameNotFoundException;
 import org.junit.jupiter.api.Test;
 import jd.commons.mock.Mock;
 
@@ -52,7 +52,7 @@ public class ConfigTest
 		Context context = Mock.mock(Context.class)
 			.when("lookup", "a").thenReturn("1")
 			.when("lookup", "b").thenReturn(null)
-			.when("lookup", "c").thenThrow(new NamingException("invalid key"))
+			.when("lookup", "c").thenThrow(new NameNotFoundException("invalid key"))
 			.create();
 
 		JndiConfig jc = new JndiConfig(context);
@@ -184,10 +184,13 @@ public class ConfigTest
 		ConfigActual.of(p1)
 			.contains("d.g", true)
 			.contains("d.x", false)
-			.immutable(false)
+				.immutable(false)
 			.get("d.g", "adg")
 			.keys("d.g", "d.h", "e.g")
 			.toString("Config[\"a.\"->map]");
+
+		ConfigActual.of(mc.prefix("a.d.g"))
+			.keys(); // also "a.d.g" which equals the prefix is filtered out
 
 		Config p2 = p1.prefix("d.");
 		ConfigActual.of(p2)
