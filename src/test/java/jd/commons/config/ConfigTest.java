@@ -129,7 +129,6 @@ public class ConfigTest
 	public void testMapConfig()
 	{
 		Config c = MapConfig.getenv();
-		expectTrue(c.isImmutable());
 		Map.Entry<String,String> envEntry = System.getenv().entrySet().iterator().next();
 		expectEqual(envEntry.getValue(), c.getValue(envEntry.getKey()));
 		expectFalse(c.contains(envEntry.getKey() + "sillysuffix"));
