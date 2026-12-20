@@ -20,7 +20,7 @@ import jd.commons.io.fluent.CharTarget;
 import jd.commons.util.function.XConsumer;
 
 
-public class ConsumeCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>
+class ConsumeCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>
 {
 	protected final XConsumer<Writer,? extends IOException> consumer_;
 
