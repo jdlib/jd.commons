@@ -158,7 +158,7 @@ public class CharWriteData<R,E extends Exception>
 	 * 		and rethrows it as RuntimeException.
 	 */
 	@CheckReturnValue
-	public CharWriteData<Void,RuntimeException> unchecked()
+	public CharWriteData<R,RuntimeException> unchecked()
 	{
 		return new CharWriteData<>(target_, ErrorFunction.throwUnchecked());
 	}
