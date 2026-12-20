@@ -68,7 +68,7 @@ public class CharFactory implements
 	public CharSource from(Reader reader, boolean keepOpen)
 	{
 		Check.notNull(reader, "reader");
-		Reader finalReader = !keepOpen ? reader : OpenReader.wrap(reader);
+		Reader finalReader = keepOpen ? OpenReader.wrap(reader) : reader;
 		return from(() -> finalReader);
 	}
 
@@ -148,7 +148,7 @@ public class CharFactory implements
 	public CharTarget to(Writer writer, boolean keepOpen)
 	{
 		Check.notNull(writer, "writer");
-		Writer finalWriter = !keepOpen ? writer : OpenWriter.wrap(writer);
+		Writer finalWriter = keepOpen ? OpenWriter.wrap(writer) : writer;
 		return to(() -> finalWriter);
 	}
 }
