@@ -53,6 +53,6 @@ public class CountCharsHandler<E extends Exception>
 	{
 		CountingWriter cout = new CountingWriter(out);
 		inner_.runDirect(cout);
-		return Long.valueOf(cout.count());
+		return cout.count();
 	}
 }
