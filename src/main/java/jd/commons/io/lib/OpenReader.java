@@ -41,7 +41,7 @@ public class OpenReader extends FilterReader
 	 * Creates a new OpenReader.
 	 * @param reader another reader
 	 */
-	public OpenReader(Reader reader)
+	protected OpenReader(Reader reader)
 	{
 		super(reader);
 	}

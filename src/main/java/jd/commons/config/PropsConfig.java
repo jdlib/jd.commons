@@ -184,7 +184,7 @@ public class PropsConfig extends Config
 				props_.load(in);
 			else
 			{
-				try (InputStreamReader reader = new InputStreamReader(new OpenInputStream(in), charset_))
+				try (InputStreamReader reader = new InputStreamReader(OpenInputStream.wrap(in), charset_))
 				{
 					props_.load(reader);
 				}

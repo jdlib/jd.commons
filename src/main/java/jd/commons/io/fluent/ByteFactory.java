@@ -64,7 +64,7 @@ public class ByteFactory implements
 	public ByteSource from(InputStream in, boolean keepOpen)
 	{
 		Check.notNull(in, "in");
-		InputStream finalIn = keepOpen ? new OpenInputStream(in) : in;
+		InputStream finalIn = keepOpen ? OpenInputStream.wrap(in) : in;
 		return from(() -> finalIn);
 	}
 

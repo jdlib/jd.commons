@@ -41,7 +41,7 @@ public class OpenOutputStream extends ProxyOutputStream
 	 * Creates a new OpenOutputStream.
 	 * @param out another OutputStream
 	 */
-	private OpenOutputStream(OutputStream out)
+	protected OpenOutputStream(OutputStream out)
 	{
 		super(out);
 	}

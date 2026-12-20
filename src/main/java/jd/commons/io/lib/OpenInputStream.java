@@ -41,7 +41,7 @@ public class OpenInputStream extends FilterInputStream
 	 * Creates a new OpenInputStream.
 	 * @param in another InputStream
 	 */
-	public OpenInputStream(InputStream in)
+	protected OpenInputStream(InputStream in)
 	{
 		super(in);
 	}
