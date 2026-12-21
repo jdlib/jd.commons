@@ -33,7 +33,7 @@ public class OpenWriter extends FilterWriter
 	 */
 	public static OpenWriter wrap(Writer writer)
 	{
-		Check.notNull(writer, "reader");
+		Check.notNull(writer, "writer");
 		return writer instanceof OpenWriter ? (OpenWriter)writer : new OpenWriter(writer);
 	}
 
