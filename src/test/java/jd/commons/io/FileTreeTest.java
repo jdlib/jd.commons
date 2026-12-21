@@ -225,10 +225,10 @@ public class FileTreeTest
 	{
 		FilePath target = FilePath.of(temp);
 		FileTree.of(root).setExcludeRoot().copy(StandardCopyOption.COPY_ATTRIBUTES).to(target);
-		List<String> copies = FileTree.of(temp).setExcludeRoot()
-			.stream()
+		List<String> copies = FileTree.of(temp).setExcludeRoot().apply(stream -> stream
 			.map(p -> target.relativize(p).toString().replace('\\', '/'))
-			.collect(Collectors.toList());
+			.collect(Collectors.toList())
+		);
 		expectThat(copies).elems("a.txt", "sub", "sub/b.txt");
 
 		FilePath subTarget = target.resolve("sub");

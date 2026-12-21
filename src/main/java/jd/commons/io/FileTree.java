@@ -15,6 +15,7 @@ package jd.commons.io;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.CopyOption;
 import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
@@ -35,6 +36,7 @@ import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.util.Utils;
 import jd.commons.util.function.UncheckedException;
+import jd.commons.util.function.XFunction;
 
 
 /**
@@ -198,7 +200,7 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * @return if this tree reports the root when {@link #accept(FileVisitor) visited} or {@link #stream() streamed}.
+	 * @return if this tree reports the root when {@link #accept(FileVisitor) visited} or {@link #apply(XFunction) streamed}.
 	 */
 	public boolean getIncludeRoot()
 	{
@@ -207,7 +209,7 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Sets that the root is not reported when {@link #accept(FileVisitor) visited} or {@link #stream() streamed}.
+	 * Sets that the root is not reported when {@link #accept(FileVisitor) visited} or {@link #apply(XFunction) streamed}.
 	 * @return this
 	 */
 	public FileTree setExcludeRoot()
@@ -217,7 +219,7 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Sets that the root is reported when {@link #accept(FileVisitor) visited} or {@link #stream() streamed}.
+	 * Sets that the root is reported when {@link #accept(FileVisitor) visited} or {@link #apply(XFunction) streamed}.
 	 * @param value true if it should be included
 	 * @return this
 	 */
@@ -523,30 +525,36 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Returns a Stream, lazily populated with the members of this tree.
+	 * Passes a Stream of the members of this tree, to a function and returns its result.
+	 * The stream is closed when then function returns.
 	 * Tree traversal is depth-first, using the {@link #getOptions() options},
 	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion} and
 	 * {@link #getFilter() filter settings} of this tree to enumerate its members.
-	 * If the root does not exist, an empty stream is returned.
-     * <p> The returned stream can contain references to one or more open directories.
-     * The directories are closed by closing the stream.
 	 * @throws IOException if an I/O error occurs
 	 * @return the stream
 	 */
-	public Stream<FilePath> stream() throws IOException
+	public <T> T apply(XFunction<Stream<FilePath>,T,IOException> fn) throws IOException
 	{
+		Check.notNull(fn, "fn");
+
 		// return early for non-existents root, Files.walk would fail
 		Path rootPath = root_.toNioPath();
 		if (!Files.exists(rootPath))
-			return Stream.empty();
+			return fn.apply(Stream.empty());
 
-		Stream<FilePath> stream = Files.walk(rootPath, maxDepth_, options_.toArray(FileVisitOption[]::new))
-			.map(FilePath::of);
-		if (!includeRoot_)
-			stream = stream.filter(fp -> !root_.equals(fp));
-		if (filter_ != null)
-			stream = stream.filter(buildStreamFilter());
-		return stream;
+		try (Stream<Path> walk = Files.walk(rootPath, maxDepth_, options_.toArray(FileVisitOption[]::new)))
+		{
+			Stream<FilePath> stream = walk.map(FilePath::of);
+			if (!includeRoot_)
+				stream = stream.filter(fp -> !root_.equals(fp));
+			if (filter_ != null)
+				stream = stream.filter(buildStreamFilter());
+			return fn.apply(stream);
+		}
+		catch (UncheckedIOException e)
+		{
+			throw e.getCause();
+		}
 	}
 
 
@@ -592,10 +600,7 @@ public class FileTree implements Cloneable
 	 */
 	public List<FilePath> toList() throws IOException
 	{
-		try (Stream<FilePath> stream = stream())
-		{
-			return stream.collect(Collectors.toList());
-		}
+		return apply(stream -> stream.collect(Collectors.toList()));
 	}
 
 
