@@ -28,6 +28,9 @@ import jd.commons.util.Utils;
  * Models a classpath resource.
  * Provides builder methods for easy creation and loading.
  * @see #of()
+ * @see ClassLoader#getResource(String)
+ * @see ClassLoader#getResourceAsStream(String)
+ * @see Class#getResource(String)
  */
 public class Resource implements ByteSource
 {

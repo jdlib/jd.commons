@@ -13,6 +13,7 @@
 package jd.commons.util.function;
 
 
+import java.io.UncheckedIOException;
 import jd.commons.check.Check;
 
 
@@ -22,6 +23,7 @@ import jd.commons.check.Check;
  * One could use other RuntimeException classes for the same purpose,
  * e.g. {@link IllegalStateException} but UncheckedException uniquely expresses
  * the fact the orginal exception was a checked exception.
+ * @see UncheckedIOException
  */
 public class UncheckedException extends RuntimeException
 {
