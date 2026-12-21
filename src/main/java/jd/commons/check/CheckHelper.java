@@ -36,10 +36,17 @@ class CheckHelper
 	{
 		if (arg == null)
 			return "null";
+		String a  = arg.toString();
 		if (arg instanceof String)
-			return '"' + arg.toString() + '"';
+			return '"' + a + '"';
+		else if (arg instanceof Long)
+			return a + 'L';
+		else if (arg instanceof Float)
+			return a + 'f';
+		else if (arg instanceof Character)
+			return '\'' + a + '\'';
 		else
-			return arg.toString();
+			return a;
 	}
 
 
