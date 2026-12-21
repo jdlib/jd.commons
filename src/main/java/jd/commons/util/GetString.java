@@ -231,15 +231,10 @@ public interface GetString
 	 */
 	public default <T> Class<? extends T> asClass(Class<T> superClass)
 	{
-		try
-		{
-			String s = value();
-			return s != null ? ClassLoad.forName(value()).derivedFrom(superClass).get() : null;
-		}
-		catch(Exception e)
-		{
-			throw Helper.convertError(this, "Class", e);
-		}
+		String s = value();
+		return s != null ?
+			ClassLoad.forName(s).derivedFrom(superClass).getOrThrow(e -> Helper.convertError(this, "Class", e)) :
+			null;
 	}
 
 
