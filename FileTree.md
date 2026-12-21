@@ -22,11 +22,5 @@ Given a `FileTree` you can
 - apply to descendants up to a certain depth
 - follow symbolic links
 
-    srcTree.addFileFilter((file,attr) -> file.getName().endsWith(".txt")).copy().to(targetDir);
-    srcTree.setExcludeRoot().delete();
-
-
-
-
-
-
+	srcTree.addFileFilter((file,attr) -> file.getName().endsWith(".txt")).copy().to(targetDir);
+	srcTree.setExcludeRoot().delete();
