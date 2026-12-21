@@ -143,11 +143,12 @@ public class PropsConfig extends Config
 		/**
 		 * Specifies the charset that is used to load the properties.
 		 * By default this equals ISO-8859-1.
+		 * @param charset a Charset, not null
 		 */
 		@Override
 		public PropsRead as(Charset charset)
 		{
-			propReadHandler().charset_ = charset;
+			propReadHandler().charset_ = Check.notNull(charset, "charset");
 			return this;
 		}
 	}
