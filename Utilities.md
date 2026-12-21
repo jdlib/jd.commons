@@ -53,7 +53,8 @@ allows to process command-line arguments passed to the `main` method:
 	
 ## jd.commons.util.Unbox
 
-provides null-safe conversion methods from Number, Character and Boolean objects to primitive values:
+provides null-safe conversion methods from Number, Character and Boolean objects to primitive values.
+Number conversions are narrowing primitive conversion (JLS 5.1.3).
 
 	import jd.commons.util.Unbox;
 	

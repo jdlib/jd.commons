@@ -55,9 +55,11 @@ public interface Unbox
 	}
 
 
+
 	/**
-	 * @return the Number converted to a byte value. If the Number is null then 0 is returned
+	 * Returns the Number as byte after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
+	 * @return the byte value of the Number, or (byte)0 if the Number is null
 	 */
 	public static byte toByte(Number n)
 	{
@@ -66,10 +68,10 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a byte value. If the Number is null the
-	 * default value is returned
+	 * Returns the Number as byte after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
 	 * @param defaultValue a default value
+	 * @return the byte value of the Number, or defaultValue if the Number is null
 	 */
 	public static byte toByte(Number n, byte defaultValue)
 	{
@@ -122,8 +124,9 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a float value. If the Number is null then 0.0f is returned
+	 * Returns the Number as float after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
+	 * @return the float value of the Number, or 0 if the Number is null
 	 */
 	public static float toFloat(Number n)
 	{
@@ -132,10 +135,10 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a float value. If the Number is null the
-	 * default value is returned
+	 * Returns the Number as float after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
 	 * @param defaultValue a default value
+	 * @return the float value of the Number, or defaultValue if the Number is null
 	 */
 	public static float toFloat(Number n, float defaultValue)
 	{
@@ -144,8 +147,9 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a int value. If the Number is null then 0 is returned
+	 * Returns the Number as int after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
+	 * @return the int value of the Number, or 0 if the Number is null
 	 */
 	public static int toInt(Number n)
 	{
@@ -154,10 +158,10 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a int value. If the Number is null the
-	 * default value is returned
+	 * Returns the Number as int after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
 	 * @param defaultValue a default value
+	 * @return the int value of the Number, or defaultValue if the Number is null
 	 */
 	public static int toInt(Number n, int defaultValue)
 	{
@@ -166,8 +170,9 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a long value. If the Number is null then 0L is returned
+	 * Returns the Number as long after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
+	 * @return the long value of the Number, or 0 if the Number is null
 	 */
 	public static long toLong(Number n)
 	{
@@ -176,10 +181,10 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a long value. If the Number is null the
-	 * default value is returned
+	 * Returns the Number as long after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
 	 * @param defaultValue a default value
+	 * @return the long value of the Number, or defaultValue if the Number is null
 	 */
 	public static long toLong(Number n, long defaultValue)
 	{
@@ -188,8 +193,9 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a short value. If the Number is null then 0 is returned
+	 * Returns the Number as short after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
+	 * @return the short value of the Number, or 0 if the Number is null
 	 */
 	public static short toShort(Number n)
 	{
@@ -198,10 +204,10 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a short value. If the Number is null the
-	 * default value is returned
+	 * Returns the Number as short after a narrowing primitive conversion (JLS 5.1.3).
 	 * @param n a Number, can be null
 	 * @param defaultValue a default value
+	 * @return the short value of the Number, or defaultValue if the Number is null
 	 */
 	public static short toShort(Number n, short defaultValue)
 	{
