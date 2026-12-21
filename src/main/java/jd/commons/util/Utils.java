@@ -446,18 +446,6 @@ public interface Utils
 
 
 	/**
-	 * Converts the number to a string and pads on the end with a '0' character until the string reaches the requested length.
-	 * @param n a number
-	 * @param newlen the requested minimal length of the resulting string
-	 * @return the new string
-	 */
-	public static String padEnd(long n, int newlen)
-	{
-		return padEnd(String.valueOf(n), newlen, '0');
-	}
-
-
-	/**
 	 * Pads the given string on the start with a space character until the string reaches the requested length.
 	 * If the string is longer than the requested length it is returned unchanged.
 	 * @param s the original string to be padded
