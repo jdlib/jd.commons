@@ -26,9 +26,9 @@ public class CheckElems<T> extends CheckHelper
 
 
 	/**
-	 * Creates a new CheckElems.
-	 * @param it the iterator
-	 * @param what describes the value
+	 * Creates a new CheckElems object.
+	 * @param collection a collection
+	 * @param what describes the collection
 	 */
 	protected CheckElems(Collection<T> collection, String what)
 	{
