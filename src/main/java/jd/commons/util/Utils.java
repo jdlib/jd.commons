@@ -485,20 +485,22 @@ public interface Utils
 
 
 	/**
-	 * Converts the number to a string and pads on the start with a '0' character until the string reaches the requested length.
+	 * Converts the number to a string and pads it on the start with a '0' character until the it reaches the requested length.
+	 * For a negative number the zeros are added after the minus sign.
 	 * @param n a number
 	 * @param newlen the requested minimal length of the resulting string
 	 * @return the new string
 	 */
 	public static String padStart(long n, int newlen)
 	{
-		return n >= 0 || n == Long.MIN_VALUE ?
-			padStart(String.valueOf(n), newlen, '0') :
-			'-' + padStart(String.valueOf(-n), newlen-1, '0');
+		return padStart(n, newlen, '0');
 	}
 
 
 	/**
+	 * Converts the number to a string and pads it on the start with the fill character until the it reaches the requested length.
+	 * If the fill character is '0' a negative number the zeros are added after the minus sign ({@code "-005"}),
+	 * otherwise before it ({code "  -5"}).
 	 * @param n a number
 	 * @param newlen the requested minimal length of the resulting string
 	 * @param fillChar the character to pad the string with
@@ -506,7 +508,10 @@ public interface Utils
 	 */
 	public static String padStart(long n, int newlen, char fillChar)
 	{
-		return padStart(String.valueOf(n), newlen, fillChar);
+		String s = String.valueOf(n);
+		return (n < 0) && (fillChar == '0') && (newlen > s.length()) ?
+			'-' + repeat('0', newlen - s.length()) + s.substring(1) :
+			padStart(String.valueOf(n), newlen, fillChar);
 	}
 
 

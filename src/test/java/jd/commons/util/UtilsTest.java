@@ -274,8 +274,11 @@ public class UtilsTest
 
 		expectEqual("-10", Utils.padEnd(-1, 3));
 		expectEqual("-01", Utils.padStart(-1, 3));
-		expectEqual("-01", Utils.padStart(-1, 3));
+		expectEqual("-5", Utils.padStart(-5, Integer.MIN_VALUE));
+		expectEqual("-005", Utils.padStart(-5, 4));
+		expectEqual("  -5", Utils.padStart(-5, 4, ' '));
 		expectEqual("-9223372036854775808",  Utils.padStart(Long.MIN_VALUE, 10));
+		expectEqual("-09223372036854775808",  Utils.padStart(Long.MIN_VALUE, 21));
 	}
 
 
