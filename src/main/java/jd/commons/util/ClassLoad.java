@@ -102,42 +102,46 @@ public class ClassLoad<T>
 	 * @throws IllegalArgumentException if the class is not derived from the given superClass.
 	 * @see Class#forName(String, boolean, ClassLoader)
 	 */
-	@SuppressWarnings("unchecked")
 	public Class<? extends T> get() throws ClassNotFoundException
 	{
-		Class<?> raw = Class.forName(className_, initialize_, resolveClassLoader());
-		return derivedFrom_ != null ?
-			Check.derivedFrom(raw, derivedFrom_) :
-			(Class<T>)raw;
+		return checkDerived(load());
 	}
 
 
 	/**
-	 * Loads and returns the specified class.
-	 * If an exception is thrown, it is caught and null is returned
-	 * @return the class or null in case of an error
+	 * Loads and returns the specified class, or null if it cannot be loaded
+	 * <ol>
+	 * <li>if it is not found
+	 * <li>or cannot be linked (e.g. a dependency is missing)
+	 * <li>or its static initializer fails.
+	 * </ol>
+	 * @return the class or null
+	 * @throws IllegalArgumentException if the class is not derived from the given superClass.
 	 */
 	public Class<? extends T> getOrNull()
 	{
+		Class<?> raw;
 		try
 		{
-			return get();
+			raw = load();
 		}
-		catch(Exception e)
+		catch(ClassNotFoundException | LinkageError e)
 		{
 			return null;
 		}
+		return checkDerived(raw);
 	}
 
 
 	/**
-	 * Returns the class or throws a customer exception.
+	 * Loads and return the class or throws the exception created by the converted.
+	 * A {@link LinkageError} is passed to the converter wrapped in a ClassNotFoundException.
 	 * @param converter converts an Exception into a target exception.
 	 * @return the loaded class
 	 * @throws E if the class cannot be loaded
 	 * @param <E> the type of the exception thrown
 	 */
-	public <E extends Throwable> Class<? extends T> getOrThrow(Function<Exception,E> converter) throws E
+	public <E extends Throwable> Class<? extends T> getOrThrow(Function<? super Exception,E> converter) throws E
 	{
 		Check.notNull(converter, "converter");
 		try
@@ -148,6 +152,23 @@ public class ClassLoad<T>
 		{
 			throw converter.apply(e);
 		}
+		catch(LinkageError e)
+		{
+			throw converter.apply(new ClassNotFoundException(className_, e));
+		}
+	}
+
+
+	private Class<?> load() throws ClassNotFoundException
+	{
+		return Class.forName(className_, initialize_, resolveClassLoader());
+	}
+
+
+	@SuppressWarnings("unchecked")
+	private Class<? extends T> checkDerived(Class<?> raw)
+	{
+		return derivedFrom_ != null ? Check.derivedFrom(raw, derivedFrom_) : (Class<T>)raw;
 	}
 
 
