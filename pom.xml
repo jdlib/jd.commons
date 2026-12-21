@@ -29,7 +29,7 @@
 	<scm>
 		<connection>scm:git:https://github.com/jdlib/jd.commons.git</connection>
 		<developerConnection>scm:git:git@github.com:jdlib/jd.commons.git</developerConnection>
-		<url>https://github.com/jdlib/jdcommons</url>
+		<url>https://github.com/jdlib/jd.commons</url>
 	</scm>
 	<properties>
 		<maven.compiler.release>11</maven.compiler.release>
