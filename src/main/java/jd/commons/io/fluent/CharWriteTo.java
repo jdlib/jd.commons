@@ -120,7 +120,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 	 * @return the string
 	 * @throws E if an error occurs
 	 */
-	public String toStr() throws E
+	public String toText() throws E
 	{
 		FastStringWriter sw = new FastStringWriter();
 		to(sw);
@@ -129,12 +129,9 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 
 
 	/**
-	 * Returns a String representation of this CharWrite.
-	 * @deprecated this method is deprecated in order to warn you in case you wanted to call {@link #toStr()}
-	 * 		to retrieve the CharWriteTo result as string.
+	 * Returns a String representation of this CharWrite, not the written content.
 	 */
 	@Override
-	@Deprecated
 	public String toString()
 	{
 		return handler_.toString();

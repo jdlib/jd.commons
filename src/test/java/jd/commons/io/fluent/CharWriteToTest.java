@@ -55,7 +55,7 @@ public class CharWriteToTest
 	@Test
 	public void testSilent() throws Exception
 	{
-		expectEqual("abc", Chars.fromString("abc").write().silent().toStr());
+		expectEqual("abc", Chars.fromString("abc").write().silent().toText());
 		IOException e = new IOException("hello");
 		Holder<Exception> log = new Holder<>();
 		expectSame(e, Chars.fromError(e).write().silent(log).to(Chars.toNull()));
@@ -97,13 +97,12 @@ public class CharWriteToTest
 	}
 
 
-	@SuppressWarnings("deprecation")
 	@Test
-	public void testToStr() throws Exception
+	public void testToText() throws Exception
 	{
 		CharWriteTo<Void,IOException> cw = Chars.fromLines("a").write();
 		String expected = "a" + System.lineSeparator();
-		expectEqual(expected, cw.toStr());
+		expectEqual(expected, cw.toText());
 		not().expectEqual(expected, cw.toString());
 	}
 

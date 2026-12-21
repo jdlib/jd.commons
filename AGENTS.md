@@ -8,7 +8,7 @@ Maven: io.github.jdlib:jd.commons:1.3.0
 - Read terminals: bytes .all() / .first(n);  chars .all() -> String, .lines().<[>trim()><removeBlank()>.toList()/first()/forEach()
 - Write: FilePath.write()[.append()].asUtf8().string(s) | .lines(...) | .bytes(b)   (lines use System.lineSeparator())
 - Copy source to target: <source>.write().to(target)   e.g. Resource.of(n).write().to(file); Chars.from(r).write().asUtf8().to(path)
-- Result as String: <charSource>.write().toStr()   (NOT toString())
+- Result as String: <charSource>.write().toText()   (NOT toString())
 - Error modes (insert before terminal): .unchecked() -> jd.commons.util.function.UncheckedException (NOT UncheckedIOException)
   .throwing(MyEx::new)  |  .silent(e -> log.warn("error", e)) -> returns the Exception (null on success); never use silent() without a logger
 - Two-step builders MUST be terminated: copy().to(x) | move().to(x) | createLink().to(x) | copy().toSibling("n")
