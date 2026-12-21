@@ -100,6 +100,7 @@ public abstract class Check
 	}
 
 
+
 	/**
 	 * @return a CheckFile object which allows to check the given File argument.
 	 * @param arg a file

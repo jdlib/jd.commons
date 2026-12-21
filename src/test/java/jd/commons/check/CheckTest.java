@@ -82,6 +82,7 @@ public class CheckTest
 		failCheck(() -> Check.equal(1, 2), "1 not equal to 2");
 	}
 
+
 	@Test
 	public void testFile()
 	{
@@ -96,6 +97,21 @@ public class CheckTest
 		failCheck(() -> Check.file(SOME_FILE).exists(false), SOME_FILE.getAbsolutePath() + " exists");
 		failCheck(() -> Check.file(null), "file is null");
 		failCheck(() -> Check.file(null, "config"), "config is null");
+	}
+
+
+	@Test
+	public void testHelperArgstring()
+	{
+		expectEqual("null", CheckHelper.argString(null));
+		expectEqual("\"a\"", CheckHelper.argString("a"));
+		expectEqual("\"a\\\"b\"", CheckHelper.argString("a\"b"));
+		expectEqual("1L", CheckHelper.argString(1L));
+		expectEqual("2.1f", CheckHelper.argString(2.1f));
+		expectEqual("'a'", CheckHelper.argString('a'));
+		expectEqual("'\\\''", CheckHelper.argString('\''));
+		expectEqual("(short)2", CheckHelper.argString((short)2));
+		expectEqual("(byte)3", CheckHelper.argString((byte)3));
 	}
 
 

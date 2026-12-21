@@ -38,13 +38,17 @@ class CheckHelper
 			return "null";
 		String a  = arg.toString();
 		if (arg instanceof String)
-			return '"' + a + '"';
+			return '"' + a.replace("\"", "\\\"") + '"';
 		else if (arg instanceof Long)
 			return a + 'L';
 		else if (arg instanceof Float)
 			return a + 'f';
 		else if (arg instanceof Character)
-			return '\'' + a + '\'';
+			return '\'' + a.replace("'", "\\\'") + '\'';
+		else if (arg instanceof Short)
+			return "(short)" + a;
+		else if (arg instanceof Byte)
+			return "(byte)" + a;
 		else
 			return a;
 	}
