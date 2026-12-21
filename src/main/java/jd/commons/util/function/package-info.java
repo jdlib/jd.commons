@@ -35,7 +35,7 @@
  * {@code jd.commons.util.function.UncheckedException} having the checked exception as cause:
  * <pre><code>
  * XFunction&lt;File,InputStream,IOException&gt; fopenChecked = FileInputStream::new;
- * Function&lt;File,InputStream&gt; fopenUnchecked = XFunction.unchecked(fopen);
+ * Function&lt;File,InputStream&gt; fopenUnchecked = XFunction.unchecked(fopenChecked);
  * </code></pre>
  */
 package jd.commons.util.function;
