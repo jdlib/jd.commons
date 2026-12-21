@@ -160,7 +160,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as boolean or a default value if the value is null
+	 * @return the value as boolean or a default value if the value is null or empty.
 	 * 		Parsing is lenient: Whitespace is trimmed and comparison ignores case.
 	 * @param defaultValue the result to use if the value is null or empty
 	 * @see #asBoolean()
@@ -382,7 +382,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as int or a default value if the value is null
+	 * @return the value as int or a default value if the value is null or empty.
 	 * @param defaultValue the result to use if the value is null or empty
 	 * @see #asInt()
 	 */
@@ -439,7 +439,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as long or a default value if the value is null
+	 * @return the value as long or a default value if the value is null or empty.
 	 * @param defaultValue the result to use if the value is null or empty
 	 * @see #asLong()
 	 */
@@ -450,7 +450,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as URL or null if the value is null.
+	 * @return the value as URI or null if the value is null.
 	 */
 	public default URI asURI()
 	{
