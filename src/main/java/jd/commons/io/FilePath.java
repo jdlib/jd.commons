@@ -729,7 +729,7 @@ public class FilePath implements Comparable<FilePath>
 		public <T> T apply(XFunction<Stream<FilePath>,T,IOException> fn) throws IOException
 		{
 			Check.notNull(fn, "fn");
-			if (isRegularFile(LinkOption.NOFOLLOW_LINKS))
+			if (isRegularFile())
 				return fn.apply(Stream.empty());
 
 			try (DirectoryStream<Path> dirs = open())
@@ -1154,7 +1154,7 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * @return if this path is a regular file.
-	 * @param options LinkOptions
+	 * @param options LinkOptions. By default, if no options specified, symbolic links are followed.
 	 * @see Files#isRegularFile(Path, LinkOption...)
 	 */
 	public boolean isRegularFile(LinkOption... options)
