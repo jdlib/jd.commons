@@ -353,7 +353,8 @@ public class FilePathTest
 	@Test
 	public void testOpen(@TempDir File tempDir) throws Exception
 	{
-		FilePath file = FilePath.of(tempDir).resolve("a.txt").createFile();
+		FilePath root = FilePath.of(tempDir);
+		FilePath file = root.resolve("a.txt").createFile();
 
 		try (InputStream in = file.open().inputStream())
 		{
@@ -376,6 +377,15 @@ public class FilePathTest
 		try (PrintWriter w = file.open().append().asUtf8().printWriter())
 		{
 		}
+
+		FilePath notexists = root.resolve("123.txt");
+		expectFalse(notexists.exists());
+		try (PrintWriter w = notexists.open().append().asUtf8().printWriter())
+		{
+			w.write("123");
+		}
+		expectTrue(notexists.exists());
+		expectEqual(3, notexists.size());
 	}
 
 

@@ -1226,16 +1226,18 @@ public class FilePath implements Comparable<FilePath>
 	}
 
 
-	private static final OpenOption[] EMPTY_OPEN_OPTIONS = new OpenOption[0];
-
-
 	/**
 	 * A builder to open a binary stream or channel to this file.
 	 */
 	public class PathOpen implements AsCharset<CharOpen>
 	{
-		private OpenOption[] options_ = EMPTY_OPEN_OPTIONS;
+		private OpenOption[] options_;
 
+
+		private PathOpen(OpenOption... options)
+		{
+			options_ = options;
+		}
 
 		/**
 		 * @return a builder to open a character stream to this FilePath, encoded or decoded
@@ -1284,25 +1286,29 @@ public class FilePath implements Comparable<FilePath>
 
 
 		/**
-		 * Sets the options to {@link StandardOpenOption#APPEND}
-		 * @return this
+		 * Configures this builder to append to an existing file. If the file does not exist, it will be created.
+		 * Calls {@link #options(OpenOption...)} with {@link StandardOpenOption#CREATE} and {@link StandardOpenOption#APPEND}.
+		 * @return a new PathOpen builder with the given options
 		 */
+		@CheckReturnValue
 		public PathOpen append()
 		{
-			return options(StandardOpenOption.APPEND);
+			// if the file does not exist and CREATE is not passed the open operation would fail later
+			// with NoSuchFileException in Files.newOutputStream(path, options...) whereas
+			// FileInputStream(file, true) always creates a missing file silently
+			return options(StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 		}
-
 
 		/**
 		 * Specifies options how to open this file.
-		 * @param options the options
-		 * @return this
+		 * @param options the options, none null
+		 * @return a new PathOpen builder with the given options
 		 */
+		@CheckReturnValue
 		public PathOpen options(OpenOption... options)
 		{
 			Check.elems(options, "options").noneNull();
-			options_ = options;
-			return this;
+			return new PathOpen(options);
 		}
 	}
 
@@ -1313,7 +1319,7 @@ public class FilePath implements Comparable<FilePath>
 	public class CharOpen
 	{
 		private final Charset charset_;
-		private OpenOption[] options_ = EMPTY_OPEN_OPTIONS;
+		private final OpenOption[] options_;
 
 
 		private CharOpen(Charset charset, OpenOption[] options)
@@ -1575,13 +1581,17 @@ public class FilePath implements Comparable<FilePath>
 
 
 		/**
-		 * Configures this builder to append to an existing file.
-		 * Calls {@link #append()} with {@link StandardOpenOption#APPEND}
+		 * Configures this builder to append to an existing file. If the file does not exist, it will be created.
+		 * Calls {@link #options(OpenOption...)} with {@link StandardOpenOption#CREATE} and {@link StandardOpenOption#APPEND}
 		 * @return a new builder object with updated options
 		 */
+		@CheckReturnValue
 		public PathWrite append()
 		{
-			return options(StandardOpenOption.APPEND);
+			// if the file does not exist and CREATE is not passed the write operation would fail later
+			// with NoSuchFileException in Files.newOutputStream(path, options...) whereas
+			// FileInputStream(file, true) always creates a missing file silently
+			return options(StandardOpenOption.CREATE, StandardOpenOption.APPEND);
 		}
 
 
@@ -1591,6 +1601,7 @@ public class FilePath implements Comparable<FilePath>
 		 * @return a new builder object with updated options
 		 * @see Files#newOutputStream(Path, OpenOption...)
 		 */
+		@CheckReturnValue
 		public PathWrite options(OpenOption... options)
 		{
 			return new PathWrite(IO.Bytes.to(FilePath.this, options));
