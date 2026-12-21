@@ -38,7 +38,6 @@ public class HandlerTest
 	}
 
 
-	@SuppressWarnings("deprecation")
 	@Test
 	public void testErrorSilent()
 	{
