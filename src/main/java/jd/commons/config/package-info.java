@@ -83,7 +83,7 @@
  * </code></pre>
  * The environment variables can easily be accessed using MapConfig:
  * <pre><code>
- * MapConfig env = MapConfig.env();
+ * MapConfig env = MapConfig.getenv();
  * </code></pre>
  * <h3>JndiConfig</h3>
  * JndiConfig allows to access the values of JNDI context:

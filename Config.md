@@ -75,7 +75,7 @@ The system properties can easily be accessed using `PropsConfig`:
 
 The environment variables can easily be accessed using `MapConfig`:
 	
-	MapConfig env = MapConfig.env();
+	MapConfig env = MapConfig.getenv();
 	
 ### JndiConfig
 	

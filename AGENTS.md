@@ -40,7 +40,7 @@ Check.path(p,"p").exists().isFile() | Check.file(f,"f").isDir()
 Messages contain values: don't run value-printing checks on personal data.
 
 ## Config
-Config c = new PropsConfig() / PropsConfig.readProps().from(file) / MapConfig.env() / PropsConfig.system()
+Config c = new PropsConfig() / PropsConfig.readProps().from(file) / MapConfig.getenv() / PropsConfig.system()
 c.get("k").value() | .asInt() (trims; throws if missing/malformed) | .asIntOr(8080) (default only if missing/empty; malformed throws)
 .notEmpty().asFile() | .asEnumOr(E.class, d) | c.set("k").to(4.5) | Config.concat(a,b) | c.prefix("app.") (include the dot) | c.immutable() (read-only view)
 asBoolean() accepts exactly true/false. PropsConfig reads files as ISO-8859-1, not UTF-8.
