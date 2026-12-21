@@ -421,7 +421,7 @@ public interface Utils
 	/**
 	 * Pads the given string on the end with the specified character until the string reaches the requested length.
 	 * If the string is longer than the requested length it is returned unchanged.
-	 * @param s the original string to be padded
+	 * @param s the original string to be padded, not null
 	 * @param newlen the requested minimal length of the resulting string
 	 * @param fillChar the character to pad the string with
 	 * @return the new string
@@ -435,7 +435,7 @@ public interface Utils
 	/**
 	 * Pads the given string on the end with a space character until the string reaches the requested length.
 	 * If the string is longer than the requested length it is returned unchanged.
-	 * @param s the original string to be padded
+	 * @param s the original string to be padded, not null
 	 * @param newlen the requested minimal length of the resulting string
 	 * @return the new string
 	 */
@@ -448,7 +448,7 @@ public interface Utils
 	/**
 	 * Pads the given string on the start with a space character until the string reaches the requested length.
 	 * If the string is longer than the requested length it is returned unchanged.
-	 * @param s the original string to be padded
+	 * @param s the original string to be padded, not null
 	 * @param newlen the requested minimal length of the resulting string
 	 * @return the new string
 	 */
@@ -505,7 +505,7 @@ public interface Utils
 
 	private static String pad(String s, int newlen, char padChar, boolean start)
 	{
-		int curlen = s.length();
+		int curlen = Check.notNull(s, "s").length();
 		if (newlen > curlen)
 		{
 			String r = repeat(padChar, newlen - curlen);
