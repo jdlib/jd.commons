@@ -21,7 +21,7 @@ import java.nio.file.Path;
 /**
  * Checks {@link Path} values.
  */
-public class CheckPath
+public final class CheckPath
 {
 	private final Path path_;
 	private final String what_;
@@ -34,7 +34,7 @@ public class CheckPath
 	 * @param what describes the path
 	 * @param options options to be used when retrieving attributes of the path
 	 */
-	protected CheckPath(Path path, String what, LinkOption... options)
+	CheckPath(Path path, String what, LinkOption... options)
 	{
 		path_ 		= Check.notNull(path, what != null ? what : "path");
 		what_ 		= what;

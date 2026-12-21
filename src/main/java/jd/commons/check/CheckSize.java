@@ -16,12 +16,12 @@ package jd.commons.check;
 /**
  * CheckSize allows to check a size or length value.
  */
-public class CheckSize extends CheckLong
+public final class CheckSize extends CheckLong
 {
 	private final boolean isSize_;
 
 
-	protected CheckSize(long value, String what, boolean isSize)
+	CheckSize(long value, String what, boolean isSize)
 	{
 		super(value, what);
 		isSize_	= isSize;

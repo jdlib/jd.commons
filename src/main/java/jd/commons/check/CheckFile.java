@@ -19,7 +19,7 @@ import java.io.File;
 /**
  * CheckFile allows to check a File.
  */
-public class CheckFile
+public final class CheckFile
 {
 	private final File file_;
 	private final String what_;
@@ -30,7 +30,7 @@ public class CheckFile
 	 * @param file a file
 	 * @param what describes the file
 	 */
-	protected CheckFile(File file, String what)
+	CheckFile(File file, String what)
 	{
 		file_ = Check.notNull(file, what != null ? what : "file");
 		what_ = what;

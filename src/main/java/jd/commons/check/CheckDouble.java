@@ -16,7 +16,7 @@ package jd.commons.check;
 /**
  * CheckDouble allows to check a double value.
  */
-public class CheckDouble extends CheckHelper
+public final class CheckDouble extends CheckHelper
 {
 	private final double value_;
 	private final String what_;
@@ -27,7 +27,7 @@ public class CheckDouble extends CheckHelper
 	 * @param value the decimal value
 	 * @param what describes the value
 	 */
-	protected CheckDouble(double value, String what)
+	CheckDouble(double value, String what)
 	{
 		value_ = value;
 		what_  = what;

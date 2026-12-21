@@ -17,14 +17,14 @@ package jd.commons.check;
  * A Check class for int values.
  */
 // derives from CheckIntBase which only has package access
-public class CheckInt extends CheckIntBase<CheckInt>
+public final class CheckInt extends CheckIntBase<CheckInt>
 {
 	/**
 	 * Creates a new CheckInt class
 	 * @param value a int value
 	 * @param what describes the value
 	 */
-	protected CheckInt(int value, String what)
+	CheckInt(int value, String what)
 	{
 		super(value, what);
 	}

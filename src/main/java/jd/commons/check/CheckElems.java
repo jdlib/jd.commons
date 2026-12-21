@@ -17,9 +17,10 @@ import java.util.Collection;
 
 
 /**
- * @param <T> the type of the elements
+ * A Check class for the elements of a Collection.
+ * @param <T> the type of the collection elements
  */
-public class CheckElems<T> extends CheckHelper
+public final class CheckElems<T> extends CheckHelper
 {
 	private final Collection<T> collection_;
 	private final String what_;
@@ -30,7 +31,7 @@ public class CheckElems<T> extends CheckHelper
 	 * @param collection a collection
 	 * @param what describes the collection
 	 */
-	protected CheckElems(Collection<T> collection, String what)
+	CheckElems(Collection<T> collection, String what)
 	{
 		collection_	= Check.notNull(collection, what);
 		what_ 		= what;
