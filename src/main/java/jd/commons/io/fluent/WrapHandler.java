@@ -10,7 +10,7 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.Closeable;
@@ -21,14 +21,9 @@ import java.io.Writer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.ByteSource;
-import jd.commons.io.fluent.ByteTarget;
-import jd.commons.io.fluent.CharSource;
-import jd.commons.io.fluent.CharTarget;
-import jd.commons.io.fluent.IO;
 
 
-public class WrapHandler<AS,AD extends Closeable,R,E extends Exception>
+class WrapHandler<AS,AD extends Closeable,R,E extends Exception>
 	extends IOHandler<AS,AD,R,E>
 {
 	public static <R,E extends Exception> WrapHandler<ByteSource,InputStream,R,E>

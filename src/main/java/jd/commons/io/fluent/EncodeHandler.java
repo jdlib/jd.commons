@@ -10,7 +10,7 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.OutputStream;
@@ -18,12 +18,10 @@ import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.Charset;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.ByteTarget;
-import jd.commons.io.fluent.CharTarget;
 import jd.commons.io.lib.OpenOutputStream;
 
 
-public class EncodeHandler<R,E extends Exception> extends IOHandler<ByteTarget,OutputStream,R,E>
+class EncodeHandler<R,E extends Exception> extends IOHandler<ByteTarget,OutputStream,R,E>
 {
 	private final IOHandler<CharTarget,Writer,R,E> charHandler_;
 	private final Charset charset_;

@@ -19,8 +19,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.util.function.Function;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.handler.ErrorFunction;
-import jd.commons.io.fluent.handler.TransferBytesHandler;
 
 
 /**

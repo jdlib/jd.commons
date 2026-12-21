@@ -23,7 +23,6 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.handler.ErrorFunction;
 import jd.commons.io.lib.FastStringWriter;
 import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;

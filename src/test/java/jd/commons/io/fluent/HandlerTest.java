@@ -10,16 +10,13 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import static deepdive.ExpectStatic.*;
 import static jd.commons.io.fluent.IO.*;
 import java.io.Writer;
 import org.junit.jupiter.api.Test;
-import jd.commons.io.fluent.ByteWriteTo;
-import jd.commons.io.fluent.CharTarget;
-import jd.commons.io.fluent.IO;
 import jd.commons.io.lib.CountingOutputStream;
 
 

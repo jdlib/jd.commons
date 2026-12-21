@@ -35,8 +35,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import jd.commons.io.FilePath;
-import jd.commons.io.fluent.handler.CountBytesHandler;
-import jd.commons.io.fluent.handler.IOHandler;
 import jd.commons.io.lib.OpenInputStream;
 import jd.commons.io.lib.OpenOutputStream;
 import jd.commons.mock.MockSocket;

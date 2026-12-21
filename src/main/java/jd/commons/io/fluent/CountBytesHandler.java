@@ -10,18 +10,16 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.OutputStream;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.ByteTarget;
 import jd.commons.io.lib.CountingOutputStream;
 import jd.commons.util.Holder;
 
 
-public class CountBytesHandler<E extends Exception>
-	extends IOHandler<ByteTarget,OutputStream,Long,E>
+class CountBytesHandler<E extends Exception> extends IOHandler<ByteTarget,OutputStream,Long,E>
 {
 	protected final IOHandler<ByteTarget,OutputStream,?,E> inner_;
 

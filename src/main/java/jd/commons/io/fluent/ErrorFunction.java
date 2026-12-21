@@ -10,13 +10,12 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.IOException;
 import java.util.function.Consumer;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.ByteWriteTo;
 import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;
 

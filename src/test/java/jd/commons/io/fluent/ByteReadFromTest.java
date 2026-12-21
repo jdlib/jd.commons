@@ -19,7 +19,6 @@ import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
-import jd.commons.io.fluent.handler.IOHandler;
 
 
 public class ByteReadFromTest

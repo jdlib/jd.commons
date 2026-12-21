@@ -10,18 +10,16 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.Writer;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.CharTarget;
 import jd.commons.io.lib.CountingWriter;
 import jd.commons.util.Holder;
 
 
-public class CountCharsHandler<E extends Exception>
-	extends IOHandler<CharTarget,Writer,Long,E>
+class CountCharsHandler<E extends Exception> extends IOHandler<CharTarget,Writer,Long,E>
 {
 	protected final IOHandler<CharTarget,Writer,?,E> inner_;
 

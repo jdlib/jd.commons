@@ -10,7 +10,7 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.Closeable;
@@ -29,8 +29,7 @@ import jd.commons.util.function.UncheckedException;
  * @param <RO> the result type returned by this handler
  * @param <E> the type of exceptions thrown by this handler
  */
-public class ErrorHandler<AS,AD extends Closeable,RI,RO,E extends Exception>
-	extends IOHandler<AS,AD,RO,E>
+class ErrorHandler<AS,AD extends Closeable,RI,RO,E extends Exception> extends IOHandler<AS,AD,RO,E>
 {
 	private final IOHandler<AS,AD,RI,?> inner_;
 	private final ErrorFunction<RI,RO,E> error_;

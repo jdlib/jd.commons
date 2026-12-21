@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import jd.commons.io.FilePath;
 import jd.commons.io.fluent.PathCharSource.PathCharReadData;
-import jd.commons.io.fluent.handler.ErrorFunction;
 
 
 /**

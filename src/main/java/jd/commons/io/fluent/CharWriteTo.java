@@ -19,12 +19,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.handler.CountCharsHandler;
-import jd.commons.io.fluent.handler.EncodeHandler;
-import jd.commons.io.fluent.handler.ErrorFunction;
-import jd.commons.io.fluent.handler.ErrorHandler;
-import jd.commons.io.fluent.handler.IOHandler;
-import jd.commons.io.fluent.handler.WrapHandler;
 import jd.commons.io.lib.FastStringWriter;
 import jd.commons.util.function.XFunction;
 

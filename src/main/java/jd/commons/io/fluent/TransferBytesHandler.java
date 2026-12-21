@@ -10,18 +10,16 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.ByteSource;
-import jd.commons.io.fluent.ByteTarget;
 
 
-public class TransferBytesHandler extends IOHandler<ByteTarget,OutputStream,Void,IOException>
+class TransferBytesHandler extends IOHandler<ByteTarget,OutputStream,Void,IOException>
 {
 	protected final ByteSource source_;
 

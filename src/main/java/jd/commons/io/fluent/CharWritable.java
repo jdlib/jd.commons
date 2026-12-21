@@ -17,7 +17,6 @@ import java.io.IOException;
 import java.io.Writer;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.handler.ConsumeCharsHandler;
 import jd.commons.util.function.XConsumer;
 
 

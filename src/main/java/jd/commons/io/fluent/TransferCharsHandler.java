@@ -10,18 +10,16 @@
  *
  * Copyright 2025 the original author or authors.
  */
-package jd.commons.io.fluent.handler;
+package jd.commons.io.fluent;
 
 
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.CharSource;
-import jd.commons.io.fluent.CharTarget;
 
 
-public class TransferCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>
+class TransferCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>
 {
 	protected final CharSource source_;
 

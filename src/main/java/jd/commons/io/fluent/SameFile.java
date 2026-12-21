@@ -7,9 +7,6 @@ import java.io.Reader;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import jd.commons.io.fluent.handler.IOHandler;
-import jd.commons.io.fluent.handler.TransferBytesHandler;
-import jd.commons.io.fluent.handler.TransferCharsHandler;
 
 
 /**

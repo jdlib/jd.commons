@@ -28,7 +28,7 @@ import jd.commons.io.fluent.ByteReadFrom;
 import jd.commons.io.fluent.ByteSource;
 import jd.commons.io.fluent.ByteTarget;
 import jd.commons.io.fluent.ByteWriteTo;
-import jd.commons.io.fluent.handler.IOHandler;
+import jd.commons.io.fluent.IOHandler;
 import jd.commons.io.lib.OpenInputStream;
 
 

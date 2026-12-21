@@ -18,7 +18,6 @@ import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
-import jd.commons.io.fluent.handler.ErrorFunction;
 
 
 public class CharReadDataTest
