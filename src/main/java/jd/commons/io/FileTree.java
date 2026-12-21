@@ -527,7 +527,9 @@ public class FileTree implements Cloneable
 	 * Tree traversal is depth-first, using the {@link #getOptions() options},
 	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion} and
 	 * {@link #getFilter() filter settings} of this tree to enumerate its members.
-	 * If the root does not exist, an empty stream is returned
+	 * If the root does not exist, an empty stream is returned.
+     * <p> The returned stream can contain references to one or more open directories.
+     * The directories are closed by closing the stream.
 	 * @throws IOException if an I/O error occurs
 	 * @return the stream
 	 */
@@ -590,7 +592,10 @@ public class FileTree implements Cloneable
 	 */
 	public List<FilePath> toList() throws IOException
 	{
-		return stream().collect(Collectors.toList());
+		try (Stream<FilePath> stream = stream())
+		{
+			return stream.collect(Collectors.toList());
+		}
 	}
 
 
