@@ -10,8 +10,8 @@ Examples:
     import jd.commons.io.Resource;
     import jd.commons.io.ResourceLoader;
 
-    Resource res = Resource.of().pathTo(this).path("test.txt");
-    Resource res = Resource.of().path("META-INF", "services.ini").loadBy(ResourceLoader.system());
+    Resource r1 = Resource.of().pathTo(this).path("test.txt");
+    Resource r2 = Resource.of().path("META-INF", "services.ini").loadBy(ResourceLoader.system());
 
 `Resource` objects can provide a `URL` and `InputStream` to the resource:
 

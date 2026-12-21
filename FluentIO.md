@@ -22,14 +22,14 @@ This is how you implement these tasks using `jd.commons`:
 	import org.slf4j.Logger;
 	import jd.commons.io.Resource;
 	
-	byte[] result = Bytes.from(file).read().all(); // 1
-	byte[] result = Bytes.from(path).read().first(n); // 2
+	byte[] result1 = Bytes.from(file).read().all(); // 1
+	byte[] result2 = Bytes.from(path).read().first(n); // 2
 	Bytes.from(in).asUtf8().write().to(sb); // 3
-	List<String> result = Bytes.from(url).asUtf8().read().lines().toList(); // 4
-	List<String> result = Bytes.from(socket).as(ISO_8859_1).read().lines().trim().toList(); // 5
+	List<String> result4 = Bytes.from(url).asUtf8().read().lines().toList(); // 4
+	List<String> result5 = Bytes.from(socket).as(ISO_8859_1).read().lines().trim().toList(); // 5
 	Bytes.from(inFile).asUtf8().write().as(ISO_8859_1).to(outFile); // 6
 	Chars.from(reader).write().asUtf8().to(file); // 7
-	byte[] result = Bytes.from(file).read().unchecked().all(); // 8
-	Chars.from(reader).write().asUtf8().silent(e -> log.error("error", e)).to(file); // 9
+	byte[] result8 = Bytes.from(file).read().unchecked().all(); // 8
+	Chars.from(reader).write().asUtf8().silent(e -> logger.error("error", e)).to(file); // 9
 	Chars.fromString(string).write().asUtf8().silent(e -> logger.error("error", e)).to(file);
-	String result = Resource.of(name).asUtf8().read().all(); // 10
+	String result10 = Resource.of(name).asUtf8().read().all(); // 10
