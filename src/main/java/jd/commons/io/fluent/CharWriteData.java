@@ -49,12 +49,13 @@ public class CharWriteData<R,E extends Exception>
 
 	/**
 	 * Writes the given CharSequence to the target.
-	 * @param s the CharSequence
+	 * @param s the CharSequence, not null
 	 * @return the write result
 	 * @throws E thrown if an error occurs
 	 */
 	public R string(CharSequence s) throws E
 	{
+		Check.notNull(s, "s");
 		return apply(writer -> writer.append(s));
 	}
 
