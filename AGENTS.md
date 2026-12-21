@@ -17,7 +17,7 @@ Maven: io.github.jdlib:jd.commons:1.3.0
 FilePath.of(..) wraps Path; Files.* static methods become instance methods (see @see Files#...).
 - exists(), isDirectory(), size(), getName(), resolve(..), toNioPath(), toFile()
 - children()<.glob("*.txt")><.filter(p)>.toList()/size()/delete()     (non-recursive)
-- write().append() needs an existing file; to create it use write().options(CREATE, APPEND)
+- write().append() appends to an existing or creates a missing file
 - FileTree setters change the tree: use a new FileTree.of(dir) per operation
 - NEVER copy a tree into itself; on Windows deleteRecursively() follows directory junctions
 - deleteRecursively()  |  delete() (fails on non-empty dir)  |  deleteIfExists()
@@ -51,7 +51,7 @@ XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.
 UncheckedException.wrap(e) | UncheckedException.rethrow(e, IOException.class)
 
 ## Utils pitfalls
-Utils.notNull(s) returns "" for null (does NOT throw). Utils.padEnd(long n, len) pads '0' at the END.
+Utils.notNull(s) returns "" for null (does NOT throw).
 
 ## Prefer plain JDK when
 Files.readString / writeString / readAllLines are enough; reviewers then need no lookup.

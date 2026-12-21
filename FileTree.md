@@ -22,5 +22,7 @@ Given a `FileTree` you can
 - apply to descendants up to a certain depth
 - follow symbolic links
 
+Example: given a FileTree, filter the tree to only include files with a ".txt" extension and then delete those:
+
 	srcTree.addFileFilter((file,attr) -> file.getName().endsWith(".txt")).copy().to(targetDir);
 	srcTree.setExcludeRoot().delete();
