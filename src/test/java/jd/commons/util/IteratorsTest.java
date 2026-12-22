@@ -42,7 +42,7 @@ public class IteratorsTest
 			.message("end is 5, expected to be >= 0 and <= 3");
 		expectError(() -> Iterators.of(array, 3, 2).next())
 			.isA(IllegalArgumentException.class)
-			.message("start is 3, expected to be <= 2");
+			.message("start is 3, expected to be >= 0 and <= 2");
 	}
 
 
