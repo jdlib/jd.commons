@@ -373,30 +373,16 @@ public class FileTree implements Cloneable
 			@Override
 			protected void execute(FilePath target) throws IOException
 			{
-				checkNotInsideRoot(root_.toNioPath(), target.toNioPath());
+				if (!root_.existsNoFollowLinks())
+					return; // nothing to copy
+				if (target.isWithin(root_))
+					throw new IllegalArgumentException("cannot copy " + root_ + " into itself: " + target);
 				if (!target.exists())
 					target.createDirectories();
 				else
 					Check.path(target, "target").isDir();
 
 				accept(new CopyVisitor(target, options));
-			}
-
-			private void checkNotInsideRoot(Path rootPath, Path targetPath) throws IOException
-			{
-				Path targetLenient = realPathLenient(targetPath);
-				if (targetLenient.startsWith(rootPath))
-					throw new IllegalArgumentException("cannot copy " + rootPath + " into itself: " + targetPath);
-			}
-
-			// the target may not exist yet: resolve the nearest existing ancestor, append the rest
-			private Path realPathLenient(Path path) throws IOException
-			{
-				Path abs = path.toAbsolutePath();
-				Path existing = abs;
-				while (existing != null && !Files.exists(existing))
-					existing = existing.getParent();
-				return existing == null ? abs.normalize() : existing.toRealPath().resolve(existing.relativize(abs)).normalize();
 			}
 		};
 	}

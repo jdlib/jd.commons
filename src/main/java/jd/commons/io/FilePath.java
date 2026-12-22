@@ -1187,6 +1187,62 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
+	 * Tests wether this path is the given path or lies below it,
+	 * comparing real paths. Unlike {@link #startsWith(FilePath)}, which compares
+	 * names only, this resolves links, junctions, {@code ..}, relative paths
+	 * and Windows 8.3 short names.
+	 * This path may not exist yet: its nearest ancestor is resolved and
+	 * the rest is appended to it. The result is a snapshot. Links created later
+	 * can't be seen, so this is not a security guarantee on its own.
+	 * @param other an existing path, usually a directory, not null
+	 * @return true if this path is other or lies below it
+	 * @throws IOException if a real path can't be determined
+	 */
+	public boolean isWithin(FilePath other) throws IOException
+	{
+		Check.notNull(other, "other");
+		Path otherReal = other.path_.toRealPath(); // fails if other does not exist
+		return realPathLenient(path_).startsWith(otherReal);
+	}
+
+	/**
+	 * Returns the real path of a path that may not exist yet, such as the target of a copy.
+	 * (In that case {@link Path#toRealPath(LinkOption...)} would throw {@link NoSuchFileException}).
+	 * Therefore the method looks for the nearest exexisting ancestor, takes its real path
+	 * and appends the rest of the path to it.
+	 * <p>
+	 * Gotachas:
+	 * <ul>
+	 * <li>A relative path is resolved against the working directory not against the tree root.
+	 * <li>Only the existing part is canonical. toRealPath resolves links and junctions,
+	 * 		exapands Windows 8.3 short names and returns the case stored on disk.
+	 * 		The appended rest keeps caller's spelling and case and its {@code ..} elements
+	 * 		are only removed lexically by {@link Path#normalize()}.
+	 * 		That is acceptable since not yet existing parts can't be links.
+	 * <li>Files.exists() follows links. A broken link in the path counts as missing,
+	 * 		the methods climbs past it, and the link name is appended unresolved.
+	 * 		Writing through that link later can therefore end up somewhere else
+	 * <li>If no accessor exists at all (e.g. an unmounted dirve), the result is only the
+	 * 		lexically normalized absolute path.
+	 * <li>The result is a snapshot. The file system can change between this call and subsequent
+	 * 		operations.
+	 * @param path a path, not null, possibly not existing
+	 * @return the absolute path, canonical up to the nearest existing ancestor.
+	 */
+	private Path realPathLenient(Path path) throws IOException
+	{
+		Path abs = path.toAbsolutePath();
+		Path existing = abs;
+		while (existing != null && !Files.exists(existing))
+			existing = existing.getParent();
+		return existing == null ?
+			abs.normalize() :
+			existing.toRealPath().resolve(existing.relativize(abs)).normalize();
+	}
+
+
+
+	/**
 	 * @return if this path is writable.
 	 * @see Files#isWritable(Path)
 	 * @see #isAccessible(AccessMode...)
