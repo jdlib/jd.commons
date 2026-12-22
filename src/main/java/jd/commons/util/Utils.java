@@ -555,9 +555,7 @@ public interface Utils
 	 */
 	public static String startLowerCase(String s)
 	{
-		return s == null || s.length() == 0 || Character.isLowerCase(s.charAt(0)) ?
-			s :
-			Character.toLowerCase(s.charAt(0)) + s.substring(1);
+		return replaceFirstCodePoint(s, false);
 	}
 
 
@@ -568,9 +566,19 @@ public interface Utils
 	 */
 	public static String startUpperCase(String s)
 	{
-		return s == null || s.length() == 0 || Character.isUpperCase(s.charAt(0)) ?
-			s :
-			Character.toUpperCase(s.charAt(0)) + s.substring(1);
+		return replaceFirstCodePoint(s, true);
+	}
+
+
+	private static String replaceFirstCodePoint(String s, boolean upper)
+	{
+		if (s == null || s.isEmpty())
+			return s;
+		int cp = s.codePointAt(0);
+		int mapped = upper ? Character.toUpperCase(cp) : Character.toLowerCase(cp);
+		if (mapped == cp)
+			return s;
+		return new StringBuilder(s.length()).appendCodePoint(mapped).append(s, Character.charCount(cp), s.length()).toString();
 	}
 
 
