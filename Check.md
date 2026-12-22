@@ -54,10 +54,9 @@ Additionally `Check` provides methods which return a specialized `Check` object 
 
 * `Check.elems(Array|Collection)`,
 * `Check.file(File)`
-* `Check.index(int)`
 * `Check.length(long|CharSequence|Array|File)`
 * `Check.path(Path|FilePath)`
-* `Check.size(long|Collection|Map)`
+* `Check.size(long|Collection|Map|Path|FilePath)`
 * `Check.value(double|int|long)`
 
 Examples:
@@ -68,9 +67,11 @@ Examples:
 	File input = ...
 	List<String> names = ...
 	double price = ...
+	long start = ...
+	long end = ...
 		
 	Check.file(input, "input").isFile().length().greater(0);
-	Check.size(names, "names").greater(5).lessEq(10);
+	Check.size(names, "names").greater(5).lessEq(10).rangeValid(from, to);
 	Check.value(price, "price").greater(4.5);
 	
 ## Why use the Check class?

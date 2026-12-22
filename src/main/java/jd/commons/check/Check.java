@@ -123,27 +123,6 @@ public abstract class Check
 
 
 	/**
-	 * @return a CheckIndex object which allows to check the given index argument.
-	 * @param arg a index argument
-	 */
-	public static CheckIndex index(int arg)
-	{
-		return index(arg, null);
-	}
-
-
-	/**
-	 * @return a CheckIndex object which allows to check the given index argument.
-	 * @param arg a index argument
-	 * @param what describes the index or null
-	 */
-	public static CheckIndex index(int arg, String what)
-	{
-		return new CheckIndex(arg, what);
-	}
-
-
-	/**
 	 * Checks that an object is an instance of a class.
 	 * @param arg the argument
 	 * @param type the expected class

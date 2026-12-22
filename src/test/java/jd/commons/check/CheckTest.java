@@ -116,19 +116,6 @@ public class CheckTest
 
 
 	@Test
-	public void testIndex()
-	{
-		Check.index(0).validFor(NAMES);
-		Check.index(1).validFor("abc");
-		Check.index(1).validFor(List.of("a", "b"));
-		failCheck(() -> Check.index(-1), "index is -1, expected to be >= 0");
-		failCheck(() -> Check.index(2, "i").lessEq(1), "i is 2, expected to be <= 1");
-		failCheck(() -> Check.index(4, "i").validFor(NAMES), "index i is 4 >= length 2");
-		failCheck(() -> Check.index(4, "i").validFor(List.of(NAMES)), "index i is 4 >= size 2");
-	}
-
-
-	@Test
 	public void testIsA() throws Exception
 	{
 		Check.isA("a", CharSequence.class);
@@ -340,17 +327,18 @@ public class CheckTest
 		failCheck(() -> Check.size(List.of(), null).greater(6), "arg.size is 0, expected to be > 6");
 
 		CheckSize cs = Check.size(5, "length");
-		cs.startValid(0);
-		cs.startValid(4);
+		cs.indexValid(0);
+		cs.indexValid(4);
 		cs.endValid(0);
 		cs.endValid(5);
-		cs.startEndValid(1, 2);
-		cs.startEndValid(2, 2);
-		failCheck(() -> cs.startValid(-1), "start is -1, expected to be >= 0 and < 5");
-		failCheck(() -> cs.startValid(5), "start is 5, expected to be >= 0 and < 5");
+		cs.rangeValid(1, 2);
+		cs.rangeValid(2, 2);
+		cs.rangeValid(5, 5);
+		failCheck(() -> cs.indexValid(-1), "index is -1, expected to be >= 0 and < 5");
+		failCheck(() -> cs.indexValid(5), "index is 5, expected to be >= 0 and < 5");
 		failCheck(() -> cs.endValid(-1), "end is -1, expected to be >= 0 and <= 5");
 		failCheck(() -> cs.endValid(6), "end is 6, expected to be >= 0 and <= 5");
-		failCheck(() -> cs.startEndValid(2, 1), "start is 2, expected to be >= 0 and < 1");
+		failCheck(() -> cs.rangeValid(2, 1), "start is 2, expected to be >= 0 and <= 1");
 	}
 
 

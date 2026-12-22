@@ -56,8 +56,7 @@ public interface Iterators
 	 */
 	public static <T> Iterator<T> of(T[] array, int start, int end)
 	{
-		Check.length(array, "array").endValid(end, "end");
-		Check.index(start, "start").lessEq(end);
+		Check.length(array, "array").rangeValid(start, end);
 		return new ArrayIt<>(array, start, end);
 	}
 

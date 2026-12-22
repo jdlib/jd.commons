@@ -50,6 +50,7 @@ public class UncheckedException extends RuntimeException
 	 * Calls {@link #restoreInterrupt(Exception)} and then {@link #wrap(Exception)}.
 	 * Call this method from catch blocks that rethrow unchecked.
 	 * @param e an exception
+	 * @return the wrapped exception
 	 */
 	public static RuntimeException wrapCaught(Exception e)
 	{
@@ -72,9 +73,9 @@ public class UncheckedException extends RuntimeException
 
 	/**
 	 * Given an exception this method rethrows it as either a RuntimeException or
-	 * an exception of the provided exception type.
-	 * It
-	 * <ul>
+	 * an exception of the provided exception type. If e is {@link InterruptedException}
+	 * the interrupt status is restored.
+	 *<ul>
 	 * <li>throws e if it is an instance of exceptionType
 	 * <li>throws e.getCause() if e is an {@link UncheckedException} whose cause is an instance of exceptionType
 	 * <li>throws e if it is a RuntimeException
@@ -91,6 +92,7 @@ public class UncheckedException extends RuntimeException
 	{
 		Check.notNull(e, "e");
 		Check.notNull(exceptionType, "exceptionType");
+		restoreInterrupt(e);
 		if (exceptionType.isInstance(e))
 			throw (E)e;
 		else if (e instanceof UncheckedException && exceptionType.isInstance(e.getCause()))

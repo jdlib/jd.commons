@@ -14,11 +14,11 @@ package jd.commons.check;
 
 
 /**
- * CheckSize allows to check a size or length value.
+ * CheckSize allows to check a size or length value, and if index or range value conform to size.
  */
 public final class CheckSize extends CheckLong
 {
-	private final boolean isSize_;
+	private final boolean isSize_; // or length
 
 
 	CheckSize(long value, String what, boolean isSize)
@@ -29,40 +29,40 @@ public final class CheckSize extends CheckLong
 
 
 	/**
-	 * Checks that the provided value is contained in the interval [0,length[,
+	 * Checks that the provided value is contained in the interval [0,size),
 	 * i.e. is &gt;= 0 and &lt; length.
 	 * @param index an index value
 	 * @param what describes the index
 	 * @return this
 	 */
-	public CheckSize indexValid(int index, String what)
+	public CheckSize indexValid(long index, String what)
 	{
-		if (index < 0 || index > value_ - 1)
+		if (index < 0 || index >= value_)
 			throw failContains(what, index, "<");
 		return this;
 	}
 
 
 	/**
-	 * Checks that the provided value is contained in the interval [0,length[,
+	 * Checks that the provided value is contained in the interval [0,size),
 	 * i.e. is &gt;= 0 and &lt; length.
 	 * @param index an index value
 	 * @return this
 	 */
-	public CheckSize indexValid(int index)
+	public CheckSize indexValid(long index)
 	{
 		return indexValid(index, "index");
 	}
 
 
 	/**
-	 * Checks that the provided value is contained in the interval [0,length],
+	 * Checks that the provided value is contained in the interval [0,size],
 	 * i.e. is &gt;= 0 and &lt;= length.
 	 * @param end an end value
 	 * @param what describes the value
 	 * @return this
 	 */
-	public CheckSize endValid(int end, String what)
+	public CheckSize endValid(long end, String what)
 	{
 		if (end < 0 || end > value_)
 			throw failContains(what, end, "<=");
@@ -71,37 +71,44 @@ public final class CheckSize extends CheckLong
 
 
 	/**
-	 * Checks that the provided value is contained in the interval [0,length],
+	 * Checks that the provided value is contained in the interval [0,size],
 	 * i.e. is &gt;= 0 and &lt;= length.
 	 * @param end an end value
 	 * @return this
 	 */
-	public CheckSize endValid(int end)
+	public CheckSize endValid(long end)
 	{
 		return endValid(end, "end");
 	}
 
 
-	public CheckSize startValid(int start)
+	/**
+	 * Checks that the provided start and end values of range [start,end) of this size:
+	 * 0 &lt;= start &lt;= end &lt; size,
+	 * @param start start of the range, inclusive
+	 * @param end end of the range, inclusive
+	 * @return this
+	 */
+	public CheckSize rangeValid(long start, long end)
 	{
-		return startValid(start, "start");
+		return rangeValid(start, "start", end, "end");
 	}
 
 
-	public CheckSize startValid(int start, String what)
+	/**
+	 * Checks that the provided start and end values of range [start,end) of this size:
+	 * 0 &lt;= start &lt;= end &lt; size,
+	 * @param start start of the range, inclusive
+	 * @param startWhat describes start
+	 * @param end end of the range, inclusive
+	 * @param endWhat describes end
+	 * @return this
+	 */
+	public CheckSize rangeValid(long start, String startWhat, long end, String endWhat)
 	{
-		if (start < 0 || start >= value_)
-			throw failContains(what, start, "<");
-		return this;
-	}
-
-
-	public CheckSize startEndValid(int start, int end)
-	{
-		startValid(start);
-		endValid(end);
-		if (start > end)
-			throw new IllegalArgumentException("start is " + start + ", expected to be >= 0 and < " + end);
+		endValid(end, endWhat);
+		if (start < 0 || start > end)
+			throw new IllegalArgumentException(normWhat(startWhat) + " is " + start + ", expected to be >= 0 and <= " + end);
 		return this;
 	}
 
