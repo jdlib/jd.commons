@@ -95,7 +95,7 @@ public class ArgumentsTest
 	public void testIncludes(@TempDir File dir) throws Exception
 	{
 		File includeFile = new File(dir, "inc.txt");
-		Chars.fromString(" -i1 -i2 \r\n -i3 ") // check that arg file lines are trimmed
+		Chars.fromString(" -i1 -i2 \r\n #bla\r\n-i3 ") // check that arg file lines are trimmed
 			.write().asUtf8().to(includeFile);
 		String includeArg = '@' + includeFile.toString();
 

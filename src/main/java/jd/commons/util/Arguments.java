@@ -120,10 +120,14 @@ public class Arguments
 		List<String> lines = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
 		for (String line : lines)
 		{
-			if (!Utils.isBlank(line) && !line.startsWith("#"))
+			if (!Utils.isBlank(line))
 			{
-				String[] args = line.trim().split("\\s+");
-				Collections.addAll(result, args);
+				line = line.trim();
+				if (!line.startsWith("#"))
+				{
+					String[] args = line.trim().split("\\s+");
+					Collections.addAll(result, args);
+				}
 			}
 		}
 		return result;
