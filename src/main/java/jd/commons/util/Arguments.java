@@ -17,6 +17,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -86,30 +87,29 @@ public class Arguments
 	public Arguments resolveIncludes(String prefix) throws IOException
 	{
 		Check.notNull(prefix, "prefix");
-		resolveIncludes(prefix, new HashSet<>());
+		List<String> resolved = new ArrayList<>();
+		expandIncludes(prefix, args_, resolved, new HashSet<>());
+		args_.clear();
+		args_.addAll(resolved);
 		return this;
 	}
 
 
-	private void resolveIncludes(String prefix, Set<File> seen) throws IOException
+	private void expandIncludes(String prefix, List<String> argsIn, List<String> argsOut, Set<Path> stack) throws IOException
 	{
-		int i = 0;
-		while (i < args_.size())
+		for (String arg : argsIn)
 		{
-			String arg = args_.get(i);
 			if (!arg.startsWith(prefix))
-				i++;
-			else
 			{
-				File file = new File(arg.substring(prefix.length())).getAbsoluteFile();
-				if (seen.contains(file))
-					throw new IllegalArgumentException("circular inclusion of file " + file);
-				seen.add(file);
-
-				List<String> includeArgs = readIncludeArgs(file);
-				args_.remove(i);
-				args_.addAll(i, includeArgs);
+				argsOut.add(arg);
+				continue;
 			}
+			File file = new File(arg.substring(prefix.length())).getAbsoluteFile();
+			Path key = file.toPath().normalize();
+			if (!stack.add(key))
+				throw new IllegalArgumentException("circular inclusion of file " + file);
+			expandIncludes(prefix, readIncludeArgs(file), argsOut, stack);
+			stack.remove(key);
 		}
 	}
 

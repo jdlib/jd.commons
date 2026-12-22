@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import jd.commons.io.FilePath;
 import deepdive.function.CheckedRunnable;
 
 
@@ -115,6 +116,24 @@ public class ArgumentsTest
 			.isA(IllegalArgumentException.class)
 			.message("circular inclusion of file " + includeFile);
 	}
+
+
+	@Test
+	public void testIncludesRepeated(@TempDir File dir) throws Exception
+	{
+		FilePath inctxt = FilePath.of(dir).resolve("inc.txt").toAbsolutePath();
+		inctxt.write().asUtf8().string("a b");
+		String argfile = '@' + inctxt.toString();
+
+		Arguments args = new Arguments(argfile, "c", argfile).resolveIncludes();
+		expectEqual("a", args.next().value());
+		expectEqual("b", args.next().value());
+		expectEqual("c", args.next().value());
+		expectEqual("a", args.next().value());
+		expectEqual("b", args.next().value());
+		expectFalse(args.hasMore());
+	}
+
 
 
 	@Test
