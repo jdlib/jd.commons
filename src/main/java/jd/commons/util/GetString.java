@@ -592,6 +592,8 @@ public interface GetString
 			{
 				sb.append('"');
 				int len = Math.min(value.length(), 50);
+				if (len < value.length() && Character.isHighSurrogate(value.charAt(len - 1)))
+					len--;
 				for (int i=0; i<len; i++)
 				{
 					char c = value.charAt(i);
@@ -604,7 +606,12 @@ public interface GetString
 						case '\t':	sb.append("\\t"); break;
 						case '\\':	sb.append("\\\\"); break;
 						case '"':	sb.append("\\\""); break;
-						default:	sb.append(c); break;
+						default:
+							if (c < 0x20 || c == 0x7f)
+								sb.append("\\u").append(Integer.toHexString(0x10000 | c).substring(1));
+							else
+								sb.append(c);
+							break;
 					}
 				}
 				sb.append('"');
