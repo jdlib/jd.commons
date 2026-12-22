@@ -214,16 +214,16 @@ public class Slice
 			// backward
 			upper	= Math.min(Math.max(start, -1), srcLen - 1);
 			lower 	= Math.min(Math.max(end, -1), srcLen - 1);
-			destLen = lower < upper ? ceil(upper - lower, -step) : 0;
+			destLen = lower < upper ? ceil(upper - lower, -(long)step) : 0;
 		}
 
 		return destLen > 0 ? new Indexes(lower, upper, step, destLen) : Indexes.EMPTY;
 	}
 
 
-	private static int ceil(int nominator, int denominator)
+	private static int ceil(long nominator, long denominator)
 	{
-		return (int)Math.ceil(nominator / (double)denominator);
+		return (int)((nominator + denominator - 1) / denominator); // both > 0, denominator <= 2^31
 	}
 
 

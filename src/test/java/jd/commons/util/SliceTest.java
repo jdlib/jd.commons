@@ -47,6 +47,9 @@ public class SliceTest
 
 		Slice zero = Slice.builder().step(0).build();
 		expectIndexes(zero.indexes(10));
+
+		Slice minValue = Slice.builder().step(Integer.MIN_VALUE).build();
+		expectIndexes(minValue.indexes(3), 2);
 	}
 
 
