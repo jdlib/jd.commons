@@ -83,10 +83,10 @@ public final class CheckSize extends CheckLong
 
 
 	/**
-	 * Checks that the provided start and end values of range [start,end) of this size:
-	 * 0 &lt;= start &lt;= end &lt; size,
+	 * Checks that [start,end) is a valid range of this size,  i.e.
+	 * {@code &lt;= start &lt;= end &lt;= size},
 	 * @param start start of the range, inclusive
-	 * @param end end of the range, inclusive
+	 * @param end end of the range, exclusive
 	 * @return this
 	 */
 	public CheckSize rangeValid(long start, long end)
@@ -96,11 +96,11 @@ public final class CheckSize extends CheckLong
 
 
 	/**
-	 * Checks that the provided start and end values of range [start,end) of this size:
-	 * 0 &lt;= start &lt;= end &lt; size,
+	 * Checks that [start,end) is a valid range of this size,  i.e.
+	 * {@code &lt;= start &lt;= end &lt;= size},
 	 * @param start start of the range, inclusive
 	 * @param startWhat describes start
-	 * @param end end of the range, inclusive
+	 * @param end end of the range, exclusive
 	 * @param endWhat describes end
 	 * @return this
 	 */
