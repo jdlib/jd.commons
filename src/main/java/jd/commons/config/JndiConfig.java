@@ -17,6 +17,7 @@ import java.util.stream.Stream;
 import javax.naming.Context;
 import javax.naming.NameNotFoundException;
 import javax.naming.NamingException;
+import javax.naming.NoInitialContextException;
 import jd.commons.check.Check;
 
 
@@ -26,6 +27,14 @@ import jd.commons.check.Check;
  * It never {@link Context#close() closes} its Context, so in case this is needed
  * the owner of the JndiConfig must control the lifecycle of the Context and close
  * by own means.
+ * <p>
+ * Note:
+ * <ul>
+ * <li>{@link #keys()} always returns an empty Stream
+ * <li>When accessing a value bound to a key, JndiConfig catches {@link NameNotFoundException}
+ * 		and {@link NoInitialContextException} and returns null
+ * <li>Context  is not thread-safe. JndiConfig synchronizes lookup on the context object.
+ * </ul>
  */
 // about prefixing:
 // when JndiConfig#prefixed is called, JndiConfig could switch to Context bound to the prefix
@@ -89,10 +98,13 @@ public class JndiConfig extends Config
 	{
 		try
 		{
-			Object value = context_.lookup(key);
-			return value != null ? value.toString() : null;
+			synchronized(context_)
+			{
+				Object value = context_.lookup(key);
+				return value != null ? value.toString() : null;
+			}
 		}
-		catch (NameNotFoundException e)
+		catch (NameNotFoundException | NoInitialContextException e)
 		{
 			return null;
 		}
