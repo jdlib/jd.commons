@@ -35,7 +35,7 @@ Resource.of("dir/file.txt")   NO leading slash (ClassLoader-relative, loader = j
 Throws IllegalArgumentException for EVERYTHING, including null (not NPE). 2nd arg is the NAME, not a message.
 Check.notNull(x,"x") | notEmpty(s|coll|map|array,"s") | notBlank(s,"s") | isTrue(cond,"cond desc") | isA(o,Type.class,"o")
 Check.value(n,"n").greater(0).lessEq(10).get()   (int/long/double; positive()/finite()/notNaN() only for double)
-Check.size(coll,"c").greater(0).indexValid(i, "i") | .rangeValid(start,end) (end exclsuive) | Check.elems(list,"l").notEmpty().noneNull()
+Check.size(coll,"c").greater(0).indexValid(i, "i") | .rangeValid(start,end) (end exclusive) | Check.elems(list,"l").notEmpty().noneNull()
 Check.path(p,"p").exists().isFile() | Check.file(f,"f").isDir()
 Messages contain values: don't run value-printing checks on personal data.
 
