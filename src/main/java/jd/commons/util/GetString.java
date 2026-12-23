@@ -311,7 +311,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value as Enum or null if the value is null.
+	 * @return the value as Enum or null if the value is null or empty.
 	 * @param enumClass the class of the expected Enum
 	 * @param<E> the enum type
 	 * @throws IllegalArgumentException if the value can't be converted to the Enum
