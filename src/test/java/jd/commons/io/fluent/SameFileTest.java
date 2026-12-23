@@ -30,12 +30,14 @@ public class SameFileTest
 		expectRejected(p, () -> Bytes.from(p).write().to(p));
 		expectRejected(p, () -> Bytes.from(f).write().to(f));
 		expectRejected(p, () -> Bytes.from(p).write().to(p, StandardOpenOption.APPEND));
+		expectRejected(p, () -> Bytes.from(p).write().to(Bytes.to(p).wrap(o -> o)));
 		expectRejected(p, () -> Bytes.from(p).write().countBytes().to(p));
 		expectRejected(p, () -> Bytes.from(p).write().wrap(o -> o).to(p));
 		expectRejected(p, () -> Bytes.from(p).wrap(i -> i).write().to(p));
 		expectRejected(p, () -> Bytes.from(f).wrap(i -> i).write().to(f));
 		expectRejected(p, () -> Bytes.from(p).asUtf8().write().asUtf8().to(p));
 		expectRejected(p, () -> Bytes.from(f).asUtf8().write().asUtf8().to(f));
+		expectRejected(p, () -> Bytes.from(p).asUtf8().write().wrap(w -> w).asUtf8().to(p));
 		expectRejected(p, () -> Bytes.from(p).asUtf8().wrap(r -> r).write().countChars().asUtf8().to(p));
 		expectRejected(p, () -> Bytes.from(f.toURI()).write().to(p));
 	}

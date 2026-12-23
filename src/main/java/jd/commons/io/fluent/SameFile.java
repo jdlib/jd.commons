@@ -3,7 +3,9 @@ package jd.commons.io.fluent;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.Reader;
+import java.io.Writer;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -45,17 +47,103 @@ class SameFile
 	 * Keeps the path of a file based source when it is wrapped or decoded:
 	 * the derived source still reads the same file.
 	 */
-	static ByteSource keepPath(Object origin, ByteSource derived)
+	static ByteSource keepPath(Object origin, ByteSource source)
 	{
 		Path path = pathOf(origin);
-		return path == null ? derived : new PathByteView(path, derived);
+		if (path == null)
+			return source;
+
+		final class View implements ByteSource, PathSupplier
+		{
+			@Override
+			public Path getPath()
+			{
+				return path;
+			}
+
+			@Override
+			public InputStream getInputStream() throws IOException
+			{
+				return source.getInputStream();
+			}
+		}
+		return new View();
 	}
 
 
-	static CharSource keepPath(Object origin, CharSource derived)
+	/**
+	 * Keeps the path of a file based target when it is wrapped or decoded:
+	 * the derived source still reads the same file.
+	 */
+	static ByteTarget keepPath(Object origin, ByteTarget derived)
 	{
 		Path path = pathOf(origin);
-		return path == null ? derived : new PathCharView(path, derived);
+		if (path == null)
+			return derived;
+
+		final class View implements ByteTarget, PathSupplier
+		{
+			@Override
+			public Path getPath()
+			{
+				return path;
+			}
+
+			@Override
+			public OutputStream getOutputStream() throws IOException
+			{
+				return derived.getOutputStream();
+			}
+		}
+		return new View();
+	}
+
+
+	static CharSource keepPath(Object origin, CharSource source)
+	{
+		Path path = pathOf(origin);
+		if (path == null)
+			return source;
+
+		final class View implements CharSource, PathSupplier
+		{
+			@Override
+			public Path getPath()
+			{
+				return path;
+			}
+
+			@Override
+			public Reader getReader() throws IOException
+			{
+				return source.getReader();
+			}
+		}
+		return new View();
+	}
+
+
+	static CharTarget keepPath(Object origin, CharTarget target)
+	{
+		Path path = pathOf(origin);
+		if (path == null)
+			return target;
+
+		final class View implements CharTarget, PathSupplier
+		{
+			@Override
+			public Path getPath()
+			{
+				return path;
+			}
+
+			@Override
+			public Writer getWriter() throws IOException
+			{
+				return target.getWriter();
+			}
+		}
+		return new View();
 	}
 
 
@@ -75,61 +163,5 @@ class SameFile
 	private static Path pathOf(Object o)
 	{
 		return o instanceof PathSupplier ? ((PathSupplier)o).getPath() : null;
-	}
-
-
-	private static final class PathByteView implements ByteSource, PathSupplier
-	{
-		private final Path path_;
-		private final ByteSource source_;
-
-
-		PathByteView(Path path, ByteSource source)
-		{
-			path_	= path;
-			source_	= source;
-		}
-
-
-		@Override
-		public Path getPath()
-		{
-			return path_;
-		}
-
-
-		@Override
-		public InputStream getInputStream() throws IOException
-		{
-			return source_.getInputStream();
-		}
-	}
-
-
-	private static final class PathCharView implements CharSource, PathSupplier
-	{
-		private final Path path_;
-		private final CharSource source_;
-
-
-		PathCharView(Path path, CharSource source)
-		{
-			path_	= path;
-			source_	= source;
-		}
-
-
-		@Override
-		public Path getPath()
-		{
-			return path_;
-		}
-
-
-		@Override
-		public Reader getReader() throws IOException
-		{
-			return source_.getReader();
-		}
 	}
 }

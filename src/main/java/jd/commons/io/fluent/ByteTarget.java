@@ -71,7 +71,7 @@ public interface ByteTarget extends AsCharset<CharTarget>
 	public default CharTarget as(Charset charset)
 	{
 		Check.notNull(charset, "charset");
-		return () -> new OutputStreamWriter(getOutputStream(), charset);
+		return SameFile.keepPath(this, () -> new OutputStreamWriter(getOutputStream(), charset));
 	}
 
 
@@ -83,6 +83,6 @@ public interface ByteTarget extends AsCharset<CharTarget>
 	public default ByteTarget wrap(Function<OutputStream,? extends OutputStream> wrapper)
 	{
 		Check.notNull(wrapper, "wrapper");
-		return () -> IOHelper.wrapOrClose(getOutputStream(), wrapper);
+		return SameFile.keepPath(this, () -> IOHelper.wrapOrClose(getOutputStream(), wrapper));
 	}
 }
