@@ -29,18 +29,6 @@ class ConcatConfig extends Config
 	}
 
 
-	@Override
-	protected boolean containsInternal(String key)
-	{
-		for (Config c : configs_)
-		{
-			if (c.containsInternal(key))
-				return true;
-		}
-		return false;
-	}
-
-
 	@Override protected String getInternal(String key)
 	{
 		for (Config c : configs_)

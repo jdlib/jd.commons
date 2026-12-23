@@ -14,6 +14,7 @@ package jd.commons.config;
 
 
 import java.util.function.Function;
+import java.util.stream.Stream;
 import jd.commons.check.Check;
 import jd.commons.util.Utils;
 
@@ -40,19 +41,19 @@ public class TranslateConfig extends ProxyConfig
 
 
 	@Override
-	protected boolean containsInternal(String key)
-	{
-		return getInternal(key) != null;
-	}
-
-
-	@Override
 	protected String getInternal(String key)
 	{
 		String s = wrapped_.getInternal(key);
 		if (s != null)
 			s = norm_.apply(s);
 		return s;
+	}
+
+
+	@Override
+	public Stream<String> keys()
+	{
+		return wrapped_.keys().filter(this::contains);
 	}
 
 

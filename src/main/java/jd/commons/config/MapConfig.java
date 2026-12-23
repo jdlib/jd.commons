@@ -69,14 +69,6 @@ public class MapConfig extends Config
 
 
 	@Override
-	protected boolean containsInternal(String key)
-	{
-		// do not use map_.containsKey(String) since it can return true even if the value is null
-		return map_.get(key) != null;
-	}
-
-
-	@Override
 	protected String getInternal(String key)
 	{
 		return map_.get(key);

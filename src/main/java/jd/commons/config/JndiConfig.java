@@ -87,13 +87,6 @@ public class JndiConfig extends Config
 
 
 	@Override
-	protected boolean containsInternal(String key)
-	{
-		return getInternal(key) != null;
-	}
-
-
-	@Override
 	protected String getInternal(String key)
 	{
 		try

@@ -101,10 +101,13 @@ public abstract class Config
 
 	/**
 	 * @return if the config contains a non-null value for the key.
+	 * The default implementation returns {@code getInternal(key) != null}
 	 * @param key a non-null key
 	 */
-	protected abstract boolean containsInternal(String key);
-
+	protected boolean containsInternal(String key)
+	{
+		return getInternal(key) != null;
+	}
 
 	/**
 	 * Returns a SetString builder which allows you to set the value

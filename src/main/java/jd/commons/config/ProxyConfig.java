@@ -32,13 +32,6 @@ public abstract class ProxyConfig extends Config
 
 
 	@Override
-	protected boolean containsInternal(String key)
-	{
-		return wrapped_.containsInternal(key);
-	}
-
-
-	@Override
 	protected String getInternal(String key)
 	{
 		return wrapped_.getInternal(key);

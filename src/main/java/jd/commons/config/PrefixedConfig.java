@@ -90,13 +90,6 @@ class PrefixedConfig extends ProxyConfig
 
 
 	@Override
-	protected boolean containsInternal(String key)
-	{
-		return wrapped_.containsInternal(fullKey(key));
-	}
-
-
-	@Override
 	public Stream<String> keys()
 	{
 		int len = prefix_.length();

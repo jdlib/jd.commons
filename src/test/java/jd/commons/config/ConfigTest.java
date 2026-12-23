@@ -293,13 +293,14 @@ public class ConfigTest
 	@Test
 	public void testTranslateConfig()
 	{
-		ConfigActual.of(TranslateConfig.norm(new MapConfig(Map.of("a", "1 "))))
+		ConfigActual.of(TranslateConfig.norm(new MapConfig(Map.of("a", "1 ", "b", " "))))
 			.get("a", "1")
 			.get("b", null)
 			.get("c", null)
 			.immutable(false)
 			.contains("a", true)
 			.contains("b", false)
+			.keys("a")
 			.toString("Config[translate->map]");
 	}
 }

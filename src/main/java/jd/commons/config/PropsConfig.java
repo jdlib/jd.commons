@@ -71,18 +71,6 @@ public class PropsConfig extends Config
 	}
 
 
-	@Override
-	protected boolean containsInternal(String key)
-	{
-		// Config.contains must check if the config contains a non-null value for a key
-		// Do not use Properties.containsKey for this check:
-		// - it only checks if the backing map contains the key, the value still can be be null
-		// - it does not take default properties into account
-		// therefore use props_.getProperty(key) for the check
-		return getInternal(key) != null;
-	}
-
-
 	/**
 	 * @return the underlying Properties.
 	 */
