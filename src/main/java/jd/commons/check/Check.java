@@ -624,6 +624,8 @@ public abstract class Check
 
 	/**
 	 * Returns a CheckSize object which allows to check the Path size.
+	 * Note that {@link Files#size(Path)} is used to determine path size
+	 * which follows links.
 	 * @param arg a Path
 	 * @param what describes the argument
 	 * @return the CheckSize object

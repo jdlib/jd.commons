@@ -104,7 +104,9 @@ public final class CheckPath
 
 
 	/**
-	 * @return a CheckSize object to check the path size.
+	 * Returns a CheckSize object to check the path size.
+	 * Note that {@link Files#size(Path)} is used to determine path size
+	 * which follows links and ignores the options of this CheckPath object.
 	 */
 	public CheckSize size()
 	{

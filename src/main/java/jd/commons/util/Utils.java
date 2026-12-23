@@ -473,7 +473,7 @@ public interface Utils
 
 
 	/**
-	 * Converts the number to a string and pads it on the start with a '0' character until the it reaches the requested length.
+	 * Converts the number to a string and pads it on the start with a '0' character until it reaches the requested length.
 	 * For a negative number the zeros are added after the minus sign.
 	 * @param n a number
 	 * @param newlen the requested minimal length of the resulting string
@@ -486,7 +486,7 @@ public interface Utils
 
 
 	/**
-	 * Converts the number to a string and pads it on the start with the fill character until the it reaches the requested length.
+	 * Converts the number to a string and pads it on the start with the fill character until it reaches the requested length.
 	 * If the fill character is '0' a negative number the zeros are added after the minus sign ({@code "-005"}),
 	 * otherwise before it ({code "  -5"}).
 	 * @param n a number
