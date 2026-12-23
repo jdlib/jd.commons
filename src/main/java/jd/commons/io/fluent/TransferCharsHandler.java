@@ -39,16 +39,6 @@ class TransferCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>
 	}
 
 
-	/**
-	 * @return null
-	 */
-	@Override
-	public IOHandler<?,?,?,?> getInner()
-	{
-		return null;
-	}
-
-
 	@Override
 	public Void runSupplier(CharTarget target) throws IOException
 	{

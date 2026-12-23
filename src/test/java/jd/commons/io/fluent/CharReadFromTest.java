@@ -26,13 +26,8 @@ import jd.commons.util.function.UncheckedException;
 
 public class CharReadFromTest
 {
-	private static final IOHandler<CharSource,Reader,String,Exception> HANDLER = new IOHandler<>() {
-		@Override
-		public IOHandler<?,?,?,?> getInner()
-		{
-			return null;
-		}
-
+	private static final IOHandler<CharSource,Reader,String,Exception> HANDLER = new IOHandler<>()
+	{
 		@Override
 		public String runSupplier(CharSource arg) throws Exception
 		{

@@ -148,12 +148,6 @@ public class PropsConfig extends Config
 		private Charset charset_;
 
 		@Override
-		public IOHandler<?,?,?,?> getInner()
-		{
-			return null;
-		}
-
-		@Override
 		public PropsConfig runSupplier(ByteSource source) throws IOException
 		{
 			checkValid();
@@ -254,13 +248,6 @@ public class PropsConfig extends Config
 	{
 		private String comment_;
 		private Charset xmlCharset_;
-
-
-		@Override
-		public IOHandler<?,?,?,?> getInner()
-		{
-			return null;
-		}
 
 		@Override
 		public Void runSupplier(ByteTarget target) throws IOException

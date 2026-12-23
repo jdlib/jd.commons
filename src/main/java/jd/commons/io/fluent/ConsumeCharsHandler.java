@@ -31,13 +31,6 @@ class ConsumeCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>
 
 
 	@Override
-	public IOHandler<?,?,?,?> getInner()
-	{
-		return null;
-	}
-
-
-	@Override
 	public Void runSupplier(CharTarget target) throws IOException
 	{
 		try (Writer out = target.getWriter())

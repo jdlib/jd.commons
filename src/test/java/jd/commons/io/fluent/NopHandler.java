@@ -19,13 +19,6 @@ import java.io.Closeable;
 public class NopHandler<AS,AD extends Closeable> extends IOHandler<AS,AD,Void,RuntimeException>
 {
 	@Override
-	public IOHandler<?,?,?,?> getInner()
-	{
-		return null;
-	}
-
-
-	@Override
 	public Void runSupplier(AS arg)
 	{
 		// does nothing
@@ -39,5 +32,4 @@ public class NopHandler<AS,AD extends Closeable> extends IOHandler<AS,AD,Void,Ru
 		// does nothing
 		return null;
 	}
-
 }

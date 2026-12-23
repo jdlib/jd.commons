@@ -39,16 +39,6 @@ class TransferBytesHandler extends IOHandler<ByteTarget,OutputStream,Void,IOExce
 	}
 
 
-	/**
-	 * @return null
-	 */
-	@Override
-	public IOHandler<?,?,?,?> getInner()
-	{
-		return null;
-	}
-
-
 	@Override
 	public Void runSupplier(ByteTarget target) throws IOException
 	{
