@@ -169,7 +169,17 @@ public interface ByteFrom<R,E extends Exception>
 	public default R from(URI uri) throws E
 	{
 		Check.notNull(uri, "uri");
-		return from(() -> uri.toURL().openStream());
+		try
+		{
+			// try to turn into a Path which is preferred
+			// since  we can detect writing a Path into the same Path
+			Path path = Path.of(uri);
+			return from(path);
+		}
+		catch (RuntimeException e)
+		{
+			return from(() -> uri.toURL().openStream());
+		}
 	}
 
 

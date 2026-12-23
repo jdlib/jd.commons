@@ -37,6 +37,7 @@ public class SameFileTest
 		expectRejected(p, () -> Bytes.from(p).asUtf8().write().asUtf8().to(p));
 		expectRejected(p, () -> Bytes.from(f).asUtf8().write().asUtf8().to(f));
 		expectRejected(p, () -> Bytes.from(p).asUtf8().wrap(r -> r).write().countChars().asUtf8().to(p));
+		expectRejected(p, () -> Bytes.from(f.toURI()).write().to(p));
 	}
 
 
