@@ -73,9 +73,9 @@ public interface XBiPredicate<T, U, E extends Exception>
 
 
 	/**
-	 * Turns a XBiPredicate into a unchecked BiPredicate. Any exception thrown by the original predicate is converted
+	 * Turns an XBiPredicate into an unchecked BiPredicate. Any exception thrown by the original predicate is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
-	 * @param predicate a XBiPredicate
+	 * @param predicate an XBiPredicate
 	 * @return the unchecked predicate
 	 */
 	static <T,U> BiPredicate<T, U> unchecked(XBiPredicate<T, U, ?> predicate)

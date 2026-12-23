@@ -308,7 +308,7 @@ public class Arguments
 
 
 	/**
-	 * @return a IllegalArgumentException created from the parameters.
+	 * @return an IllegalArgumentException created from the parameters.
 	 * @param what describes the argument
 	 * @param msg an error message
 	 * @param cause an error cause

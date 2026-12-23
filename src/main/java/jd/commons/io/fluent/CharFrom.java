@@ -21,7 +21,7 @@ import jd.commons.util.function.XSupplier;
 
 
 /**
- * CharFrom allows to specify a source for character input.
+ * CharFrom allows you to specify a source for character input.
  * <ul>
  * <li>Directly specify a {@link #from(Reader) Reader}
  * <li>Directly specify a {@link #from(CharSource) CharSource}
@@ -86,7 +86,7 @@ public interface CharFrom<R,E extends Exception>
 	/**
 	 * Creates a CharSource which throws the exception when a Reader is requested.
 	 * @param e either an exception (which is turned into a RuntimeException or IOException),
-	 * 		or any other objects which is used as message for a IOException.
+	 * 		or any other objects which is used as message for an IOException.
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */

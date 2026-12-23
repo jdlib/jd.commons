@@ -24,7 +24,7 @@ public final class CheckInt extends CheckHelper
 
 	/**
 	 * Creates a new CheckInt class
-	 * @param value a int value
+	 * @param value an int value
 	 * @param what describes the value
 	 */
 	CheckInt(int value, String what)

@@ -34,7 +34,7 @@ public interface XSupplier<T,E extends Exception>
 
 
 	/**
-	 * Turns a XSupplier into a unchecked Supplier. Any exception thrown by the original supplier is converted
+	 * Turns an XSupplier into an unchecked Supplier. Any exception thrown by the original supplier is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
 	 * @param supplier a supplier
 	 * @return the unchecked supplier

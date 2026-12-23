@@ -24,9 +24,9 @@ import jd.commons.util.SetString;
  * Config represents a map like structure of String key/value pairs.
  * Additionally Config provides extended validation and type support when setting or getting a value:
  * <ul>
- * <li>{@link #get(String)} returns a {@link GetString} builder which allows to validate and convert the value stored for
+ * <li>{@link #get(String)} returns a {@link GetString} builder to validate and convert the value stored for
  * 		a key.
- * <li>{@link #set(String)} returns a {@link SetString} builder which allows to pass non-string values and converts them to a String.
+ * <li>{@link #set(String)} returns a {@link SetString} builder to pass non-string values and converts them to a String.
  * </ul>
  * <p>
  * Config implementations exists for several sources (Properties, Maps, JNDI context).<br>
@@ -192,7 +192,7 @@ public abstract class Config
 
 
 	/**
-	 * @return a immutable Config wrapping this Config.
+	 * @return an immutable Config wrapping this Config.
 	 */
 	@CheckReturnValue
 	public Config immutable()

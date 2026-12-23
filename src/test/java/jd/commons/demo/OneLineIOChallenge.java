@@ -105,7 +105,8 @@ public class OneLineIOChallenge
 
 
 	/**
-	 * Given a java.io.Reader and a java.io.File, write the Reader content as UTF-8 bytes to the file, catch and log any exception thrown to a SLF4J logger.
+	 * Given a java.io.Reader and a java.io.File, write the Reader content as UTF-8 bytes to the file, catch and
+	 * log any exception thrown to an SLF4J logger.
 	 */
 	public void challenge9(java.io.Reader reader, java.io.File file, Logger log)
 	{

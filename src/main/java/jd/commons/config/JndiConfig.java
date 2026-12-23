@@ -26,7 +26,7 @@ import jd.commons.check.Check;
  * By design it is immutable i.e. does not allow to modify the JNDI context.<br>
  * It never {@link Context#close() closes} its Context, so in case this is needed
  * the owner of the JndiConfig must control the lifecycle of the Context and close
- * by own means.
+ * it yourself.
  * <p>
  * Note:
  * <ul>

@@ -59,9 +59,9 @@ public interface XBiFunction<T, U, R, E extends Exception>
 
 
 	/**
-	 * Turns a XBiFunction into a unchecked BiFunction. Any exception thrown by the original function is converted
+	 * Turns an XBiFunction into an unchecked BiFunction. Any exception thrown by the original function is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
-	 * @param fn a XBiFunction
+	 * @param fn an XBiFunction
 	 * @return the unchecked function
 	 */
 	static <T,U,R> BiFunction<T, U, R> unchecked(XBiFunction<T, U, R, ?> fn)

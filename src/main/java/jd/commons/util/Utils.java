@@ -171,7 +171,7 @@ public interface Utils
 
 
 	/**
-	 * Translates a Enum name into an Enum object.
+	 * Translates an Enum name into an Enum object.
 	 * If the Enum name is null or not defined, then the default value is returned. This helps
 	 * to avoid the IllegalArgumentException thrown by Enum.valueOf
 	 * @param enumClass the enum class
@@ -196,7 +196,7 @@ public interface Utils
 
 
 	/**
-	 * Translates a Enum name into an Enum object.
+	 * Translates an Enum name into an Enum object.
 	 * If the Enum name is null or not defined, then null is returned.
 	 * @param enumClass the enum class
 	 * @param name the name of an enum entry
@@ -549,7 +549,7 @@ public interface Utils
 
 
 	/**
-	 * @return a string which starts with an lower case character. If the string is empty
+	 * @return a string which starts with a lower case character. If the string is empty
 	 * 		or null it is simply returned.
 	 * @param s a String
 	 */

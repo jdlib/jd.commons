@@ -19,7 +19,7 @@ import jd.commons.util.function.UncheckedException;
 
 
 /**
- * An IOHandler which uses a ErrorFunction to catch and handle all thrown exceptions
+ * An IOHandler which uses an ErrorFunction to catch and handle all thrown exceptions
  * of an inner IOHandler.
  * Depending on the error function it rethrows any caught exception or swallows the exception
  * and returns it as result.

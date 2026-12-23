@@ -58,9 +58,9 @@ public interface XBiConsumer<T, U, E extends Exception>
 
 
 	/**
-	 * Turns a XBiConsumer into a unchecked BiConsumer. Any exception thrown by the original consumer is converted
+	 * Turns an XBiConsumer into an unchecked BiConsumer. Any exception thrown by the original consumer is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
-	 * @param consumer a XBiConsumer
+	 * @param consumer an XBiConsumer
 	 * @return the unchecked consumer
 	 */
 	static <T,U> BiConsumer<T, U> unchecked(XBiConsumer<T,U,?> consumer)

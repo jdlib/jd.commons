@@ -27,7 +27,7 @@ import jd.commons.check.Check;
 public interface XPredicate<T,E extends Exception>
 {
 	/**
-	 * @return a XPredicate that always returns true.
+	 * @return an XPredicate that always returns true.
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T,E extends Exception> XPredicate<T,E> TRUE()
@@ -37,7 +37,7 @@ public interface XPredicate<T,E extends Exception>
 
 
 	/**
-	 * @return a XPredicate that always returns false.
+	 * @return an XPredicate that always returns false.
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T,E extends Exception> XPredicate<T,E> FALSE()
@@ -113,9 +113,9 @@ public interface XPredicate<T,E extends Exception>
 
 
 	/**
-	 * Turns a XPredicate into a unchecked Predicate. Any exception thrown by the original predicate is converted
+	 * Turns an XPredicate into an unchecked Predicate. Any exception thrown by the original predicate is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
-	 * @param predicate a XPredicate
+	 * @param predicate an XPredicate
 	 * @return the unchecked predicate
 	 */
 	static <T> Predicate<T> unchecked(XPredicate<T,?> predicate)

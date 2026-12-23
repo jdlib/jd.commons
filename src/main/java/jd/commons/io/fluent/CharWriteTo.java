@@ -154,9 +154,9 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 
 
 	/**
-	 * Returns new CharWriteTo which converts thrown exceptions to a new type.
+	 * Returns a new CharWriteTo which converts thrown exceptions to a new type.
 	 * @param factory a factory which receives a thrown exception. It must either
-	 * 		throw an own exception of type F or create an exception of type F
+	 * 		throw its own exception of type F or create an exception of type F
 	 * 		(which is then thrown). The second case makes it easy to use
 	 * 		method handles to specify a factory (e.g. {@code IllegalStateException::new}).
 	 * @param <F> an exception type

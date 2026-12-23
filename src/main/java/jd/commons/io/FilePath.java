@@ -91,7 +91,7 @@ import jd.commons.util.function.XFunction;
  * <ul>
  * <li>ease of use of the {@code java.io.File} class
  * <li>features of {@code java.nio.file.Path} class provided as instance methods
- * <li>using builders and fluent APIs to keep a easy to use interface
+ * <li>using builders and fluent APIs to keep an easy to use interface
  * </ul>
  */
 public class FilePath implements Comparable<FilePath>
@@ -231,7 +231,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return a builder object which allows to access the attributes of this path.
+	 * @return a builder object to access the attributes of this path.
 	 * @param options indicating how symbolic links are handled.
 	 * 		By default, if you don't provide any options then symbolic links are followed
 	 * 		and the attributes of the final target of the link are returned.
@@ -247,7 +247,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return a builder object which allows to access the attributes of this path.
+	 * @return a builder object to access the attributes of this path.
 	 * Symbolic links are not followed.
 	 * @see #attributes(LinkOption...)
 	 */
@@ -376,7 +376,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return a Ancestors object which provides access to the ancestors of this path.
+	 * @return an Ancestors object which provides access to the ancestors of this path.
 	 */
 	@CheckReturnValue
 	public Ancestors ancestors()
@@ -407,7 +407,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 		/**
-		 * @return a Ancestors object which also includes the start path itself.
+		 * @return an Ancestors object which also includes the start path itself.
 		 */
 		@CheckReturnValue
 		public Ancestors orSelf()
@@ -417,7 +417,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 		/**
-		 * @return a Ancestors object which orders the ancestors starting from root to nearest.
+		 * @return an Ancestors object which orders the ancestors starting from root to nearest.
 		 */
 		@CheckReturnValue
 		public Ancestors rootToNearest()
@@ -430,7 +430,7 @@ public class FilePath implements Comparable<FilePath>
 		 * Restricts to ancestors which match the filter.
 		 * @param filter the filter. If the filter is null, the filter is reset.
 		 * 		If there is already a filter defined it is added to the existing filter
-		 * @return a Ancestors object based on this object with the given filter applied.
+		 * @return an Ancestors object based on this object with the given filter applied.
 		 */
 		@CheckReturnValue
 		public Ancestors filter(Predicate<FilePath> filter)
@@ -1460,7 +1460,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return a builder which allows to read the content of this file.
+	 * @return a builder to read the content of this file.
 	 */
 	@CheckReturnValue
 	public PathRead read()

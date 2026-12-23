@@ -17,7 +17,7 @@ import java.io.File;
 
 
 /**
- * CheckFile allows to check a File.
+ * CheckFile allows you to check File properties.
  */
 public final class CheckFile
 {

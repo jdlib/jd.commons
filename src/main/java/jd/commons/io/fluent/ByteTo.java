@@ -26,12 +26,12 @@ import jd.commons.util.function.XSupplier;
 
 
 /**
- * ByteTo allows to specify a target for byte output.
+ * ByteTo allows you to specify a target for byte output.
  * <ul>
  * <li>Directly specify a {@link #to(OutputStream) OutputStream}
  * <li>Directly specify a {@link #to(ByteTarget) ByteTarget}
  * <li>Specify IO related objects which
- *     can be turned into a OutputStream or ByteTarget. The default implementations
+ *     can be turned into an OutputStream or ByteTarget. The default implementations
  *     of these methods forward them to {@link #to(OutputStream)} or {@link #to(ByteTarget)}
  * </ul>
  * The return value computed from the Writer or ByteTarget depends on the implementation.
@@ -50,7 +50,7 @@ public interface ByteTo<R,E extends Exception>
 
 
 	/**
-	 * Accepts a OutputStream.
+	 * Accepts an OutputStream.
 	 * The OutputStream will not be closed by subsequent IO operations.
 	 * @param out the OutputStream, not null
 	 * @return the computed result
@@ -85,7 +85,7 @@ public interface ByteTo<R,E extends Exception>
 
 
 	/**
-	 * Creates a ByteTarget that returns an FileOutputStream for the file.
+	 * Creates a ByteTarget that returns a FileOutputStream for the file.
 	 * @param file a file, not null
 	 * @param append true if bytes should be appended, false if not
 	 * @return the computed result
@@ -155,9 +155,9 @@ public interface ByteTo<R,E extends Exception>
 
 
 	/**
-	 * Creates a ByteTarget which throws the exception when a OutputStream is requested.
+	 * Creates a ByteTarget which throws the exception when an OutputStream is requested.
 	 * @param e either an exception (which is turned into a RuntimeException or IOException),
-	 * 		or any other object which is used as message for a IOException.
+	 * 		or any other object which is used as message for an IOException.
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */

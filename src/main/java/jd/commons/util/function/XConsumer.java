@@ -51,9 +51,9 @@ public interface XConsumer<T,E extends Exception>
 
 
 	/**
-	 * Turns a XConsumer into a unchecked Consumer. Any exception thrown by the original consumer is converted
+	 * Turns an XConsumer into an unchecked Consumer. Any exception thrown by the original consumer is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
-	 * @param consumer a XConsumer
+	 * @param consumer an XConsumer
 	 * @return the unchecked consumer
 	 */
 	static <T> Consumer<T> unchecked(XConsumer<T,?> consumer)
@@ -73,7 +73,7 @@ public interface XConsumer<T,E extends Exception>
 
 
 	/**
-	 * Turns this XConsumer into a XFunction which always returns null.
+	 * Turns this XConsumer into an XFunction which always returns null.
 	 * @param <R> the result type of the new XFunction
 	 * @return the function
 	 */

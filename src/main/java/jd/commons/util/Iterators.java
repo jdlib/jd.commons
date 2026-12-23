@@ -97,7 +97,7 @@ public interface Iterators
 
 
 	/**
-	 * @param iterable a Iterable
+	 * @param iterable an Iterable
 	 * @return an immutable iterator for an iterator of the iterable.
 	 * @param <T> the element type
 	 */

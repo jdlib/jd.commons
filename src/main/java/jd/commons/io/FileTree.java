@@ -54,7 +54,7 @@ import jd.commons.util.function.XFunction;
  * <li>only include descendants up to a certain {@link #setMaxDepth(int) directory depth}
  * </ul>
  * <p>
- * FileTree allows to visit or stream the FilePaths contained in the tree,
+ * FileTree allows you to visit or stream the FilePaths contained in the tree,
  * or apply bulk operations like delete, copy to the members of the tree.
  */
 public class FileTree implements Cloneable
@@ -358,7 +358,7 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Allows to copy the FileTree. It returns a FileTarget object to specify the target location
+	 * Allows you to copy the FileTree. It returns a FileTarget object to specify the target location
 	 * and then copies the tree, obying filters, to the new location.
 	 * If the target equals the root or a subfolder inside the root the copy operation
 	 * fails with an IllegalArgumentException.
@@ -450,7 +450,7 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Recursively walks this file tree and deletes the files included in this tree.
-	 * Delete does not support FileVisitOption.FOLLOW_LINKS, if it is set a IllegalStateException is thrown.
+	 * Delete does not support FileVisitOption.FOLLOW_LINKS, if it is set an IllegalStateException is thrown.
 	 * @return the number of deleted files and directories
 	 * @throws IOException if an I/O error occurs
 	 * @throws IllegalStateException if FOLLOW_LINKS is set.

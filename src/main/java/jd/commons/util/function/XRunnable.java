@@ -31,9 +31,9 @@ public interface XRunnable<E extends Exception>
 
 
 	/**
-	 * Turns a XRunnable into a unchecked Runnable. Any exception thrown by the original runnable is converted
+	 * Turns an XRunnable into an unchecked Runnable. Any exception thrown by the original runnable is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
-	 * @param runnable a XRunnable
+	 * @param runnable an XRunnable
 	 * @return the unchecked runnable
 	 */
 	static Runnable unchecked(XRunnable<?> runnable)

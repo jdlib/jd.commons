@@ -250,7 +250,7 @@ public interface Unbox
 
 
 	/**
-	 * Adds the given Numbers to a int sum.
+	 * Adds the given Numbers to an int sum.
 	 * @param numbers Any null item is ignored.
 	 * @return the sum
 	 */

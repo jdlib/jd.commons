@@ -86,7 +86,7 @@
  * MapConfig env = MapConfig.getenv();
  * </code></pre>
  * <h3>JndiConfig</h3>
- * JndiConfig allows to access the values of JNDI context:
+ * JndiConfig allows you to access the values of JNDI context:
  * <pre><code>
  * import javax.naming.Context;
  * import jd.commons.config.JndiConfig;
@@ -129,7 +129,7 @@
  * </code></pre>
  *
  * <h3>Immutable Configs</h3>
- * Config not only allows to get values, but also set or remove a value for a key,
+ * Config not only allows you to get values, but also set or remove a value for a key,
  * or clear all values. Implementations may support or not support modifying a config.
  * To ensure that a given config is immutable you can use
  * <pre><code>

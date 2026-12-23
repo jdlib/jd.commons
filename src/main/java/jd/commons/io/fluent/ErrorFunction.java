@@ -27,7 +27,7 @@ import jd.commons.util.function.XFunction;
  * <li>takes a thrown exception, converts it to an exception of another type and throws that exception.
  * 	   By default IO operations either throw IOException or RuntimeExceptions.
  *     Most operations can be made {@link ByteWriteTo#unchecked() unchecked}, i.e. only runtime
- *     exceptions are thrown, and any checked exception is wrapped into a {@link UncheckedException}.
+ *     exceptions are thrown, and any checked exception is wrapped into an {@link UncheckedException}.
  * <li>silences an exception, i.e. it takes a thrown exception, optionally logs it, and just
  * 		returns the exception as result of the IO operation.
  * </ul>
@@ -39,7 +39,7 @@ import jd.commons.util.function.XFunction;
 public abstract class ErrorFunction<RI,RO,E extends Exception>
 {
 	/**
-	 * Creates a ErrorFunction which optionally forwards the exception to a {@code Consumer}
+	 * Creates an ErrorFunction which optionally forwards the exception to a {@code Consumer}
 	 * (e.g. a logging service) and returns the exception.
 	 * @param log a consumer which gets passed any exception (for instance to log it). Can be null.
 	 * @return the silent ErrorFunction
@@ -51,9 +51,9 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 
 
 	/**
-	 * Creates a ErrorFunction from a factory function which when given a caugth exepction
+	 * Creates an ErrorFunction from a factory function which when given a caugth exepction
 	 * either creates a new exception or itself throws an exception.<br>
-	 * The first case allows to easily specify a ErrorFunction using method lambdas,
+	 * The first case allows you to easily specify an ErrorFunction using method lambdas,
 	 * e.g. {@code ErrorFunction.throwing(SQLException::new)}.
 	 * @param <E> the exception type
 	 * @param factory a factory.
@@ -66,8 +66,8 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 
 
 	/**
-	 * @return a ErrorFunction which takes an exception and rethrows it as {@link UncheckedException}.
-	 * @param<R> allows to cast the returned ErrorFunction
+	 * @return an ErrorFunction which takes an exception and rethrows it as {@link UncheckedException}.
+	 * @param<R> allows you to cast the returned ErrorFunction
 	 */
 	@SuppressWarnings("unchecked")
 	public static <R> ErrorFunction<R,R,RuntimeException> throwUnchecked()
@@ -77,8 +77,8 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 
 
 	/**
-	 * @return a ErrorFunction which takes an exception and rethrows it as unchecked exception or IOException.
-	 * @param<R> allows to cast the returned ErrorFunction
+	 * @return an ErrorFunction which takes an exception and rethrows it as unchecked exception or IOException.
+	 * @param<R> allows you to cast the returned ErrorFunction
 	 */
 	@SuppressWarnings("unchecked")
 	public static <R> ErrorFunction<R,R,IOException> throwUncheckedOrIOE()
@@ -103,9 +103,9 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 
 
 	/**
-	 * @return a ErrorFunction which swallows any exception and always returns null.
+	 * @return an ErrorFunction which swallows any exception and always returns null.
 	 * For testing.
-	 * @param<R> allows to cast the returned ErrorFunction
+	 * @param<R> allows you to cast the returned ErrorFunction
 	 */
 	@SuppressWarnings("unchecked")
 	public static <R> ErrorFunction<R,R,RuntimeException> swallow()

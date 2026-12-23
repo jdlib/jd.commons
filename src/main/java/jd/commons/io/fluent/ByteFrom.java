@@ -32,12 +32,12 @@ import jd.commons.util.function.XSupplier;
 
 
 /**
- * ByteFrom allows to specify a {@link ByteSource} for byte input.
+ * ByteFrom allows you to specify a {@link ByteSource} for byte input.
  * <ul>
  * <li>Directly specify a {@link #from(ByteSource) ByteSource}
  * <li>Directly provide a {@link #from(InputStream) InputStream} to be used as ByteSource
  * <li>Specify IO related objects which
- *     can be turned into a InputStream or ByteSource. The default implementations
+ *     can be turned into an InputStream or ByteSource. The default implementations
  *     of these methods forwards them to {@link #from(ByteSource)}
  * </ul>
  * The return value computed from the InputStream or ByteSource depends on the implementation.
@@ -56,8 +56,8 @@ public interface ByteFrom<R,E extends Exception>
 
 
 	/**
-	 * Accepts a InputStream.
-	 * @param in a InputStream, not null
+	 * Accepts an InputStream.
+	 * @param in an InputStream, not null
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
@@ -212,9 +212,9 @@ public interface ByteFrom<R,E extends Exception>
 
 
 	/**
-	 * Creates a ByteSource which throws the exception when a InputStream is requested.
+	 * Creates a ByteSource which throws the exception when an InputStream is requested.
 	 * @param e either an exception (which is turned into a RuntimeException or IOException),
-	 * 		or any other object which is used as message for a IOException.
+	 * 		or any other object which is used as message for an IOException.
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */

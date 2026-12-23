@@ -61,7 +61,7 @@ public class CharFactory implements
 	 * The closeable flag controls if the Reader can be closed
 	 * in these operations (true) or if should stay open (false).
 	 * @param reader a Reader, not null
-	 * @param keepOpen if true the Reader will be wrapped in a {@link OpenReader}
+	 * @param keepOpen if true the Reader will be wrapped in an {@link OpenReader}
 	 * 		to prevent that it is closed.
 	 * @return the CharSource
 	 */
@@ -141,7 +141,7 @@ public class CharFactory implements
 	/**
 	 * Creates a CharTarget which returns the given Writer.
 	 * @param writer a Writer, not null
-	 * @param keepOpen if true the Writer will be wrapped in a {@link OpenWriter}
+	 * @param keepOpen if true the Writer will be wrapped in an {@link OpenWriter}
 	 * 		to prevent that it is closed
 	 * @return the CharTarget
 	 */

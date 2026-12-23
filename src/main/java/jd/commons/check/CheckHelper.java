@@ -55,7 +55,7 @@ class CheckHelper
 
 
 	/**
-	 * @return a IllegalArgumentException which describes a failed comparison between number values
+	 * @return an IllegalArgumentException which describes a failed comparison between number values
 	 * @param what describes the actual argument
 	 * @param actual the actual value
 	 * @param expected the expected value

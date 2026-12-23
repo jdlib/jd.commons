@@ -42,7 +42,7 @@ class IOSupplier<T> implements XSupplier<T,IOException>
 		}
 		catch (Exception e)
 		{
-			// compiler complains if this goes into an own catch block
+			// compiler complains if this goes into its own catch block
 			if (e instanceof IOException)
 				throw (IOException)e;
 			throw new IOException(e);

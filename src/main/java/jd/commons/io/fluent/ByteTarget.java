@@ -78,7 +78,7 @@ public interface ByteTarget extends AsCharset<CharTarget>
 	/**
 	 * @return a ByteTarget which wraps the OutputStream of this ByteTarget
 	 * 		by another OutputStream.
-	 * @param wrapper takes a OutputStream and wraps by another OutputStream
+	 * @param wrapper takes an OutputStream and wraps by another OutputStream
 	 */
 	public default ByteTarget wrap(Function<OutputStream,? extends OutputStream> wrapper)
 	{

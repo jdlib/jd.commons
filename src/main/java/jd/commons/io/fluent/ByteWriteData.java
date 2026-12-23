@@ -23,7 +23,7 @@ import jd.commons.util.function.XFunction;
 
 
 /**
- * ByteWriteData allows to specify what to write to a {@link ByteTarget}.
+ * ByteWriteData allows you to specify what to write to a {@link ByteTarget}.
  * @param<R> the result type of any write operation
  * @param<E> the exception thrown by any write operation
  */
@@ -59,7 +59,7 @@ public class ByteWriteData<R,E extends Exception>
 
 
 	/**
-	 * Writes the bytes of this ByteWriteData to a OutputStream consumer.
+	 * Writes the bytes of this ByteWriteData to an OutputStream consumer.
 	 * @param consumer a consumer of an OutputStream
 	 * @return the write result
 	 * @throws E thrown if an error occurs

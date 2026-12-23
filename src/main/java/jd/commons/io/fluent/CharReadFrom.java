@@ -22,7 +22,7 @@ import jd.commons.util.function.XFunction;
 
 
 /**
- * CharReadFrom allows to specify a {@link CharSource} for char input
+ * CharReadFrom allows you to specify a {@link CharSource} for char input
  * which is then used to read the content and return a result.
  * @param<R> the type of the computed result
  * @param<E> the exception thrown by CharReadFrom methods
@@ -36,7 +36,7 @@ public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
 
 
 	/**
-	 * Creates new CharReadFrom.
+	 * Creates a new CharReadFrom.
 	 * @param handler the handler
 	 */
 	public CharReadFrom(IOHandler<CharSource,Reader,R,E> handler)
@@ -96,9 +96,9 @@ public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
 
 
 	/**
-	 * Returns new CharReadFrom which converts thrown exceptions to a new type.
+	 * Returns a new CharReadFrom which converts thrown exceptions to a new type.
 	 * @param factory a factory which receives a thrown exception. It must either
-	 * 		throw an own exception of type F or create an exception of type F
+	 * 		throw its own exception of type F or create an exception of type F
 	 * 		(which is then thrown). The second case makes it easy to use
 	 * 		method handles to specify a factory (e.g. {@code IllegalStateException::new}).
 	 * @param <F> an exception type
@@ -112,9 +112,8 @@ public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
 
 
 	/**
-	 * @return a new CharReadFrom which wraps the Reader of this CharReadFrom in another
-	 * 		Reader.
-	 * @param wrapper wraps an Reader
+	 * @return a new CharReadFrom which wraps the Reader of this CharReadFrom in another Reader.
+	 * @param wrapper wraps a Reader
 	 */
 	@CheckReturnValue
 	public CharReadFrom<R,E> wrap(Function<Reader,? extends Reader> wrapper)

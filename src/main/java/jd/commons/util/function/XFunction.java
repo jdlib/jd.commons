@@ -61,8 +61,8 @@ public interface XFunction<T, R, E extends Exception>
 
 
 	/**
-	 * Returns a XFunction. Convinience method to obtain a XFunction from a lambda or method handle.
-	 * @param fn a XFunction.
+	 * Returns an XFunction. Convinience method to obtain an XFunction from a lambda or method handle.
+	 * @param fn an XFunction.
 	 * @param <T> the input type
 	 * @param <R> the result type
 	 * @param <E> the exception type
@@ -75,9 +75,9 @@ public interface XFunction<T, R, E extends Exception>
 
 
 	/**
-	 * Turns a XFunction into a unchecked Function. Any exception thrown by the original function is converted
+	 * Turns an XFunction into an unchecked Function. Any exception thrown by the original function is converted
 	 * to a RuntimeException using {@link UncheckedException#wrap(Exception)}
-	 * @param fn a XFunction
+	 * @param fn an XFunction
 	 * @return the unchecked function
 	 */
 	static <T,R> Function<T, R> unchecked(XFunction<T,R,?> fn)

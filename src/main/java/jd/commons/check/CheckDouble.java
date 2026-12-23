@@ -14,7 +14,7 @@ package jd.commons.check;
 
 
 /**
- * CheckDouble allows to check a double value.
+ * CheckDouble allows you to check a double value.
  */
 public final class CheckDouble extends CheckHelper
 {

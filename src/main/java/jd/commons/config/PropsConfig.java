@@ -18,7 +18,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.stream.Stream;
 import javax.annotation.CheckReturnValue;
@@ -33,9 +32,14 @@ import jd.commons.io.lib.OpenInputStream;
 
 
 /**
- * A Config implementation based on a java.util.Properties object.
- * Properties can have a default property list that contains default values for any keys not
- * found in the primary Properties.
+ * A Config implementation based on a {@link Properties} object.
+ * Properties can have a default properties that contains default values for any keys not
+ * found in the primary Properties and PropsConfig reports keys and values from that
+ * default properties if present.
+ * <p>
+ * {@link #read()} and {@link #write()} support serialization of a PropsConfig using the Properties
+ * serialization mechanism. Default charset is ISO-8859-1 but can be overriden via {@link PropsRead#as(Charset)}
+ * or PropsWrite
  */
 public class PropsConfig extends Config
 {
@@ -62,7 +66,7 @@ public class PropsConfig extends Config
 
 
 	/**
-	 * Creates an Config object based on the given properties.
+	 * Creates a Config object based on the given properties.
 	 * @param properties a properties object. If null a new properties object is created.
 	 */
 	public PropsConfig(Properties properties)
@@ -93,7 +97,7 @@ public class PropsConfig extends Config
 
 
 	/**
-	 * @return a PropsReader builder which allows to specify how and from what source to read the Properties.
+	 * @return a PropsReader builder to specify how and from what source to read the Properties.
 	 */
 	@CheckReturnValue
 	public PropsRead read()
@@ -103,7 +107,7 @@ public class PropsConfig extends Config
 
 
 	/**
-	 * PropsRead allows to define the source where to read the properties from.
+	 * PropsRead allows you to define the source where to read the properties from.
 	 */
 	public static class PropsRead extends ByteReadFrom<PropsConfig,IOException> implements AsCharset<PropsRead>
 	{
@@ -118,7 +122,7 @@ public class PropsConfig extends Config
 		}
 
 		/**
-		 * Instructs the builder to read a XML source.
+		 * Instructs the builder to read an XML source.
 		 * @return this
 		 */
 		public PropsRead xml()
@@ -185,7 +189,7 @@ public class PropsConfig extends Config
 
 
 	/**
-	 * @return a PropsWriter builder which allows to specify how and to write the Properties to.
+	 * @return a PropsWriter builder to specify how and to write the Properties to.
 	 */
 	public PropsWrite write()
 	{
@@ -194,9 +198,9 @@ public class PropsConfig extends Config
 
 
 	/**
-	 * PropsWrite allows to define the target where to write the properties
+	 * PropsWrite allows you to define the target where to write the properties
 	 */
-	public class PropsWrite extends ByteWriteTo<Void,IOException>
+	public class PropsWrite extends ByteWriteTo<Void,IOException> implements AsCharset<PropsWrite>
 	{
 		private PropsWrite()
 		{
@@ -222,23 +226,26 @@ public class PropsConfig extends Config
 
 
 		/**
-		 * Instructs the builder to write as XML using UTF-8.
+		 * Instructs the builder to write as XML.
 		 * @return this
+		 * @see Properties#storeToXML(OutputStream, String)
 		 */
 		public PropsWrite xml()
 		{
-			return xml(StandardCharsets.UTF_8);
+			handler().xml_ = true;
+			return this;
 		}
 
 
 		/**
-		 * Instructs the builder to write as XML using the given charset.
-		 * @param charset a charset, not null
-		 * @return this
+		 * Specifies the charset that is used to write the properties.
+		 * By default this equals ISO-8859-1.
+		 * @param charset a Charset, not null
 		 */
-		public PropsWrite xml(Charset charset)
+		@Override
+		public PropsWrite as(Charset charset)
 		{
-			handler().xmlCharset_ = Check.notNull(charset, "charset");
+			handler().charset_ = Check.notNull(charset, "charset");
 			return this;
 		}
 	}
@@ -247,7 +254,8 @@ public class PropsConfig extends Config
 	private class PropWriteHandler extends IOHandler<ByteTarget,OutputStream,Void,IOException>
 	{
 		private String comment_;
-		private Charset xmlCharset_;
+		private Charset charset_;
+		private boolean xml_;
 
 		@Override
 		public Void runSupplier(ByteTarget target) throws IOException
@@ -262,8 +270,13 @@ public class PropsConfig extends Config
 		@Override
 		public Void runDirect(OutputStream out) throws IOException
 		{
-			if (xmlCharset_ != null)
-				props_.storeToXML(out, comment_, xmlCharset_);
+			if (xml_)
+			{
+				if (charset_ != null)
+					props_.storeToXML(out, comment_, charset_);
+				else
+					props_.storeToXML(out, comment_);
+			}
 			else
 				props_.store(out, comment_);
 			return null;

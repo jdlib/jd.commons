@@ -47,7 +47,7 @@ public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 	/**
 	 * @return a ByteSource which wraps the InputStream of this ByteSource
 	 * 		by another InputStream.
-	 * @param wrapper takes a InputStream and wraps by another InputStream
+	 * @param wrapper takes an InputStream and wraps by another InputStream
 	 */
 	public default ByteSource wrap(Function<InputStream,? extends InputStream> wrapper)
 	{

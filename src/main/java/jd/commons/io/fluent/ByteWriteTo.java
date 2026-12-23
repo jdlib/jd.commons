@@ -23,7 +23,7 @@ import jd.commons.util.function.XFunction;
 
 
 /**
- * ByteWriteTo allows to specify a ByteTarget or OutputStream to which binary content is written.
+ * ByteWriteTo allows you to specify a ByteTarget or OutputStream to which binary content is written.
  * Additionally it can be modified
  * <ul>
  * <li>to return the {@link #countBytes() number of written bytes},
@@ -68,7 +68,7 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 
 
 	/**
-	 * Writes the bytes to a OutputStream.
+	 * Writes the bytes to an OutputStream.
 	 * The OutputStream is/should not be closed in this operation.
 	 * Implementation note: Terminal implementations should flush the OutputStream.
 	 * (Rationale: Wrapping ByteWriteTo implementations may wrap the original OutputStream
@@ -132,9 +132,9 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 
 
 	/**
-	 * Returns new ByteWriteTo which converts thrown exceptions to a new type.
+	 * Returns a new ByteWriteTo which converts thrown exceptions to a new type.
 	 * @param factory a factory which receives a thrown exception. It must either
-	 * 		throw an own exception of type F or create an exception of type F
+	 * 		throw its own exception of type F or create an exception of type F
 	 * 		(which is then thrown). The second case makes it easy to use
 	 * 		method handles to specify a factory (e.g. {@code IllegalStateException::new}).
 	 * @param <F> an exception type

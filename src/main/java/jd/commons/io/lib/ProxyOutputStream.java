@@ -26,7 +26,7 @@ import jd.commons.check.Check;
  * <ul>
  * <li>In order to modify write calls you need to override both {@link #write(int)}
  *     and {@link #write(byte[], int, int)} (whereas java.io.FilterOutputStream
- *     allows to intercept all write calls by only overriding write(int)).
+ *     allows you to intercept all write calls by only overriding write(int)).
  * <li>ProxyOutputStream does not track if the stream was already closed. All calls to {@link #close()}
  * 		are forwarded to the wrapped OutputStream.
  * </ul>

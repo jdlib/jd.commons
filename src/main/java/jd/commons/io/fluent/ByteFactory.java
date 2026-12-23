@@ -40,7 +40,7 @@ public class ByteFactory implements
 
 
 	/**
-	 * @return a ByteSource which returns the InputStream, wrapped in a {@link OpenInputStream}
+	 * @return a ByteSource which returns the InputStream, wrapped in an {@link OpenInputStream}
 	 * 		in order to ensure that the InputStream is not closed by ByteSource operations.
 	 * @param in an InputStream, not null
 	 */
@@ -57,7 +57,7 @@ public class ByteFactory implements
 	 * The keepOpen flag controls if the InputStream can be closed
 	 * in these operations (false) or if should stay open (true).
 	 * @param in an InputStream, not null
-	 * @param keepOpen if true the InputStream will be wrapped in a {@link OpenInputStream}
+	 * @param keepOpen if true the InputStream will be wrapped in an {@link OpenInputStream}
 	 * 		to prevent that it is closed
 	 * @return the result of the operation implemented by this ByteFrom class
 	 */
@@ -81,7 +81,7 @@ public class ByteFactory implements
 
 
 	/**
-	 * @return a ByteTarget which returns the OutputStream, wrapped in a {@link OpenOutputStream}
+	 * @return a ByteTarget which returns the OutputStream, wrapped in an {@link OpenOutputStream}
 	 * 		in order to ensure that the OutputStream is not closed by ByteTarget operations.
 	 * @param out an OutputStream, not null
 	 */
@@ -95,7 +95,7 @@ public class ByteFactory implements
 	/**
 	 * Creates a ByteTarget which returns the given OutputStream.
 	 * @param out an OutputStream, not null
-	 * @param keepOpen if true the OutputStream will be wrapped in a {@link OpenOutputStream}
+	 * @param keepOpen if true the OutputStream will be wrapped in an {@link OpenOutputStream}
 	 * 		to prevent that it is closed
 	 * @return the ByteTarget
 	 */

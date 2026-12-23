@@ -133,9 +133,9 @@ public interface ResourceLoader
 
 
 	/**
-	 * Returns an URL to the resource or null if it not found.
+	 * Returns a URL to the resource or null if it not found.
 	 * @param name the resource name
-	 * @return an URL or null
+	 * @return a URL or null
 	 */
 	public URL getURL(String name);
 }

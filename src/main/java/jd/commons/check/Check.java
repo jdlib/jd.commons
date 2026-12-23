@@ -33,8 +33,8 @@ import jd.commons.io.FilePath;
  * String title = ...
  * Check.notNull(title, "title");
  * </code>
- * If the check fails, a IllegalArgumentException with a descriptive message is thrown.
- * In the above example, if title variable is null then a IEA with message "title is null" will be thrown.
+ * If the check fails, an IllegalArgumentException with a descriptive message is thrown.
+ * In the above example, if title variable is null then an IEA with message "title is null" will be thrown.
  * <p>
  * Some of the check methods will perform a check on the provided argument:
  * <code>
@@ -49,7 +49,7 @@ import jd.commons.io.FilePath;
  * from other check frameworks (e.g. Objects#requireNonNull throwing NullPointerException or Objects.checkIndex
  * throwing IndexOutOfBoundsException).
  * <p>
- * Check is an abstract class. If you want to add own checks, derive from it and add own utility methods:
+ * Check is an abstract class. If you want to add your own checks, derive from it and add own utility methods:
  * <code>
  * MyCheck.notNull(title, "title");
  * MyCheck.notEmpty(duration, "duration");
@@ -60,7 +60,7 @@ import jd.commons.io.FilePath;
 public abstract class Check
 {
 	/**
-	 * @return a CheckElems object which allows to check the elements of the given array argument.
+	 * @return a CheckElems object to check the elements of the given array argument.
 	 * @param arg the array argument
 	 * @param what describes the argument
 	 * @param <T> the element type
@@ -73,7 +73,7 @@ public abstract class Check
 
 
 	/**
-	 * @return a CheckElems object which allows to check the elements of the given Collection.
+	 * @return a CheckElems object to check the elements of the given Collection.
 	 * @param arg the Collection
 	 * @param what describes the argument
 	 * @param <T> the element type
@@ -102,7 +102,7 @@ public abstract class Check
 
 
 	/**
-	 * @return a CheckFile object which allows to check the given File argument.
+	 * @return a CheckFile object to check the given File argument.
 	 * @param arg a file
 	 */
 	public static CheckFile file(File arg)
@@ -112,7 +112,7 @@ public abstract class Check
 
 
 	/**
-	 * @return a CheckFile object which allows to check the given File argument.
+	 * @return a CheckFile object to check the given File argument.
 	 * @param arg a file
 	 * @param what describes the argument
 	 */
@@ -202,7 +202,7 @@ public abstract class Check
 	/**
 	 * Checks that {@code argType} is derived from the {@code superType}
 	 * i.e. that {@code superType} is {@link Class#isAssignableFrom(Class)} from {@code argType}.
-	 * @param argType a argument type, not null
+	 * @param argType an argument type, not null
 	 * @param superType a potential super class or interface of {@code argType}
 	 * @param<T> the type of {@code superType}
 	 * @exception IllegalArgumentException if the argument class is not {@link Class#isAssignableFrom(Class) derived} from the super class
@@ -256,7 +256,7 @@ public abstract class Check
 
 
 	/**
-	 * Returns a CheckSize object which allows to check the CharSequence length.
+	 * Returns a CheckSize object to check the CharSequence length.
 	 * @param arg a CharSequence
 	 * @param what describes the argument
 	 * @return the CheckSize object
@@ -269,7 +269,7 @@ public abstract class Check
 
 
 	/**
-	 * Returns a CheckSize object which allows to check the File length.
+	 * Returns a CheckSize object to check the File length.
 	 * @param arg a file
 	 * @param what describes the argument
 	 * @return the CheckSize object
@@ -282,7 +282,7 @@ public abstract class Check
 
 
 	/**
-	 * Returns a CheckSize object which allows to check the array length.
+	 * Returns a CheckSize object to check the array length.
 	 * @param arg an array
 	 * @param what describes the argument
 	 * @return the CheckSize object

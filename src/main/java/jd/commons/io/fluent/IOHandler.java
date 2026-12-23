@@ -18,7 +18,7 @@ import jd.commons.util.Utils;
 
 
 /**
- * IOHandler can take a IO related class, e.g. an InputStream,
+ * IOHandler can take an IO related class, e.g. an InputStream,
  * either provided directly or supplied indirectly (e.g. as {@link ByteSource},
  * and return a result.
  * @param <AD> the type of the directly provided argument

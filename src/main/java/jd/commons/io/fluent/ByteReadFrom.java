@@ -23,7 +23,7 @@ import jd.commons.util.function.XFunction;
 
 
 /**
- * ByteReadFrom allows to specify a {@link ByteSource} or {@link InputStream}
+ * ByteReadFrom allows you to specify a {@link ByteSource} or {@link InputStream}
  * which is then used to read the content and return a result.
  * @param<R> the type of the computed result
  * @param<E> the exception thrown by ByteReadFrom methods
@@ -58,7 +58,7 @@ public class ByteReadFrom<R,E extends Exception> implements ByteFrom<R,E>
 
 	/**
 	 * @return the result computed from the InputStream.
-	 * @param in a InputStream, not null
+	 * @param in an InputStream, not null
 	 * @throws E if an error occurs
 	 */
 	@Override
@@ -94,9 +94,9 @@ public class ByteReadFrom<R,E extends Exception> implements ByteFrom<R,E>
 
 
 	/**
-	 * Returns new ByteReadFrom which converts thrown exceptions to a new type.
+	 * Returns a new ByteReadFrom which converts thrown exceptions to a new type.
 	 * @param factory a factory which receives a thrown exception. It must either
-	 * 		throw an own exception of type F or create an exception of type F
+	 * 		throw its own exception of type F or create an exception of type F
 	 * 		(which is then thrown). The second case makes it easy to use
 	 * 		method handles to specify a factory (e.g. {@code IllegalStateException::new}).
 	 * @param <F> an exception type

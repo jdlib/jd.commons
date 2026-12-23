@@ -30,9 +30,9 @@ public class AppendableWriter extends Writer
 
 
 	/**
-	 * Returns an Writer which wraps the given Appendable or returns the Appendable
+	 * Returns a Writer which wraps the given Appendable or returns the Appendable
 	 * if it is already a writer.
-	 * @param appendable a Appendable, not null
+	 * @param appendable an Appendable, not null
 	 * @return a Writer
 	 */
 	public static Writer wrap(Appendable appendable)

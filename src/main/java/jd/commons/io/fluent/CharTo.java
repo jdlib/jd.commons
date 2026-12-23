@@ -20,7 +20,7 @@ import jd.commons.util.function.XSupplier;
 
 
 /**
- * CharTo allows to specify a target for character output.
+ * CharTo allows you to specify a target for character output.
  * <ul>
  * <li>Directly specify a {@link #to(Writer) Writer}
  * <li>Directly specify a {@link #to(CharTarget) CharTarget}
@@ -54,9 +54,9 @@ public interface CharTo<T,E extends Exception>
 
 
 	/**
-	 * Accepts a Appendable. Uses {@link AppendableWriter#wrap(Appendable)}
+	 * Accepts an Appendable. Uses {@link AppendableWriter#wrap(Appendable)}
 	 * to turn the Appendable into a Writer and forwards to {@link #to(Writer)}.
-	 * @param appendable a Appendable, not null
+	 * @param appendable an Appendable, not null
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
@@ -69,7 +69,7 @@ public interface CharTo<T,E extends Exception>
 	/**
 	 * Creates a CharTarget which throws the exception when a Writer is requested.
 	 * @param e either an exception (which is turned into a RuntimeException or IOException),
-	 * 		or any other objects which is used as message for a IOException.
+	 * 		or any other objects which is used as message for an IOException.
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */

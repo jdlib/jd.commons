@@ -31,7 +31,7 @@ public class UncheckedException extends RuntimeException
 
 
 	/**
-	 * Turns an Exception into a unchecked exception, i.e. a RuntimeException.
+	 * Turns an Exception into an unchecked exception, i.e. a RuntimeException.
 	 * If e is a caught exception and you want to rethrow it as RuntimeException then you might want to
 	 * call {@link #wrapCaught(Exception)} instead which recognized if e is an InterruptedException
 	 * and restores the interrupt flag.
@@ -60,7 +60,7 @@ public class UncheckedException extends RuntimeException
 
 
 	/**
-	 * Restores the interrupt status if e is a InterruptedException.
+	 * Restores the interrupt status if e is an InterruptedException.
 	 * Call this method from a catch block for an exception thrown on the current thread.
 	 * @param e an exception
 	 */

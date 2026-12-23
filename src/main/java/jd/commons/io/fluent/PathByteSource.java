@@ -90,7 +90,7 @@ class PathByteSource implements ByteSource, PathSupplier
 	@Override
 	public PathCharSource as(Charset charset)
 	{
-		// returning a specialized CharSource/CharRead which has a optimized implementations
+		// returning a specialized CharSource/CharRead which has an optimized implementations
 		Check.notNull(charset, "charset");
 		return new PathCharSource(path_, options_, charset);
 	}

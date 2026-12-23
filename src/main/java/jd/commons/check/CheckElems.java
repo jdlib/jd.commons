@@ -76,7 +76,7 @@ public final class CheckElems<T> extends CheckHelper
 	/**
 	 * Checks that the elements do contain the given value.
 	 * Lookups use the contains method of the collection, so a comparator-based set
-	 * uses its comparator; a collection that rejects null by throwing a NPE
+	 * uses its comparator; a collection that rejects null by throwing a NullPointerException
 	 * is treated as not containing null.
 	 * @param value a value
 	 * @return this
