@@ -44,6 +44,32 @@ public final class CheckDouble extends CheckHelper
 
 
 	/**
+	 * Checks that this value is equal to the given value.
+	 * Note that if this value is Double.NaN and the given value is also Double.NaN
+	 * the check will fail in accordance to IEEE 754.
+	 * @param other a value to compare
+	 * @return this
+	 * @see #isNaN()
+	 */
+	public CheckDouble equal(double other)
+	{
+		return compare(other, CheckOp.EQ);
+	}
+
+
+	/**
+	 * Checks that this value is finite.
+	 * @return this
+	 */
+	public CheckDouble finite()
+	{
+		if (!Double.isFinite(value_))
+			throw new IllegalArgumentException(normWhat(what_) + " is " + value_);
+		return this;
+	}
+
+
+	/**
 	 * Checks that this value is greater than the given value.
 	 * @param other a value to compare
 	 * @return this
@@ -88,32 +114,6 @@ public final class CheckDouble extends CheckHelper
 
 
 	/**
-	 * Checks that this value is equal to the given value.
-	 * Note that if this value is Double.NaN and the given value is also Double.NaN
-	 * the check will fail in accordance to IEEE 754.
-	 * @param other a value to compare
-	 * @return this
-	 * @see #isNaN()
-	 */
-	public CheckDouble equal(double other)
-	{
-		return compare(other, CheckOp.EQ);
-	}
-
-
-	/**
-	 * Checks that this value is finite.
-	 * @return this
-	 */
-	public CheckDouble finite()
-	{
-		if (!Double.isFinite(value_))
-			throw new IllegalArgumentException(normWhat(what_) + " is " + value_);
-		return this;
-	}
-
-
-	/**
 	 * Checks that this value is NaN.
 	 * @return this
 	 */
@@ -137,6 +137,7 @@ public final class CheckDouble extends CheckHelper
 
 	/**
 	 * Checks that this value is not equal to the given value.
+	 * For comparison of Double.NaN see the comment in {@link #equal(double)}.
 	 * @param other a value to compare
 	 * @return this
 	 */
