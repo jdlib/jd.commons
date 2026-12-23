@@ -26,7 +26,7 @@ public class OpenReader extends FilterReader
 {
 	/**
 	 * Returns an OpenReader which wraps the given Reader and does nothing when its close method is called.
-	 * If the provided stream is already an OpenReader it is returned unchanged.
+	 * If the provided reader is already an OpenReader it is returned unchanged.
 	 * @param reader a Reader, not null
 	 * @return an OpenReader
 	 */

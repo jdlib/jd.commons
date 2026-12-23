@@ -27,7 +27,7 @@ public class OpenWriter extends FilterWriter
 {
 	/**
 	 * Returns an OpenWriter which wraps the given Writer and does nothing when its close method is called.
-	 * If the provided stream is already an OpenWriter it is returned unchanged.
+	 * If the provided writer is already an OpenWriter it is returned unchanged.
 	 * @param writer a Writer, not null
 	 * @return an OpenWriter
 	 */
