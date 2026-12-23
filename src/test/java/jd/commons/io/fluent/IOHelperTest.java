@@ -13,30 +13,16 @@
 package jd.commons.io.fluent;
 
 
-import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.Closeable;
 import java.io.IOException;
-import java.io.Writer;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
-import jd.commons.io.lib.AppendableWriter;
 import deepdive.actual.java.lang.ThrowableActual;
 
 
 public class IOHelperTest
 {
-	@Test
-	public void testToWriter()
-	{
-		Appendable a1 = Writer.nullWriter();
-		expectSame(a1, IOHelper.toWriter(a1));
-
-		Appendable a2 = new StringBuilder();
-		expectInstance(AppendableWriter.class, IOHelper.toWriter(a2));
-	}
-
-
 	@Test
 	public void testGetThrowsIOorRTException()
 	{

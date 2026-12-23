@@ -17,10 +17,8 @@ import java.io.BufferedReader;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.util.function.Function;
 import jd.commons.check.Check;
-import jd.commons.io.lib.AppendableWriter;
 import jd.commons.util.function.XSupplier;
 
 
@@ -30,13 +28,6 @@ interface IOHelper
 	{
 		Check.notNull(reader, "reader");
 		return reader instanceof BufferedReader ? (BufferedReader)reader : new BufferedReader(reader);
-	}
-
-
-	public static Writer toWriter(Appendable appendable)
-	{
-		Check.notNull(appendable, "appendable");
-		return appendable instanceof Writer ? (Writer)appendable : new AppendableWriter(appendable);
 	}
 
 

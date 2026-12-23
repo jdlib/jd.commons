@@ -15,6 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.Writer;
 import jd.commons.check.Check;
+import jd.commons.io.lib.AppendableWriter;
 import jd.commons.util.function.XSupplier;
 
 
@@ -53,14 +54,15 @@ public interface CharTo<T,E extends Exception>
 
 
 	/**
-	 * Accepts a Appendable.
+	 * Accepts a Appendable. Uses {@link AppendableWriter#wrap(Appendable)}
+	 * to turn the Appendable into a Writer and forwards to {@link #to(Writer)}.
 	 * @param appendable a Appendable, not null
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
 	public default T to(Appendable appendable) throws E
 	{
-		return to(IOHelper.toWriter(appendable));
+		return to(AppendableWriter.wrap(appendable));
 	}
 
 

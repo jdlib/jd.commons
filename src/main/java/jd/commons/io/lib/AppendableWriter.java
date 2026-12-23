@@ -30,6 +30,19 @@ public class AppendableWriter extends Writer
 
 
 	/**
+	 * Returns an Writer which wraps the given Appendable or returns the Appendable
+	 * if it is already a writer.
+	 * @param appendable a Appendable, not null
+	 * @return a Writer
+	 */
+	public static Writer wrap(Appendable appendable)
+	{
+		Check.notNull(appendable, "appendable");
+		return appendable instanceof Writer ? (Writer)appendable : new AppendableWriter(appendable);
+	}
+
+
+	/**
 	 * Creates a new AppendableWriter.
 	 * @param appendable the appendable, not null
 	 */

@@ -18,6 +18,7 @@ import static deepdive.ExpectThat.*;
 import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.Writer;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import deepdive.actual.java.lang.ThrowableActual;
@@ -40,6 +41,17 @@ public class AppendableWriterTest
 
 			expectEqual("abcdefghij", w.toString());
 		}
+	}
+
+
+	@Test
+	public void testWrap()
+	{
+		Appendable a1 = Writer.nullWriter();
+		expectSame(a1, AppendableWriter.wrap(a1));
+
+		Appendable a2 = new StringBuilder();
+		expectInstance(AppendableWriter.class, AppendableWriter.wrap(a2));
 	}
 
 
