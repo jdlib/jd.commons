@@ -16,6 +16,7 @@ package jd.commons.config;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
+import jd.commons.check.Check;
 
 
 /**
@@ -40,22 +41,21 @@ public class MapConfig extends Config
 
 
 	/**
-	 * Creates a new empty, modifiable MapConfig based
-	 * on a HashMap.
+	 * Creates a new empty, modifiable MapConfig based on a HashMap.
 	 */
 	public MapConfig()
 	{
-		this(null);
+		this(new HashMap<>());
 	}
 
 
 	/**
 	 * Creates a new MapConfig object based on the given map.
-	 * @param map a map, If null, a new HashMap will be used instead
+	 * @param map a map, not null
 	 */
 	public MapConfig(Map<String,String> map)
 	{
-		map_ = map != null ? map : new HashMap<>();
+		map_ = Check.notNull(map, "map");
 	}
 
 
