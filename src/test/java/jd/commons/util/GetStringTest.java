@@ -195,6 +195,7 @@ public class GetStringTest
 		expectEqual("\"a\\t\\b\\f\\r\\n\\\"\\\\\"", Helper.toDisplay("a\t\b\f\r\n\"\\"));
 		String s = Utils.repeat('.', 60);
 		expectEqual('"' + Utils.repeat('.', 50) + '"' + "+<10 more>", Helper.toDisplay(s));
+		expectEqual("\"\\u0010\\u007f\"", Helper.toDisplay("\u0010\u007f"));
 	}
 
 
