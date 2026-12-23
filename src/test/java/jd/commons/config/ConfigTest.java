@@ -20,6 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import javax.naming.CommunicationException;
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NameNotFoundException;
@@ -53,6 +54,7 @@ public class ConfigTest
 			.when("lookup", "a").thenReturn("1")
 			.when("lookup", "b").thenReturn(null)
 			.when("lookup", "c").thenThrow(new NameNotFoundException("invalid key"))
+			.when("lookup", "d").thenThrow(new CommunicationException("io"))
 			.create();
 
 		JndiConfig jc = new JndiConfig(context);
@@ -67,6 +69,10 @@ public class ConfigTest
 			.get("c", null)
 			.keys()
 			.toString("Config[jndi]");
+
+		expectError(() -> jc.get("d"))
+			.isA(IllegalStateException.class)
+			.cause().isA(CommunicationException.class);
 	}
 
 
