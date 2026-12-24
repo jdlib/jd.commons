@@ -124,6 +124,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 
 	/**
 	 * Returns a String representation of this CharWrite, not the written content.
+	 * Use {@link #toText()} to retrieve the written content.
 	 */
 	@Override
 	public String toString()
