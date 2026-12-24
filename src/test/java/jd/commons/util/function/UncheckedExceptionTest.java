@@ -27,13 +27,19 @@ public class UncheckedExceptionTest
 	public void testCreate()
 	{
 		IllegalArgumentException e1 = new IllegalArgumentException();
-		expectSame(e1, UncheckedException.wrap(e1));
+		RuntimeException ue1 = UncheckedException.wrap(e1);
+		expectSame(e1, ue1);
+		expectNull(UncheckedException.checkedCause(ue1));
 
 		IOException e2 = new IOException();
-		expectThat(UncheckedException.wrap(e2)).isA(UncheckedIOException.class).cause().same(e2);
+		RuntimeException ue2 = UncheckedException.wrap(e2);
+		expectThat(ue2).isA(UncheckedIOException.class).cause().same(e2);
+		expectSame(e2, UncheckedException.checkedCause(ue2));
 
 		SQLException e3 = new SQLException();
-		expectThat(UncheckedException.wrap(e3)).isA(UncheckedException.class).cause().same(e3);
+		RuntimeException ue3 = UncheckedException.wrap(e3);
+		expectThat(ue3).isA(UncheckedException.class).cause().same(e3);
+		expectSame(e3, UncheckedException.checkedCause(ue3));
 	}
 
 
