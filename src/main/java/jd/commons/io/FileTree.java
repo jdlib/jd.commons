@@ -454,6 +454,7 @@ public class FileTree implements Cloneable
 	 * @return the number of deleted files and directories
 	 * @throws IOException if an I/O error occurs
 	 * @throws IllegalStateException if FOLLOW_LINKS is set.
+	 * @see Files#walkFileTree(Path, FileVisitor)
 	 */
 	public int delete() throws IOException
 	{

@@ -29,7 +29,8 @@ On validation failure, an `IllegalArgumentException` is thrown with error messag
 	"names contains null"
 	"percent is 110.0, expected to be <= 100.0"
 	
-Typically you only pass a variable value to a Check method plus the variable name, which is enough to construct a meaningful error message if a validation fails.
+Typically you only pass a variable value to a Check method plus the variable name (not a full message
+like in Guava), which is enough to construct a meaningful error message if a validation fails.
 
 Most methods usually return the value under test to allow for easy further processing:
 
