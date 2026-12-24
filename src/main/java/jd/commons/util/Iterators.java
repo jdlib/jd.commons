@@ -13,9 +13,9 @@
 package jd.commons.util;
 
 
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Iterator;
-import java.util.List;
 import java.util.NoSuchElementException;
 import jd.commons.check.Check;
 
@@ -28,10 +28,11 @@ public interface Iterators
 	/**
 	 * @param <T> the element type
 	 * @return an empty Iterator.
+	 * @see Collections#emptyIterator()
 	 */
 	public static <T> Iterator<T> empty()
 	{
-		return List.<T>of().iterator();
+		return Collections.emptyIterator();
 	}
 
 
