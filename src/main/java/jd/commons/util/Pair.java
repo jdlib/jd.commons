@@ -216,6 +216,6 @@ public final class Pair<A,B>
 	@Override
 	public String toString()
 	{
-		return '<' + first_.toString() + ":" + second_ + '>';
+		return '<' + String.valueOf(first_) + ':' + String.valueOf(second_) + '>';
 	}
 }
