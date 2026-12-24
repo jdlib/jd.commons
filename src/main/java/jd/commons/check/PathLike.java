@@ -17,11 +17,13 @@ import java.nio.file.Path;
 
 
 /**
- * PathLike can provide a Path.
+ * PathLike is an object that provides a Path, such as jd.commons.io.FilePath.
+ * A lambda {@code () -> path} works too.
  * Its main purpose is to be being implemented by jd.commons.io.FilePath,
  * so we can do the same checks on FilePath as on Path,
  * without needing to making the check package dependent on the io package.
  */
+@FunctionalInterface
 public interface PathLike
 {
 	/**
