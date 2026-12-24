@@ -71,7 +71,7 @@ Examples:
 	long end = ...
 		
 	Check.file(input, "input").isFile().length().greater(0);
-	Check.size(names, "names").greater(5).lessEq(10).rangeValid(from, to);
+	Check.size(names, "names").greater(5).lessEq(10).rangeValid(start, end);
 	Check.value(price, "price").greater(4.5);
 	
 ## Why use the Check class?

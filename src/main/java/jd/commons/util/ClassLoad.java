@@ -100,7 +100,7 @@ public class ClassLoad<T>
 	 * @return the class
 	 * @throws ClassNotFoundException if the class was not found
 	 * @throws IllegalArgumentException if the class is not derived from the superClass
-	 * 		given to {@link #derivedFrom(Class)}. This error is not passed to the converter.
+	 * 		given to {@link #derivedFrom(Class)}.
 	 * @see Class#forName(String, boolean, ClassLoader)
 	 */
 	public Class<? extends T> get() throws ClassNotFoundException
@@ -113,7 +113,7 @@ public class ClassLoad<T>
 	 * Loads and returns the specified class, or null if the class is absent (i.e.
 	 * if a {@link ClassNotFoundException} was thrown).
 	 * <p>
-	 * A class that is present but broken is reported as failure (e.g. as LinkageError), not hidden:
+	 * A class that is present but broken is reported as failure (e.g. as LinkageError), not hidden.
 	 * @return the class or null
 	 * @throws IllegalArgumentException if the class is not derived from the superClass
 	 * 		given to {@link #derivedFrom(Class)}.
@@ -136,14 +136,9 @@ public class ClassLoad<T>
 
 	/**
 	 * Loads and returns the class or throws the exception created by the converter
-	 * if the class cannot be loaded.
-	 * The converter receives the original failure:
-	 * <ul>
-	 * <li>a {@link ClassNotFoundException} if the class is not found
-	 * <li>a {@link LinkageError} if the class is found but cannot be loaded
-	 * </ul>
+	 * if the class cannot be found.
 	 * Use it to get an exception type of your choice, e.g. {@code getOrThrow(IllegalStateException::new)}.
-	 * @param converter converts the failure into the exception to throw, not null.
+	 * @param converter converts the ClassNotFoundException into the exception to throw, not null.
 	 * @return the class
 	 * @param <E> the type of the exception thrown
 	 * @throws E if the class cannot be loaded

@@ -228,6 +228,8 @@ public interface GetString
 	 * @param superClass a super class of the class.
 	 * @param <T> the superclass type
 	 * @return the Class or null if the value is null
+	 * @throws IllegalArgumentException if the class cannot be found. Any linkage errors
+	 * 		are not caught and will propagate.
 	 */
 	public default <T> Class<? extends T> asClass(Class<T> superClass)
 	{
@@ -245,6 +247,8 @@ public interface GetString
 	/**
 	 * Interprets the value as class name and returns the Class for that name.
 	 * @return the Class or null if the value is null
+	 * @throws IllegalArgumentException if the class cannot be found. Any linkage errors
+	 * 		are not caught and will propagate.
 	 */
 	public default Class<?> asClass()
 	{

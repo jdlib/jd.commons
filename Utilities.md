@@ -63,3 +63,25 @@ Number conversions are narrowing primitive conversions (JLS 5.1.3).
 	double d2 = Unbox.toDouble(n, 1.0);
 	int i1    = Unbox.toInt(n);
 	int i2    = Unbox.toInt(n, 5);
+	
+## jd.commons.util.Pair
+
+an immutable pair of two value, for example to return two results from a method, or to carry
+two values through a stream. Both elements may be null:
+
+	import java.util.Map;
+	import jd.commons.util.Pair;
+	
+	Pair<String,Integer> p = Pair.of("width", 120);
+	String name = p.first();
+	int value   = p.second();
+	
+	Pair<String,Integer> doubled = p.mapSecond(v -> v*2); // <width:240>
+	Pair<Integer,String> swapped = p.swap();              // <120:width>
+	Map.Entry<String,Integer> entry = p.toEntry(); // permits null, unlike Map.entry
+	Pair<String,Integer> fromEntry = Pair.ofEntry(entry);
+	Stream<String> both = Pair.stream(Pair.of("a", "b")); // "a", "b"
+	double d2 = Unbox.toDouble(n, 1.0);
+	int i1    = Unbox.toInt(n);
+	int i2    = Unbox.toInt(n, 5);
+
