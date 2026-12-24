@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 public class PairTest
 {
 	private static final Pair<String,Integer> A_2 = new Pair<>("a", 2);
+	private static final Pair<String,Integer> NULL_NULL = new Pair<>(null, null);
 
 
 	@Test
@@ -33,6 +34,10 @@ public class PairTest
 		expectEqual("<a:2>", A_2.toString());
 		expectEqual("A", A_2.mapFirst(String::toUpperCase).first());
 		expectEqual(3, A_2.mapSecond(n -> n + 1).second());
+		expectNull(NULL_NULL.first());
+		expectNull(NULL_NULL.second());
+		not().expectEqual(A_2, NULL_NULL);
+		expectEqual("<null:null>", NULL_NULL.toString());
 
 		Pair<Integer,String> swap = A_2.swap();
 		expectEqual(2, swap.first());
@@ -46,6 +51,7 @@ public class PairTest
 		expectEqual(Integer.valueOf(3), A_2.reduce((f,s) -> f.length() + s));
 
 		expectThat(Pair.stream(A_2)).elems$("a", 2);
+		expectThat(Pair.stream(NULL_NULL)).elems$(null, null);
 	}
 
 
