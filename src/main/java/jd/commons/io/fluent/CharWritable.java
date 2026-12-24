@@ -24,6 +24,7 @@ import jd.commons.util.function.XConsumer;
  * CharWritable represents character content which
  * can be written to a CharTarget.
  */
+@FunctionalInterface
 public interface CharWritable
 {
 	/**

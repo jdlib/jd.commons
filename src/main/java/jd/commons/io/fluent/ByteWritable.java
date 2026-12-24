@@ -21,6 +21,7 @@ import com.google.errorprone.annotations.CheckReturnValue;
  * ByteWritable represents binary content which
  * can be written to a binary target.
  */
+@FunctionalInterface
 public interface ByteWritable
 {
 	/**
