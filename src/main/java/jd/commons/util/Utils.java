@@ -603,7 +603,7 @@ public interface Utils
 			int last = s.length() - 1;
 			int i = last;
 
-			while ((i >= 0) && Character.isWhitespace(s.charAt(i)))
+			while ((i >= 0) && (s.charAt(i) <= 0x20))
 				i--;
 
 			if (i < last)
