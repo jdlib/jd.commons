@@ -30,7 +30,6 @@ public class HolderTest
 		expectEqual("Holder:a", holder.toString());
 		expectEqual("a", holder.get());
 		expectEqual("a", holder.getOr("b"));
-		expectEqual("b", holder.apply("b"));
 
 		holder.clear();
 		expectNull(holder.get());

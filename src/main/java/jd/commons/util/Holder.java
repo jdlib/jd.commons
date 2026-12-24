@@ -15,7 +15,6 @@ package jd.commons.util;
 
 import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 
 
@@ -25,7 +24,7 @@ import java.util.function.Supplier;
  * to be easily used in Streams.
  * @param<V> the value type.
  */
-public class Holder<V> implements Consumer<V>, Supplier<V>, Function<V,V>
+public class Holder<V> implements Consumer<V>, Supplier<V>
 {
 	private V value_;
 
@@ -66,18 +65,6 @@ public class Holder<V> implements Consumer<V>, Supplier<V>, Function<V,V>
 	public void accept(V value)
 	{
 		set(value);
-	}
-
-
-	/**
-	 * Implements {@link Function} and {@link #set(Object) sets} and returns the value
-	 * @param value a value
-	 * @return the value
-	 */
-	@Override
-	public V apply(V value)
-	{
-		return set(value);
 	}
 
 
