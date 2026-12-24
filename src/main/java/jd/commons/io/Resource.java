@@ -32,7 +32,7 @@ import jd.commons.util.Utils;
  * @see ClassLoader#getResourceAsStream(String)
  * @see Class#getResource(String)
  */
-public class Resource implements ByteSource
+public final class Resource implements ByteSource
 {
 	private final String name_;
 	private ResourceLoader loader_ = ResourceLoader.own();

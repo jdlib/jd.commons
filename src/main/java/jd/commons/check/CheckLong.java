@@ -16,7 +16,7 @@ package jd.commons.check;
 /**
  * A Check class for long values.
  */
-public class CheckLong extends CheckLongBase<CheckLong>
+public final class CheckLong extends CheckLongBase<CheckLong>
 {
 	/**
 	 * Creates a new CheckLong.

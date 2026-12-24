@@ -24,10 +24,10 @@ import jd.commons.check.Check;
  */
 public class ClassLoad<T>
 {
-	protected final String className_;
-	protected Class<T> derivedFrom_;
-	protected ClassLoader classLoader_;
-	protected boolean initialize_ = true;
+	private final String className_;
+	private Class<T> derivedFrom_;
+	private ClassLoader classLoader_;
+	private boolean initialize_ = true;
 
 
 	/**
