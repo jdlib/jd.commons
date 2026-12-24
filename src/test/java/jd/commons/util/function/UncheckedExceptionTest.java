@@ -16,6 +16,8 @@ package jd.commons.util.function;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 
 
@@ -28,7 +30,10 @@ public class UncheckedExceptionTest
 		expectSame(e1, UncheckedException.wrap(e1));
 
 		IOException e2 = new IOException();
-		expectThat(UncheckedException.wrap(e2)).isA(UncheckedException.class).cause().same(e2);
+		expectThat(UncheckedException.wrap(e2)).isA(UncheckedIOException.class).cause().same(e2);
+
+		SQLException e3 = new SQLException();
+		expectThat(UncheckedException.wrap(e3)).isA(UncheckedException.class).cause().same(e3);
 	}
 
 
@@ -37,10 +42,13 @@ public class UncheckedExceptionTest
 	{
 		IllegalArgumentException iae = new IllegalArgumentException();
 		IOException ioe = new IOException();
-		UncheckedException uioe = (UncheckedException)UncheckedException.wrap(ioe);
+		SQLException se = new SQLException();
+		UncheckedIOException uioe = (UncheckedIOException)UncheckedException.wrap(ioe);
+		UncheckedException ue = (UncheckedException)UncheckedException.wrap(se);
 
 		expectError(() -> UncheckedException.rethrow(iae, IOException.class)).same(iae);
 		expectError(() -> UncheckedException.rethrow(ioe, IOException.class)).same(ioe);
 		expectError(() -> UncheckedException.rethrow(uioe,IOException.class)).same(ioe);
+		expectError(() -> UncheckedException.rethrow(ue,  IOException.class)).same(ue);
 	}
 }

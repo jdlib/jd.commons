@@ -17,10 +17,10 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import jd.commons.util.Holder;
-import jd.commons.util.function.UncheckedException;
 
 
 public class CharWriteDataTest
@@ -60,7 +60,7 @@ public class CharWriteDataTest
 	public void testUnchecked() throws Exception
 	{
 		expectError(() -> write(Chars.toError(IOE)).unchecked().string("abc"))
-			.isA(UncheckedException.class)
+			.isA(UncheckedIOException.class)
 			.cause().same(IOE);
 	}
 

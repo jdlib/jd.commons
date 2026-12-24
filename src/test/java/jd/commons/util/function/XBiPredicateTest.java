@@ -16,6 +16,7 @@ package jd.commons.util.function;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 
@@ -51,7 +52,7 @@ public class XBiPredicateTest
 
 		expectTrue(XBiPredicate.unchecked(p1).test("1", "2"));
 		expectError(() -> XBiPredicate.unchecked(p2).test("1", "2"))
-			.isA(UncheckedException.class)
+			.isA(UncheckedIOException.class)
 			.cause().isA(IOException.class);
 		expectError(() -> XBiPredicate.unchecked(p3).test("1", "2"))
 			.isA(UncheckedException.class)

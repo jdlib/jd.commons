@@ -13,6 +13,7 @@
 package jd.commons.util.function;
 
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import jd.commons.check.Check;
 
@@ -23,7 +24,13 @@ import jd.commons.check.Check;
  * One could use other RuntimeException classes for the same purpose,
  * e.g. {@link IllegalStateException} but UncheckedException uniquely expresses
  * the fact the original exception was a checked exception.
- * @see UncheckedIOException
+ * <p>
+ * In addition it also recognizes and handles {@link UncheckedIOException}.
+ * You can't instantiate UncheckedException directly but given an Exception
+ * you call {@link #wrap(Exception)} and get a RuntimeException back,
+ * which is either the original exception (if already a RuntimeException),
+ * a new UncheckedIOException (if the original exception was an IOException)
+ * or a new UncheckedException else.
  */
 public class UncheckedException extends RuntimeException
 {
@@ -32,17 +39,26 @@ public class UncheckedException extends RuntimeException
 
 	/**
 	 * Turns an Exception into an unchecked exception, i.e. a RuntimeException.
+	 * <ul>
+	 * <li>if e is a RuntimeException it is returned
+	 * <li>else if e is a IOException, then a new {@link UncheckedIOException} is returned
+	 * <li>else a new UncheckedException with e as cause is returned.
+	 * </ul>
 	 * If e is a caught exception and you want to rethrow it as RuntimeException then you might want to
 	 * call {@link #wrapCaught(Exception)} instead, which recognizes if e is an InterruptedException
-	 * and restores the interrupt flag.
+	 * and restores the interrupt flag of the current thread.
 	 * @param e an exception, not null
-	 * @return If the exception is a RuntimeException it is returned. Else a new UncheckedException is
-	 *		created and returned for the checked exception.
+	 * @return a RuntimeException which either is e itself or has e as cause.
 	 */
 	public static RuntimeException wrap(Exception e)
 	{
 		Check.notNull(e, "e");
-		return e instanceof RuntimeException ? (RuntimeException)e : new UncheckedException(e);
+		if (e instanceof RuntimeException)
+			return (RuntimeException)e;
+		else if (e instanceof IOException)
+			return new UncheckedIOException((IOException)e);
+		else
+			return new UncheckedException(e);
 	}
 
 
@@ -95,10 +111,25 @@ public class UncheckedException extends RuntimeException
 		restoreInterrupt(e);
 		if (exceptionType.isInstance(e))
 			throw (E)e;
-		else if (e instanceof UncheckedException && exceptionType.isInstance(e.getCause()))
+		else if ((e instanceof UncheckedException || e instanceof UncheckedIOException)
+			&& exceptionType.isInstance(e.getCause()))
 			throw (E)e.getCause();
 		else
 			throw wrap(e);
+	}
+
+
+	/**
+	 * Tests if the given RuntimeException is a UncheckedIOException or UncheckedException,
+	 * and returns the cause. Else null is returned.
+	 * @param e an exception
+	 * @return the checked Exception or null
+	 */
+	public static Exception checkedCause(RuntimeException e)
+	{
+		return (e instanceof UncheckedException || e instanceof UncheckedIOException) ?
+			(Exception)e.getCause() :
+			null;
 	}
 
 

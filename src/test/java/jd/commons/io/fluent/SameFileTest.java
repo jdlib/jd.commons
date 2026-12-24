@@ -6,6 +6,7 @@ import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.IO.*;
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,7 +14,6 @@ import java.nio.file.StandardOpenOption;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import deepdive.function.CheckedRunnable;
-import jd.commons.util.function.UncheckedException;
 
 
 public class SameFileTest
@@ -48,7 +48,7 @@ public class SameFileTest
 	{
 		Path p = Files.writeString(dir.resolve("a.txt"), CONTENT);
 
-		expectError(() -> Bytes.from(p).write().unchecked().to(p)).isA(UncheckedException.class);
+		expectError(() -> Bytes.from(p).write().unchecked().to(p)).isA(UncheckedIOException.class);
 		Exception e = Bytes.from(p).write().silent(x -> {}).to(p);
 		expectTrue(e instanceof FileSystemException);
 		expectEqual(CONTENT, Files.readString(p));

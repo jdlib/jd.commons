@@ -26,6 +26,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
@@ -39,7 +40,6 @@ import jd.commons.io.lib.OpenInputStream;
 import jd.commons.io.lib.OpenOutputStream;
 import jd.commons.mock.MockSocket;
 import jd.commons.util.Holder;
-import jd.commons.util.function.UncheckedException;
 
 
 public class BytesTest
@@ -329,7 +329,7 @@ public class BytesTest
 
 		// exception thrown
 		expectError(() -> Bytes.fromFile("doesnotexist").write().unchecked().toByteArray())
-			.isA(UncheckedException.class)
+			.isA(UncheckedIOException.class)
 			.message("java.io.FileNotFoundException: doesnotexist (The system cannot find the file specified)")
 			.cause()
 			.isA(IOException.class);

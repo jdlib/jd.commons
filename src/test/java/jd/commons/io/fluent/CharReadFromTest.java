@@ -19,9 +19,9 @@ import static jd.commons.io.fluent.IO.*;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.io.UncheckedIOException;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
-import jd.commons.util.function.UncheckedException;
 
 
 public class CharReadFromTest
@@ -60,7 +60,7 @@ public class CharReadFromTest
 			.isA(SQLException.class)
 			.cause(ioe);
 		expectError(() -> FROM.unchecked().from(throwingSource))
-			.isA(UncheckedException.class)
+			.isA(UncheckedIOException.class)
 			.cause(ioe);
 	}
 }

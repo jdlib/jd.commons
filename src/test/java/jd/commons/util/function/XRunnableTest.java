@@ -16,6 +16,7 @@ package jd.commons.util.function;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.IOException;
+import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 
 
@@ -25,13 +26,13 @@ public class XRunnableTest
 	public void testUnchecked()
 	{
 		XRunnable<IOException> r1 = () -> {};
-		XRunnable<IOException> r2 = () -> { throw new IOException(); };
+		XRunnable<SQLException> r2 = () -> { throw new SQLException(); };
 		XRunnable<InterruptedException> r3 = () -> { throw new InterruptedException(); };
 
 		XRunnable.unchecked(r1).run();
 		expectError(() -> XRunnable.unchecked(r2).run())
 			.isA(UncheckedException.class)
-			.cause().isA(IOException.class);
+			.cause().isA(SQLException.class);
 		expectError(() -> XRunnable.unchecked(r3).run())
 			.isA(UncheckedException.class)
 			.cause().isA(InterruptedException.class);

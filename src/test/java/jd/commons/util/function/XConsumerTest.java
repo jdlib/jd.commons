@@ -16,6 +16,7 @@ package jd.commons.util.function;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 
@@ -54,7 +55,7 @@ public class XConsumerTest
 
 		XConsumer.unchecked(c1).accept("a");
 		expectError(() -> XConsumer.unchecked(c2).accept("a"))
-			.isA(UncheckedException.class)
+			.isA(UncheckedIOException.class)
 			.cause().isA(IOException.class);
 		expectError(() -> XConsumer.unchecked(c3).accept("s"))
 			.isA(UncheckedException.class)

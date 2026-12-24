@@ -16,6 +16,7 @@ package jd.commons.util.function;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import org.junit.jupiter.api.Test;
 
 
@@ -30,7 +31,7 @@ public class XSupplierTest
 
 		expectEqual("a", XSupplier.unchecked(p1).get());
 		expectError(() -> XSupplier.unchecked(p2).get())
-			.isA(UncheckedException.class)
+			.isA(UncheckedIOException.class)
 			.cause().isA(IOException.class);
 		expectError(() -> XSupplier.unchecked(p3).get())
 			.isA(UncheckedException.class)

@@ -9,7 +9,7 @@ Maven: io.github.jdlib:jd.commons:1.3.0
 - Write: FilePath.write()[.append()].asUtf8().string(s) | .lines(...) | .bytes(b)   (lines use System.lineSeparator())
 - Copy source to target: <source>.write().to(target)   e.g. Resource.of(n).write().to(file); Chars.from(r).write().asUtf8().to(path)
 - Result as String: <charSource>.write().toText()   (NOT toString())
-- Error modes (insert before terminal): .unchecked() -> jd.commons.util.function.UncheckedException (NOT UncheckedIOException)
+- Error modes (insert before terminal): .unchecked() -> throws only runtime exceptions
   .throwing(MyEx::new)  |  .silent(e -> log.warn("error", e)) -> returns the Exception (null on success); never use silent() without a logger
 - Two-step builders MUST be terminated: copy().to(x) | move().to(x) | createLink().to(x) | copy().toSibling("n")
 
@@ -48,7 +48,7 @@ asBoolean() ignores case and trims, accepts true/false. PropsConfig reads files 
 ## Checked lambdas
 XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.unchecked(f))
 (XFunction.unchecked(Files::readString) needs a target type, e.g. as argument of map(...));
-UncheckedException.wrap(e) | UncheckedException.rethrow(e, IOException.class)
+UncheckedException.wrap(e) | UncheckedException.rethrow(e, IOException.class), also covers UncheckedIOException
 
 ## Utils pitfalls
 Utils.notNull(s) returns "" for null (does NOT throw).

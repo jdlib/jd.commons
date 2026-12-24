@@ -21,10 +21,10 @@ import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.lib.OpenWriter;
 import jd.commons.util.Holder;
-import jd.commons.util.function.UncheckedException;
 
 
 public class CharWriteToTest
@@ -116,7 +116,7 @@ public class CharWriteToTest
 		// exception thrown
 		IOException ioe = new IOException("hallo");
 		expectError(() -> Chars.fromError(ioe).write().unchecked().to(nullWriter()))
-			.isA(UncheckedException.class)
+			.isA(UncheckedIOException.class)
 			.message("java.io.IOException: hallo")
 			.cause()
 				.same(ioe);
