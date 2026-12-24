@@ -562,18 +562,6 @@ public abstract class Check
 
 
 	/**
-	 * PathLike can provide a Path.
-	 * Its main purpose is to be being implemented by jd.commons.io.FilePath,
-	 * so we can do the same checks on FilePath as on Path,
-	 * without needing to making the check package dependent on the io package.
-	 */
-	public interface PathLike
-	{
-		public Path toNioPath();
-	}
-
-
-	/**
 	 * @return a PathCheck object which allows to check the given Path argument.
 	 * @param path a PathLike which provides a Path, not null
 	 * @param options LinkOptions used in the checks

@@ -58,6 +58,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.CheckReturnValue;
 import jd.commons.check.Check;
+import jd.commons.check.PathLike;
 import jd.commons.io.fluent.AsCharset;
 import jd.commons.io.fluent.ByteReadData;
 import jd.commons.io.fluent.ByteSource;
@@ -94,7 +95,7 @@ import jd.commons.util.function.XFunction;
  * <li>using builders and fluent APIs to keep an easy-to-use interface
  * </ul>
  */
-public class FilePath implements Comparable<FilePath>, Check.PathLike
+public class FilePath implements Comparable<FilePath>, PathLike
 {
 	/**
 	 * Categorizes a FilePath.

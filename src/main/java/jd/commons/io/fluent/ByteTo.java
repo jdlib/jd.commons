@@ -21,6 +21,7 @@ import java.nio.channels.WritableByteChannel;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import jd.commons.check.Check;
+import jd.commons.check.PathLike;
 import jd.commons.util.function.XSupplier;
 
 
@@ -118,7 +119,7 @@ public interface ByteTo<R,E extends Exception>
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */
-	public default R to(Check.PathLike path, OpenOption... options) throws E
+	public default R to(PathLike path, OpenOption... options) throws E
 	{
 		Check.notNull(path, "path");
 		return to(path.toNioPath(), options);

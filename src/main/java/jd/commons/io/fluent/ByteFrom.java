@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import jd.commons.check.Check;
+import jd.commons.check.PathLike;
 import jd.commons.util.function.XSupplier;
 
 
@@ -86,7 +87,7 @@ public interface ByteFrom<R,E extends Exception>
 	 * @throws E if an error occurs
 	 * @see Files#newInputStream(Path, OpenOption...)
 	 */
-	public default R from(Check.PathLike path, OpenOption... options) throws E
+	public default R from(PathLike path, OpenOption... options) throws E
 	{
 		return from(Check.notNull(path, "path").toNioPath(), options);
 	}
