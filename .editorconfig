@@ -1,0 +1,24 @@
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+indent_style = tab
+tab_width = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# two trailing spaces area hard line break in Markdown
+[*.md]
+trim_trailing_whitespace = false
+
+# YAML forbids tabs
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[mvnw]
+end_of_line = lf
+
+[*.cmd]
+end_of_line = crlf
