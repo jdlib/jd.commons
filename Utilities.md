@@ -81,7 +81,4 @@ two values through a stream. Both elements may be null:
 	Map.Entry<String,Integer> entry = p.toEntry(); // permits null, unlike Map.entry
 	Pair<String,Integer> fromEntry = Pair.ofEntry(entry);
 	Stream<String> both = Pair.stream(Pair.of("a", "b")); // "a", "b"
-	double d2 = Unbox.toDouble(n, 1.0);
-	int i1    = Unbox.toInt(n);
-	int i2    = Unbox.toInt(n, 5);
 

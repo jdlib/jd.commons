@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 public class PairTest
 {
-	private static final Pair<String,Integer> A_2 = Pair.of("a", 2);
+	private static final Pair<String,Integer> A_2 = new Pair<>("a", 2);
 
 
 	@Test
@@ -53,8 +53,8 @@ public class PairTest
 	public void testEqual()
 	{
 		not().expectEqual(A_2, "a");
-		not().expectEqual(A_2, Pair.of("b", 2));
-		not().expectEqual(A_2, Pair.of("a", 3));
+		not().expectEqual(A_2, new Pair<>("b", 2));
+		not().expectEqual(A_2, new Pair<>("a", 3));
 	}
 
 

@@ -36,21 +36,6 @@ public final class Pair<A,B>
 	private final B second_;
 
 
-
-	/**
-	 * Creates a new {@code Pair} containing the specified elements.
-	 * @param first the first element, may be {@code null}
-	 * @param second the second element, may be {@code null}
-	 * @param <A> the type of the first element
-	 * @param <B> the type of the second element
-	 * @return a new {@code Pair} instance
-	 */
-	public static <A,B> Pair<A, B> of(A first, B second)
-	{
-		return new Pair<>(first, second);
-	}
-
-
 	/**
 	 * Creates a new {@code Pair} from an existing {@code Map.Entry}.
 	 * @param <A> the type of the first element (key)
@@ -75,7 +60,6 @@ public final class Pair<A,B>
 	 * @param <T> the common type of both elements
 	 * @param pair the pair to stream, must not be {@code null}
 	 * @return a {@code Stream} of {@code (first, second)}
-	 * @throws NullPointerException if {@code pair} is {@code null}
 	 */
 	public static <T> Stream<T> stream(Pair<? extends T, ? extends T> pair)
 	{
@@ -120,7 +104,6 @@ public final class Pair<A,B>
 	 * @param <R> the type of the new first element
 	 * @param mapper the function to apply to the first element, not null
 	 * @return a new {@code Pair} with the mapped first element
-	 * @throws NullPointerException if {@code mapper} is {@code null}
 	 */
 	public <R> Pair<R, B> mapFirst(Function<? super A, ? extends R> mapper)
 	{
@@ -159,7 +142,6 @@ public final class Pair<A,B>
 	/**
 	 * Performs the given action on both elements of this pair.
 	 * @param consumer the action to perform on the first and second elements, must not be {@code null}
-	 * @throws NullPointerException if {@code consumer} is {@code null}
 	 */
 	public void accept(BiConsumer<? super A, ? super B> consumer)
 	{

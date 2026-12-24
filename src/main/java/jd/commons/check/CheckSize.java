@@ -97,7 +97,7 @@ public final class CheckSize extends CheckLongBase<CheckSize>
 
 	/**
 	 * Checks that [start,end) is a valid range of this size,  i.e.
-	 * {@code &lt;= start &lt;= end &lt;= size},
+	 * {@code 0 <= start <= end <= size},
 	 * @param start start of the range, inclusive
 	 * @param startWhat describes start
 	 * @param end end of the range, exclusive

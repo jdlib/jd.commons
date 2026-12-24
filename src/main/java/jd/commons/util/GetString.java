@@ -196,6 +196,7 @@ public interface GetString
 	 * {@link Byte#parseByte(String)} is used to parse the value,
 	 * which rejects "0x10", but accepts "+7" and non-ASCII digits
 	 * @throws IllegalArgumentException if the value can't be converted to a byte
+	 * @return the byte value
 	 */
 	public default byte asByte()
 	{
@@ -227,7 +228,7 @@ public interface GetString
 	 * Interprets the value as class name and returns the class.
 	 * @param superClass a super class of the class.
 	 * @param <T> the superclass type
-	 * @return the Class or null if the value is null
+	 * @return the Class or null if the value is null or empty
 	 * @throws IllegalArgumentException if the class cannot be found. Any linkage errors
 	 * 		are not caught and will propagate.
 	 */
@@ -246,7 +247,7 @@ public interface GetString
 
 	/**
 	 * Interprets the value as class name and returns the Class for that name.
-	 * @return the Class or null if the value is null
+	 * @return the Class or null if the value is null or empty
 	 * @throws IllegalArgumentException if the class cannot be found. Any linkage errors
 	 * 		are not caught and will propagate.
 	 */

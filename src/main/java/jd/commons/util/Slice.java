@@ -143,7 +143,7 @@ public class Slice
 	 * Applies the slice to the given array and returns the result array.
 	 * @param <T> the type of the array elements
 	 * @param array an array, not null
-	 * @return the result list.
+	 * @return the result array.
 	 */
 	public <T> T[] applyTo(T[] array)
 	{

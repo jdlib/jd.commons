@@ -39,17 +39,21 @@ Most methods usually return the value under test to allow for easy further proce
 ## Provided Validations
 The following list shows the methods provided by `Check` for *simple* argument checking:
 
-* `Check.notNull(Object, String what)`
-* `Check.notEmpty(CharSequence|Array|Collection|Map, String what)`
-* `Check.notBlank(CharSequence, String what)`
-* `Check.notEqual(Object, Object)`
-* `Check.notSame(Object, Object)`
+* `Check.derivedFrom(Class, Class)`
 * `Check.equal(Object, Object)`
-* `Check.same(Object, Object)`
+* `Check.equal(Object, String what1, Object, String what2)`
 * `Check.isA(Object, Class, String what)`
 * `Check.isFalse(boolean, String what)`, `Check.isTrue(boolean, String what)`
 * `Check.isNull(Object, String what)`
-* `Check.derivedFrom(Class, Class)`
+* `Check.notBlank(CharSequence, String what)`
+* `Check.notEmpty(CharSequence|Array|Collection|Map, String what)`
+* `Check.notEqual(Object, Object)`
+* `Check.notEqual(Object, String what1, Object, String what2)`
+* `Check.notNull(Object, String what)`
+* `Check.notSame(Object, Object)`
+* `Check.notSame(Object, String what1, Object, String what2)`
+* `Check.same(Object, Object)`
+* `Check.same(Object, String what1, Object, String what2)`
 
 Additionally `Check` provides methods which return a specialized `Check` object for the value under test, providing a fluent API for a series of checks:
 

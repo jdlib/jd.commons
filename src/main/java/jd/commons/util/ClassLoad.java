@@ -141,7 +141,7 @@ public class ClassLoad<T>
 	 * @param converter converts the ClassNotFoundException into the exception to throw, not null.
 	 * @return the class
 	 * @param <E> the type of the exception thrown
-	 * @throws E if the class cannot be loaded
+	 * @throws E if the class cannot be found
 	 * @throws IllegalArgumentException if the class is not derived from the superClass
 	 * 		given to {@link #derivedFrom(Class)}. This error is not passed to the converter.
 	 * @see #get()
