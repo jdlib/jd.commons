@@ -14,7 +14,7 @@ package jd.commons.io.fluent;
 
 
 import java.io.IOException;
-import javax.annotation.CheckReturnValue;
+import com.google.errorprone.annotations.CheckReturnValue;
 
 
 /**

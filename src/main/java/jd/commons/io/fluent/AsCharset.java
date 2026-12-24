@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import javax.annotation.CheckReturnValue;
+import com.google.errorprone.annotations.CheckReturnValue;
 
 
 /**
@@ -32,8 +32,8 @@ public interface AsCharset<T>
 	{
 		return as(StandardCharsets.UTF_8);
 	}
-	
-	
+
+
 	/**
 	 * @return calls {@link #as(Charset)} with {@link StandardCharsets#ISO_8859_1}.
 	 */
@@ -42,8 +42,8 @@ public interface AsCharset<T>
 	{
 		return as(StandardCharsets.ISO_8859_1);
 	}
-	
-	
+
+
 	/**
 	 * @return calls {@link #as(Charset)} with {@link StandardCharsets#US_ASCII}.
 	 */
@@ -53,7 +53,7 @@ public interface AsCharset<T>
 		return as(StandardCharsets.US_ASCII);
 	}
 
-	
+
 	/**
 	 * @return takes a Charset and returns a result based on that charset.
 	 * @param charset a charset, not null

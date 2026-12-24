@@ -14,7 +14,7 @@ package jd.commons.config;
 
 
 import java.util.stream.Stream;
-import javax.annotation.CheckReturnValue;
+import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.util.GetString;
 import jd.commons.util.SetString;

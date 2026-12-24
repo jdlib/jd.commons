@@ -16,7 +16,7 @@ package jd.commons.io.fluent;
 import java.io.InputStream;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.CheckReturnValue;
+import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;

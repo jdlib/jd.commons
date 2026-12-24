@@ -22,7 +22,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.stream.Stream;
-import javax.annotation.CheckReturnValue;
+import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.AsCharset;
 import jd.commons.io.fluent.ByteReadFrom;

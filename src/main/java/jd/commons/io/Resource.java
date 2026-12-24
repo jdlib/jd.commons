@@ -18,7 +18,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.util.Objects;
 import java.util.function.Function;
-import javax.annotation.CheckReturnValue;
+import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.io.fluent.ByteSource;
 import jd.commons.util.Utils;
