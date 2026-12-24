@@ -50,8 +50,5 @@ XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.
 (XFunction.unchecked(Files::readString) needs a target type, e.g. as argument of map(...));
 UncheckedException.wrap(e) | UncheckedException.wrapCaught(e) | UncheckedException.rethrow(e, IOException.class), also covers UncheckedIOException
 
-## Utils pitfalls
-Utils.notNull(s) returns "" for null (does NOT throw).
-
 ## Prefer plain JDK when
 Files.readString / writeString / readAllLines are enough; reviewers then need no lookup.

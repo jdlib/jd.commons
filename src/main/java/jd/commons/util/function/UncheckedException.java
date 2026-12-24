@@ -93,6 +93,7 @@ public class UncheckedException extends RuntimeException
 	 * the interrupt status is restored.
 	 *<ul>
 	 * <li>throws e if it is an instance of exceptionType
+	 * <li>throws e.getCause() if e is an {@link UncheckedIOException} and exceptionType is {@code IOException.class}
 	 * <li>throws e.getCause() if e is an {@link UncheckedException} whose cause is an instance of exceptionType
 	 * <li>throws e if it is a RuntimeException
 	 * <li>else throws a new UncheckedException wrapping e (see {@link #wrap(Exception)})

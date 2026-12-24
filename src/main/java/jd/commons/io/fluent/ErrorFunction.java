@@ -27,7 +27,8 @@ import jd.commons.util.function.XFunction;
  * <li>takes a thrown exception, converts it to an exception of another type and throws that exception.
  * 	   By default IO operations either throw IOException or RuntimeExceptions.
  *     Most operations can be made {@link ByteWriteTo#unchecked() unchecked}, i.e. only runtime
- *     exceptions are thrown, and any checked exception is wrapped into an {@link UncheckedException}.
+ *     exceptions are thrown, and any checked exception is turned into a RuntimeException
+ *     using {@link UncheckedException#wrap(Exception)}
  * <li>silences an exception, i.e. it takes a thrown exception, optionally logs it, and just
  * 		returns the exception as result of the IO operation.
  * </ul>
