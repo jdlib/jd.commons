@@ -28,9 +28,21 @@ import jd.commons.util.Utils;
  */
 public abstract class IOHandler<AS,AD extends Closeable,R,E extends Exception>
 {
+	/**
+	 * Accepts a Supplier object, runs the task implemented by this handler and returns the result.
+	 * @param arg a Supplier
+	 * @return the result
+	 * @throws E thrown if an error occurs
+	 */
 	public abstract R runSupplier(AS arg) throws E;
 
 
+	/**
+	 * Accepts the argument object, runs the task implemented by this handler and returns the result.
+	 * @param arg the argument
+	 * @return the result
+	 * @throws E thrown if an error occurs
+	 */
 	public abstract R runDirect(AD arg) throws E;
 
 
@@ -73,4 +85,3 @@ public abstract class IOHandler<AS,AD extends Closeable,R,E extends Exception>
 		}
 	}
 }
-
