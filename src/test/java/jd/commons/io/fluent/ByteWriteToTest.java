@@ -13,7 +13,7 @@
 package jd.commons.io.fluent;
 
 
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 

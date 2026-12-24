@@ -25,7 +25,7 @@ import jd.commons.check.Check;
 
 /**
  * ByteTarget can provide an OutputStream to receive binary content.
- * See {@link IO#Bytes} for factory methods to create a ByteTarget
+ * See {@link FluentIO#Bytes} for factory methods to create a ByteTarget
  * for various targets.
  */
 @FunctionalInterface

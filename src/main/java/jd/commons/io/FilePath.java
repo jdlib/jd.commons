@@ -67,7 +67,7 @@ import jd.commons.io.fluent.ByteWriteData;
 import jd.commons.io.fluent.CharReadData;
 import jd.commons.io.fluent.CharWriteData;
 import jd.commons.io.fluent.ErrorFunction;
-import jd.commons.io.fluent.IO;
+import jd.commons.io.fluent.FluentIO;
 import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XConsumer;
 import jd.commons.util.function.XFunction;
@@ -1467,7 +1467,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	@CheckReturnValue
 	public PathRead read()
 	{
-		return new PathRead(IO.Bytes.from(path_));
+		return new PathRead(FluentIO.Bytes.from(path_));
 	}
 
 
@@ -1622,7 +1622,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	@CheckReturnValue
 	public PathWrite write()
 	{
-		return new PathWrite(IO.Bytes.to(this));
+		return new PathWrite(FluentIO.Bytes.to(this));
 	}
 
 
@@ -1662,7 +1662,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		@CheckReturnValue
 		public PathWrite options(OpenOption... options)
 		{
-			return new PathWrite(IO.Bytes.to(FilePath.this, options));
+			return new PathWrite(FluentIO.Bytes.to(FilePath.this, options));
 		}
 
 

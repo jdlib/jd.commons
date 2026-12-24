@@ -15,7 +15,7 @@ package jd.commons.config;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;

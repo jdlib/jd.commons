@@ -14,7 +14,7 @@ package jd.commons.io.fluent;
 
 
 import static deepdive.ExpectStatic.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.Writer;
 import org.junit.jupiter.api.Test;
 import jd.commons.io.lib.CountingOutputStream;
@@ -39,7 +39,7 @@ public class HandlerTest
 	public void testErrorSilent()
 	{
 		// coverage for toString and IOHandler.getInner
-		expectEqual("Silent->TransferChars", IO.Chars.fromString("a").write().silent().toString());
+		expectEqual("Silent->TransferChars", FluentIO.Chars.fromString("a").write().silent().toString());
 	}
 
 

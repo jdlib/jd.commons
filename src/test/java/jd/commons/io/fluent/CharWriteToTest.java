@@ -16,7 +16,7 @@ package jd.commons.io.fluent;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static java.io.Writer.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -83,7 +83,7 @@ public class CharWriteToTest
 		// make sure that to(Appendable) flushes and closes correctly
 		ByteArrayOutputStream sink = new ByteArrayOutputStream();
 		Appendable ps = new PrintStream(new BufferedOutputStream(sink), false);
-		IO.Chars.fromString("hello").write().to(ps);
+		FluentIO.Chars.fromString("hello").write().to(ps);
 		expectEqual(5, sink.size());
 	}
 

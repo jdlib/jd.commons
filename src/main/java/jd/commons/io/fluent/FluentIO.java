@@ -18,7 +18,7 @@ package jd.commons.io.fluent;
  * a {@link #Bytes byte} and
  * a {@link #Chars char} sources and targets.
  */
-public interface IO
+public interface FluentIO
 {
 	/**
 	 * A factory to create {@link ByteSource} and {@link ByteTarget} objects.

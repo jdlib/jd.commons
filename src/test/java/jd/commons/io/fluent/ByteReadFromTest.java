@@ -14,7 +14,7 @@ package jd.commons.io.fluent;
 
 
 import static deepdive.ExpectStatic.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.sql.SQLException;

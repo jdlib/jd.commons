@@ -15,7 +15,7 @@ package jd.commons.check;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;

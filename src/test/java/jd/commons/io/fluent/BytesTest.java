@@ -17,7 +17,7 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static java.io.OutputStream.*;
 import static java.nio.charset.StandardCharsets.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;

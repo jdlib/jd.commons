@@ -16,7 +16,7 @@ Here is a coding challenge for all Java developers. How many lines of code do yo
 This is how you implement these tasks using `jd.commons`:
 
 	import static java.nio.charset.StandardCharsets.*;
-	import static jd.commons.io.fluent.IO.*; // defines symbols "Bytes" and "Chars"
+	import static jd.commons.io.fluent.FluentIO.*; // defines symbols "Bytes" and "Chars"
 	import java.io.*;
 	import java.nio.file.*;
 	import org.slf4j.Logger;

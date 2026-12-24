@@ -49,7 +49,7 @@ class WrapHandler<AS,AD extends Closeable,R,E extends Exception>
 	{
 		// explicit since javac has problems
 		BiFunction<ByteTarget,Function<OutputStream,? extends OutputStream>,ByteTarget> adapter = ByteTarget::wrap;
-		return new TargetWrapHandler<>(inner, wrapper, adapter, IO.Bytes::to);
+		return new TargetWrapHandler<>(inner, wrapper, adapter, FluentIO.Bytes::to);
 	}
 
 
@@ -58,7 +58,7 @@ class WrapHandler<AS,AD extends Closeable,R,E extends Exception>
 	{
 		// explicit since javac has problems
 		BiFunction<CharTarget,Function<Writer,? extends Writer>,CharTarget> adapter = CharTarget::wrap;
-		return new TargetWrapHandler<>(inner, wrapper, adapter, IO.Chars::to);
+		return new TargetWrapHandler<>(inner, wrapper, adapter, FluentIO.Chars::to);
 	}
 
 

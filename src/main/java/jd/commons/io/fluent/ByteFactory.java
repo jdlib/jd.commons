@@ -22,7 +22,7 @@ import jd.commons.io.lib.OpenOutputStream;
 
 /**
  * ByteFactory can create {@link ByteSource} and {@link ByteTarget} instances.
- * @see IO#Bytes
+ * @see FluentIO#Bytes
  */
 public class ByteFactory implements
 	ByteFrom<ByteSource,RuntimeException>,

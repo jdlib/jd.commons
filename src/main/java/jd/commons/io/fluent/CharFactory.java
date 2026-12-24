@@ -24,7 +24,7 @@ import jd.commons.io.lib.OpenWriter;
 
 /**
  * CharFactory can create {@link CharSource} and {@link CharTarget} instances.
- * @see IO#Chars
+ * @see FluentIO#Chars
  */
 public class CharFactory implements
 	CharFrom<CharSource,RuntimeException>,

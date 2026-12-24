@@ -3,7 +3,7 @@ Maven: io.github.jdlib:jd.commons:1.3.0
 
 ## Grammar (learn this, then guess)
 - Sources: FilePath.of(p).read() | Resource.of("a/b.txt") | Bytes.from(x) | Chars.from(reader) / Chars.fromString(s)
-  (import static jd.commons.io.fluent.IO.*;  Bytes/Chars are static fields, not classes)
+  (import static jd.commons.io.fluent.FluentIO.*;  Bytes/Chars are static fields, not classes)
 - Charset is MANDATORY before any char op: .asUtf8() | .asLatin1() | .asAscii() | .as(cs)
 - Read terminals: bytes .all() / .first(n);  chars .all() -> String, .lines().<[>trim()><removeBlank()>.toList()/first()/forEach()
 - Write: FilePath.write()[.append()].asUtf8().string(s) | .lines(...) | .bytes(b)   (lines use System.lineSeparator())

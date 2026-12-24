@@ -16,7 +16,7 @@ package jd.commons.io;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static java.nio.charset.StandardCharsets.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;

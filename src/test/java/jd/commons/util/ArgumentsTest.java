@@ -15,7 +15,7 @@ package jd.commons.util;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;

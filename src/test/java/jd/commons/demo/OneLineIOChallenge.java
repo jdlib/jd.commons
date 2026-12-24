@@ -14,7 +14,7 @@ package jd.commons.demo;
 
 
 import static java.nio.charset.StandardCharsets.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.IOException;
 import java.util.List;
 import org.slf4j.Logger;

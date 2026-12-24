@@ -22,7 +22,7 @@ import jd.commons.check.Check;
 
 /**
  * CharSource is a service which can provide a Reader.
- * See {@link IO#Chars} for factory methods to create a CharSource for various sources.
+ * See {@link FluentIO#Chars} for factory methods to create a CharSource for various sources.
  */
 @FunctionalInterface
 public interface CharSource extends CharWritable

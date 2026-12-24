@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static jd.commons.io.fluent.IO.*;
+import static jd.commons.io.fluent.FluentIO.*;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.sql.SQLException;

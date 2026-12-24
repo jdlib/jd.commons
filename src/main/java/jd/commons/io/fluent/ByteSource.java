@@ -29,7 +29,7 @@ import jd.commons.check.Check;
  * <li>{@link #write()} the content to a {@link ByteTarget}
  * <li>decode the ByteSource and turn it into a {@link CharSource}
  * </ul>
- * See {@link IO#Bytes} for factory methods to create a ByteSource for
+ * See {@link FluentIO#Bytes} for factory methods to create a ByteSource for
  * various sources.
  */
 @FunctionalInterface

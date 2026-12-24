@@ -22,7 +22,7 @@ import jd.commons.check.Check;
 
 /**
  * CharTarget can provide a Writer to receive character content.
- * See {@link IO#Chars} for factory methods to create a CharTarget for various targets.
+ * See {@link FluentIO#Chars} for factory methods to create a CharTarget for various targets.
  */
 @FunctionalInterface
 public interface CharTarget
