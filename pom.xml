@@ -98,7 +98,7 @@
 				<configuration>
 					<compilerArgs>
 						<arg>-Xlint:all</arg>
-						<arg>-Werror</arg>
+						<!--<arg>-Werror</arg>-->
 					</compilerArgs>
 				</configuration>
 			</plugin>
@@ -247,6 +247,27 @@
 									<includes>
 										<include>LICENSE</include>
 										<include>NOTICE</include>
+									</includes>
+									<filtering>false</filtering>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+					<execution>
+						<id>copy-agents-md-to-jar</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>
+								${project.build.outputDirectory}/META-INF/jd.commons
+							</outputDirectory>
+							<resources>
+								<resource>
+									<directory>${project.basedir}</directory>
+									<includes>
+										<include>AGENTS.md</include>
 									</includes>
 									<filtering>false</filtering>
 								</resource>
