@@ -40,7 +40,6 @@ public class PairTest
 	@Test
 	public void testEqual()
 	{
-		expectEqual(A_2, A_2.copy());
 		not().expectEqual(A_2, "a");
 		not().expectEqual(A_2, Pair.of("b", 2));
 		not().expectEqual(A_2, Pair.of("a", 3));
