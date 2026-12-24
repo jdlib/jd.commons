@@ -48,6 +48,12 @@ public class ClassLoadTest
 		expectError(() -> ClassLoad.forName("x").getOrThrow(IllegalStateException::new))
 			.isA(IllegalStateException.class)
 			.cause().isA(ClassNotFoundException.class);
+
+		expectError(() -> ClassLoad.forName("java.lang.String").using(new LinkageErrorLoader())
+			.getOrThrow(IllegalStateException::new))
+			.isA(IllegalStateException.class)
+			.cause()
+				.isA(NoClassDefFoundError.class);
 	}
 
 
@@ -107,12 +113,25 @@ public class ClassLoadTest
 	}
 
 
-
 	private static class MyClassLoader extends ClassLoader
 	{
 		private MyClassLoader()
 		{
 			super(ClassLoad.class.getClassLoader());
+		}
+	}
+
+	private static class LinkageErrorLoader extends ClassLoader
+	{
+		private LinkageErrorLoader()
+		{
+			super(ClassLoad.class.getClassLoader());
+		}
+
+		@Override
+		protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException
+		{
+			throw new NoClassDefFoundError(name);
 		}
 	}
 }

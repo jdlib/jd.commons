@@ -141,20 +141,16 @@ public class ClassLoad<T>
 	 * @throws E if the class cannot be loaded
 	 * @param <E> the type of the exception thrown
 	 */
-	public <E extends Throwable> Class<? extends T> getOrThrow(Function<? super Exception,E> converter) throws E
+	public <E extends Throwable> Class<? extends T> getOrThrow(Function<Throwable,E> converter) throws E
 	{
 		Check.notNull(converter, "converter");
 		try
 		{
 			return get();
 		}
-		catch(Exception e)
+		catch(Exception | LinkageError e)
 		{
 			throw converter.apply(e);
-		}
-		catch(LinkageError e)
-		{
-			throw converter.apply(new ClassNotFoundException(className_, e));
 		}
 	}
 
