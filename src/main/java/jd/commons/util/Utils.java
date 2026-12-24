@@ -36,8 +36,8 @@ public interface Utils
 	 * @param<T> the item type
 	 * @return the result array
 	 */
-	 @SuppressWarnings("unchecked")
-	 public static <T> T[] addFirst(T[] array, T... newItems)
+	@SuppressWarnings("unchecked")
+	public static <T> T[] addFirst(T[] array, T... newItems)
 	{
 		Check.notNull(array, "array");
 		if (isEmpty(newItems))
@@ -111,7 +111,7 @@ public interface Utils
 	 */
 	public static String beforeOr(String s, char c, String defaultResult)
 	{
-  		int p = s != null ? s.indexOf(c) : -1;
+		int p = s != null ? s.indexOf(c) : -1;
 		return p == -1 ? defaultResult : s.substring(0, p);
 	}
 
@@ -127,7 +127,7 @@ public interface Utils
 	 */
 	public static String beforeLastOr(String s, char c, String defaultResult)
 	{
-  		int p = s != null ? s.lastIndexOf(c) : -1;
+		int p = s != null ? s.lastIndexOf(c) : -1;
 		return p == -1 ? defaultResult : s.substring(0, p);
 	}
 
@@ -542,7 +542,7 @@ public interface Utils
 			sb = new StringBuilder(times);
 		else
 			sb.ensureCapacity(sb.length() + times);
-	 	for (int i=0; i<times; i++)
+		for (int i=0; i<times; i++)
 			sb.append(c);
 		return sb;
 	}

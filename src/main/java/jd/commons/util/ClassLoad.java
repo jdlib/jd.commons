@@ -33,7 +33,7 @@ public class ClassLoad<T>
 	/**
 	 * @return a new ClassLoad object
 	 * @param className the name of the class to be loaded
-     */
+	 */
 	public static ClassLoad<?> forName(String className)
 	{
 		return new ClassLoad<>(className);
