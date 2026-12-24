@@ -37,7 +37,7 @@ public final class CheckSize extends CheckLongBase<CheckSize>
 	 */
 	public CheckSize indexValid(long index, String what)
 	{
-		if (index < 0 || index >= value_)
+		if (index < 0 || index >= get())
 			throw failContains(what, index, "<");
 		return this;
 	}
@@ -64,7 +64,7 @@ public final class CheckSize extends CheckLongBase<CheckSize>
 	 */
 	public CheckSize endValid(long end, String what)
 	{
-		if (end < 0 || end > value_)
+		if (end < 0 || end > get())
 			throw failContains(what, end, "<=");
 		return this;
 	}
@@ -116,12 +116,12 @@ public final class CheckSize extends CheckLongBase<CheckSize>
 	@Override
 	protected String what()
 	{
-		return normWhat(what_) + (isSize_ ? ".size" : ".length");
+		return super.what() + (isSize_ ? ".size" : ".length");
 	}
 
 
 	protected IllegalArgumentException failContains(String what, long actual, String maxOp)
 	{
-		return new IllegalArgumentException(normWhat(what) + " is " + actual + ", expected to be >= 0 and " + maxOp + ' ' + value_);
+		return new IllegalArgumentException(normWhat(what) + " is " + actual + ", expected to be >= 0 and " + maxOp + ' ' + get());
 	}
 }

@@ -21,12 +21,12 @@ class CheckLongBase<T extends CheckLongBase<T>> extends CheckHelper
 	/**
 	 * The long value.
 	 */
-	protected final long value_;
+	private final long value_;
 
 	/**
 	 * Describes the value.
 	 */
-	protected final String what_;
+	private final String what_;
 
 
 	/**
