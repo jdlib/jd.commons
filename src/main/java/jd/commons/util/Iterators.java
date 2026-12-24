@@ -42,7 +42,8 @@ public interface Iterators
 	 * @return an Iterator for the array. If the array is null an empty iterator is returned.
 	 */
 	@SafeVarargs
-	public static <T> Iterator<T> of(T... array)
+	@SuppressWarnings("varargs")
+	public static <T> Iterator<T> of( T... array)
 	{
 		return array == null ? empty() : new ArrayIt<>(array, 0, array.length);
 	}
@@ -80,6 +81,7 @@ public interface Iterators
 	 * @param <T> the element type
 	 */
 	@SafeVarargs
+	@SuppressWarnings("varargs")
 	public static <T> Iterator<T> join(Iterator<T>... iterators)
 	{
 		return new JoinIt<>(iterators);

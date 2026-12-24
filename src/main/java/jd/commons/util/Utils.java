@@ -138,7 +138,9 @@ public interface Utils
 	 * @param array an array
 	 * @param<T> the item type
 	 */
-	public static <T> boolean contains(T item, @SuppressWarnings("unchecked") T... array)
+	@SafeVarargs
+	@SuppressWarnings("varargs")
+	public static <T> boolean contains(T item, T... array)
 	{
 		return indexOf(item, array) >= 0;
 	}
@@ -252,7 +254,8 @@ public interface Utils
 	 * @param array an array
 	 * @param<T> the item type
 	 */
-	public static <T> int indexOf(T item, @SuppressWarnings("unchecked") T... array)
+	@SafeVarargs
+	public static <T> int indexOf(T item, T... array)
 	{
 		if (array != null)
 		{
@@ -370,7 +373,9 @@ public interface Utils
 	 * @param values some values
 	 * @return the HashSet
 	 */
-	public static <T> HashSet<T> newHashSet(@SuppressWarnings("unchecked") T... values)
+	@SafeVarargs
+	@SuppressWarnings("varargs")
+	public static <T> HashSet<T> newHashSet(T... values)
 	{
 		HashSet<T> set = new HashSet<>(values.length);
 		Collections.addAll(set, values);
