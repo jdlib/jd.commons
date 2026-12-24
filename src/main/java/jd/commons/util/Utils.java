@@ -75,7 +75,7 @@ public interface Utils
 	 * or the defaultResult if the input does not contain the character.
 	 * @param s the input string
 	 * @param c a character
-	 * @param defaultResult returned if the character is not a found
+	 * @param defaultResult returned if the character is not found
 	 * @return the new string
 	 */
 	public static String afterOr(String s, char c, String defaultResult)
@@ -90,7 +90,7 @@ public interface Utils
 	 * or the defaultResult if the input does not contain the character.
 	 * @param s the input string
 	 * @param c a character
-	 * @param defaultResult returned if the character is not a found
+	 * @param defaultResult returned if the character is not found
 	 * @return the new string
 	 */
 	public static String afterLastOr(String s, char c, String defaultResult)
@@ -106,7 +106,7 @@ public interface Utils
 	 * the character.
 	 * @param s the input string
 	 * @param c a character
-	 * @param defaultResult returned if the character is not a found
+	 * @param defaultResult returned if the character is not found
 	 * @return the new string
 	 */
 	public static String beforeOr(String s, char c, String defaultResult)
@@ -122,7 +122,7 @@ public interface Utils
 	 * the character.
 	 * @param s the input string
 	 * @param c a character
-	 * @param defaultResult returned if the character is not a found
+	 * @param defaultResult returned if the character is not found
 	 * @return the new string
 	 */
 	public static String beforeLastOr(String s, char c, String defaultResult)
@@ -379,7 +379,7 @@ public interface Utils
 
 
 	/**
-	 * If the String is not null, it it is trimmed. If the trimmed String is
+	 * If the String is not null, it is trimmed. If the trimmed String is
 	 * empty it is set to null.
 	 * @param s a String
 	 * @return the trimmed String, or null if it was null or the trimmed String is empty
@@ -487,8 +487,8 @@ public interface Utils
 
 	/**
 	 * Converts the number to a string and pads it on the start with the fill character until it reaches the requested length.
-	 * If the fill character is '0' a negative number the zeros are added after the minus sign ({@code "-005"}),
-	 * otherwise before it ({code "  -5"}).
+	 * If the fill character is '0' and the number is negative, the zeros are added after the minus sign ({@code "-005"}),
+	 * otherwise before it ({@code "  -5"}).
 	 * @param n a number
 	 * @param newlen the requested minimal length of the resulting string
 	 * @param fillChar the character to pad the string with
@@ -517,9 +517,9 @@ public interface Utils
 
 
 	/**
-	 * @return a character replicated certain times.
+	 * @return a character repeated a given number of times.
 	 * @param c a character
-	 * @param times how often the character is replicated
+	 * @param times how often the character is repeated
 	 */
 	public static String repeat(char c, int times)
 	{
@@ -528,9 +528,9 @@ public interface Utils
 
 
 	/**
-	 * Replicates a character a certain times and appends to the StringBuilder
+	 * Repeats a character a given number of times and appends to the StringBuilder
 	 * @param c a character
-	 * @param times how often the character is replicated
+	 * @param times how often the character is repeated
 	 * @param sb a StringBuilder, if null a new StringBuilder is created
 	 * @return the StringBuilder
 	 */

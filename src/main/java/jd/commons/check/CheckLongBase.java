@@ -138,7 +138,7 @@ class CheckLongBase<T extends CheckLongBase<T>> extends CheckHelper
 
 	/**
 	 * Compares this long value to another using the given operator
-	 * and throws an exception if the comparison returns falsee
+	 * and throws an exception if the comparison returns false.
 	 * @param other another value
 	 * @param op an operator
 	 * @return this

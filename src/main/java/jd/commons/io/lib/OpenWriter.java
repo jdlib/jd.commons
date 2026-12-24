@@ -40,7 +40,7 @@ public class OpenWriter extends FilterWriter
 
 	/**
 	 * Creates a new OpenWriter.
-	 * @param writer Writer reader
+	 * @param writer a Writer
 	 */
 	protected OpenWriter(Writer writer)
 	{

@@ -51,7 +51,7 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 
 
 	/**
-	 * Creates an ErrorFunction from a factory function which when given a caugth exepction
+	 * Creates an ErrorFunction from a factory function which when given a caught exception
 	 * either creates a new exception or itself throws an exception.<br>
 	 * The first case allows you to easily specify an ErrorFunction using method lambdas,
 	 * e.g. {@code ErrorFunction.throwing(SQLException::new)}.
@@ -137,15 +137,15 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 
 
 	/**
-	 * @return accepts a result and converts it to the target resulz.
+	 * @return accepts a result and converts it to the target result.
 	 * @param result the result
 	 */
 	public abstract RO handleResult(RI result);
 
 
 	/**
-	 * @return accepts an exception throw and either rethrows an exception
-	 * 		or returns a resulz
+	 * @return accepts a thrown exception and either rethrows an exception
+	 * 		or returns a result
 	 * @param e the thrown exception
 	 */
 	public abstract RO handleException(Exception e) throws E;

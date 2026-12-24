@@ -220,7 +220,7 @@ public class Arguments
 
 
 	/**
-	 * @return if the current argument matches any of the given strings. If yes the argument is consumed
+	 * @return if the current argument matches any of the given strings. If yes, the argument is consumed
 	 * @param any the strings
 	 */
 	public boolean consumeAny(String... any)
@@ -235,7 +235,7 @@ public class Arguments
 
 
 	/**
-	 * @return a GetValue object which allows to access the next argument and convert to other types
+	 * @return a GetValue object which gives access the next argument and converts it to other types
 	 * @throws IllegalArgumentException if there are no more arguments
 	 */
 	public GetString next()
@@ -258,7 +258,7 @@ public class Arguments
 
 
 	/**
-	 * @return if the next argument starts matches the given pattern.
+	 * @return if the next argument matches the given pattern.
 	 * @param pattern a pattern
 	 */
 	public boolean nextMatches(Pattern pattern)

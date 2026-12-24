@@ -59,10 +59,10 @@ public class CharFactory implements
 	 * Creates a CharSource for the Reader and forwards to {@link CharFrom#from(CharSource)}.
 	 * The Reader can be used in subsequent CharSource operations.
 	 * The closeable flag controls if the Reader can be closed
-	 * in these operations (true) or if should stay open (false).
+	 * in these operations (true) or if it should stay open (false).
 	 * @param reader a Reader, not null
 	 * @param keepOpen if true the Reader will be wrapped in an {@link OpenReader}
-	 * 		to prevent that it is closed.
+	 * 		to prevent it from being closed
 	 * @return the CharSource
 	 */
 	public CharSource from(Reader reader, boolean keepOpen)
@@ -142,7 +142,7 @@ public class CharFactory implements
 	 * Creates a CharTarget which returns the given Writer.
 	 * @param writer a Writer, not null
 	 * @param keepOpen if true the Writer will be wrapped in an {@link OpenWriter}
-	 * 		to prevent that it is closed
+	 * 		to prevent it from being closed
 	 * @return the CharTarget
 	 */
 	public CharTarget to(Writer writer, boolean keepOpen)

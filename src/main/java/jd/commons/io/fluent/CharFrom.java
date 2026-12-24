@@ -77,7 +77,7 @@ public interface CharFrom<R,E extends Exception>
 	public default R fromString(String s) throws E
 	{
 		Check.notNull(s, "s");
-		// don't call "from(new StringReader(s))", but create a CharFrom with
+		// don't call "from(new StringReader(s))", but create a CharFrom which
 		// can be called repeatedly
 		return from(() -> new StringReader(s));
 	}
@@ -86,7 +86,7 @@ public interface CharFrom<R,E extends Exception>
 	/**
 	 * Creates a CharSource which throws the exception when a Reader is requested.
 	 * @param e either an exception (which is turned into a RuntimeException or IOException),
-	 * 		or any other objects which is used as message for an IOException.
+	 * 		or any other object which is used as message for an IOException.
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */

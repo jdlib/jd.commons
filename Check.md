@@ -12,7 +12,7 @@ we want to ensure that
 * names is not empty and does not contain null elements
 * percent is >= 0 and <= 100.0
 
-Here is how the Check class can help you
+Here is how the Check class can help you:
 
 	import jd.commons.check.Check;
 	
@@ -23,13 +23,13 @@ Here is how the Check class can help you
 		...  
 	}
 	
- On validation failure a `IllegalArgumentException` would be thrown with error messages like:
+On validation failure, an `IllegalArgumentException` is thrown with error messages like:
  
 	"id is null"
 	"names contains null"
 	"percent is 110.0, expected to be <= 100.0"
 	
-Typically you only pass a variable value to a Check method plus the variable name which is enough to construct a meaningful error message if a validation fails.
+Typically you only pass a variable value to a Check method plus the variable name, which is enough to construct a meaningful error message if a validation fails.
 
 Most methods usually return the value under test to allow for easy further processing:
 
@@ -52,7 +52,7 @@ The following list shows the methods provided by `Check` for *simple* argument c
 
 Additionally `Check` provides methods which return a specialized `Check` object for the value under test, providing a fluent API for a series of checks:
 
-* `Check.elems(Array|Collection)`,
+* `Check.elems(Array|Collection)`
 * `Check.file(File)`
 * `Check.length(long|CharSequence|Array|File)`
 * `Check.path(Path|FilePath)`
@@ -78,13 +78,13 @@ Examples:
 
 ...because it
 * allows for dense and readable code,
-* produces high quality error messages,
+* produces high-quality error messages,
 * provides a lot of validations out of the box,
 * has low runtime overhead.
 
-Other popular validation classes are `java.util.Objects` from the JDK, `com.google.common.base.Preconditions` from Guava, `org.apache.commons.lang3.Validate` from Apache Commons.
+Other popular validation classes are `java.util.Objects` from the JDK, `com.google.common.base.Preconditions` from Guava, and `org.apache.commons.lang3.Validate` from Apache Commons.
 
-Given our example this is how these alternatives would solve the challenge:
+Given our example, this is how these alternatives would solve the challenge:
 
 A pure Java solution:
 

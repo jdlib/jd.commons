@@ -61,7 +61,7 @@ public interface XFunction<T, R, E extends Exception>
 
 
 	/**
-	 * Returns an XFunction. Convinience method to obtain an XFunction from a lambda or method handle.
+	 * Returns an XFunction. Convenience method to obtain an XFunction from a lambda or method handle.
 	 * @param fn an XFunction.
 	 * @param <T> the input type
 	 * @param <R> the result type

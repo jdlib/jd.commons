@@ -45,8 +45,8 @@ public final class CheckDouble extends CheckHelper
 
 	/**
 	 * Checks that this value is equal to the given value.
-	 * Note that if this value is Double.NaN and the given value is also Double.NaN
-	 * the check will fail in accordance to IEEE 754.
+	 * Note that if this value is Double.NaN and the given value is also Double.NaN,
+	 * the check fails in accordance with IEEE 754.
 	 * @param other a value to compare
 	 * @return this
 	 * @see #isNaN()

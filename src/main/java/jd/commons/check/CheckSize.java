@@ -14,9 +14,9 @@ package jd.commons.check;
 
 
 /**
- * CheckSize allows you to check a size or length value, and if index or range value conform to size.
+ * CheckSize allows you to check a size or length value, and wether index or range value conform to the size.
  */
-public final class CheckSize extends CheckLong
+public final class CheckSize extends CheckLongBase<CheckSize>
 {
 	private final boolean isSize_; // or length
 

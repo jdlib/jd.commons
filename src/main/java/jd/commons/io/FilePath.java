@@ -83,7 +83,7 @@ import jd.commons.util.function.XFunction;
  * a local file system.<br>
  * In order to generalize to other file systems (e.g. archives, JRT) and add missing features
  * like file attributes, Java 1.7 introduced {@code Path} as a replacement for {@code File}.
- * {@code Path} designers decided to provide lot of functionality as static
+ * {@code Path} designers decided to provide a lot of functionality as static
  * methods in the new {@code java.nio.file.Files} class which makes using the {@code Path}
  * hard and non-intuitive.
  * <p>
@@ -91,7 +91,7 @@ import jd.commons.util.function.XFunction;
  * <ul>
  * <li>ease of use of the {@code java.io.File} class
  * <li>features of {@code java.nio.file.Path} class provided as instance methods
- * <li>using builders and fluent APIs to keep an easy to use interface
+ * <li>using builders and fluent APIs to keep an easy-to-use interface
  * </ul>
  */
 public class FilePath implements Comparable<FilePath>
@@ -302,7 +302,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 		/**
-		 * @return a map of attribute names and its values.
+		 * @return a map of attribute names and their values.
 		 * @param attributes the attributes to read.
 		 * 		Please consult {@link Files#readAttributes(Path, String, LinkOption...)}
 		 * 		to learn about the possible values for this parameter.
@@ -363,7 +363,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 		/**
-		 * @return an object providing a specific attributes view of this path.
+		 * @return an object providing a specific attribute view of this path.
 		 * @param viewClass a class derived from FileAttributeView
 		 * @param<V> the type of viewClass
 		 * @see Files#getFileAttributeView(Path, Class, LinkOption...)
@@ -387,7 +387,7 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * Represents the ancestors of this path, optionally including this path,
-	 * or filtered by a Predicate. The order of the ancestors is starting from nearest to root but can be reverted.
+	 * or filtered by a Predicate. The order of the ancestors is starting from nearest to root but can be reversed.
 	 * Ancestors is immutable and all methods which change the filter, order or whether to include this path
 	 * return a new Ancestors object.
 	 */
@@ -672,9 +672,9 @@ public class FilePath implements Comparable<FilePath>
 		/**
 		 * Deletes the children. This operation applies {@link FilePath#deleteIfExists()}
 		 * to all children matching the glob pattern and filter of this Children instance.
-		 * This is not a recursive delete and can fail, i.e
+		 * This is not a recursive delete and can fail, e.g.
 		 * if a child is a non-empty directory. For recursive deletes use {@link FileTree#delete()}
-		 * @return the number of deleted childrens
+		 * @return the number of deleted children
 		 * @throws IOException if an I/O error occurs
 		 * @see FileTree#delete
 		 */
@@ -778,7 +778,7 @@ public class FilePath implements Comparable<FilePath>
 	 * @param attrs an optional list of file attributes to set atomically when
 	 * 		creating the file
 	 * @return this
-	 * @throws IOException if an I/O error occurs or file already exists
+	 * @throws IOException if an I/O error occurs or the file already exists
 	 * @see Files#createFile(Path, FileAttribute...)
 	 */
 	public FilePath createFile(FileAttribute<?>... attrs) throws IOException
@@ -837,7 +837,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return a FileTarget to specifiy the link target.
+	 * @return a FileTarget to specify the link target.
 	 */
 	@CheckReturnValue
 	public FileTarget createLink()
@@ -949,7 +949,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return if the path exists, if symbolic links are not followed:
+	 * @return whether the path exists, without following symbolic links
 	 * @see Files#exists(Path, LinkOption...)
 	 */
 	public boolean existsNoFollowLinks()
@@ -1030,14 +1030,14 @@ public class FilePath implements Comparable<FilePath>
 
 	/**
 	 * Returns the type of this path.
-	 * By default symbolik links are followed: A link is reported as the type of its target
+	 * By default, symbolik links are followed: A link is reported as the type of its target
 	 * and a link whose target does not exist as {@link Type#NOT_FOUND}.
 	 * Pass {@link LinkOption#NOFOLLOW_LINKS} to get {@link Type#SYMBOLIC_LINK} for a link.
 	 * <p>
 	 * On Windows a directory junction is reported as {@link Type#DIRECTORY}, regardless
 	 * of following links or not.
 	 * <p>
-	 * This method doesn't throw an error, if the path's attribute can't be read, it returns
+	 * This method doesn't throw an error: If the path's attribute can't be read, it returns
 	 * {@link Type#UNKNOWN} instead.
 	 * @param options indicating how symbolic links are handled.
 	 * @return the type, not null
@@ -1187,7 +1187,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * Tests wether this path is the given path or lies below it,
+	 * Tests whether this path is the given path or lies below it,
 	 * comparing real paths. Unlike {@link #startsWith(FilePath)}, which compares
 	 * names only, this resolves links, junctions, {@code ..}, relative paths
 	 * and Windows 8.3 short names.
@@ -1208,24 +1208,25 @@ public class FilePath implements Comparable<FilePath>
 	/**
 	 * Returns the real path of a path that may not exist yet, such as the target of a copy.
 	 * (In that case {@link Path#toRealPath(LinkOption...)} would throw {@link NoSuchFileException}).
-	 * Therefore the method looks for the nearest exexisting ancestor, takes its real path
+	 * Therefore the method looks for the nearest existing ancestor, takes its real path
 	 * and appends the rest of the path to it.
 	 * <p>
-	 * Gotachas:
+	 * Gotchas:
 	 * <ul>
-	 * <li>A relative path is resolved against the working directory not against the tree root.
+	 * <li>A relative path is resolved against the working directory, not against the tree root.
 	 * <li>Only the existing part is canonical. toRealPath resolves links and junctions,
-	 * 		exapands Windows 8.3 short names and returns the case stored on disk.
-	 * 		The appended rest keeps caller's spelling and case and its {@code ..} elements
+	 * 		expands Windows 8.3 short names and returns the case stored on disk.
+	 * 		The appended rest keeps the caller's spelling and case and its {@code ..} elements
 	 * 		are only removed lexically by {@link Path#normalize()}.
 	 * 		That is acceptable since not yet existing parts can't be links.
 	 * <li>Files.exists() follows links. A broken link in the path counts as missing,
-	 * 		the methods climbs past it, and the link name is appended unresolved.
-	 * 		Writing through that link later can therefore end up somewhere else
-	 * <li>If no accessor exists at all (e.g. an unmounted dirve), the result is only the
+	 * 		the method climbs past it, and the link name is appended unresolved.
+	 * 		Writing through that link later can therefore end up somewhere else.
+	 * <li>If no accessor exists at all (e.g. an unmounted drive), the result is only the
 	 * 		lexically normalized absolute path.
 	 * <li>The result is a snapshot. The file system can change between this call and subsequent
 	 * 		operations.
+	 * </ul>
 	 * @param path a path, not null, possibly not existing
 	 * @return the absolute path, canonical up to the nearest existing ancestor.
 	 */
@@ -1370,7 +1371,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * A a builder to open a character stream to this FilePath.
+	 * A builder to open a character stream to this FilePath.
 	 */
 	public class CharOpen
 	{
@@ -1437,7 +1438,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return if the path does not exists
+	 * @return if the path does not exist
 	 * @param options indicating how symbolic links are handled
 	 * @see Files#notExists(Path, LinkOption...)
 	 */
@@ -1573,7 +1574,7 @@ public class FilePath implements Comparable<FilePath>
 
 
 	/**
-	 * @return the path to which this symbolic link points to.
+	 * @return the path to which this symbolic link points
 	 * @throws IOException if an I/O error occurs
 	 * @see Files#readSymbolicLink(Path)
 	 */

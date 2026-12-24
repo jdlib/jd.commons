@@ -3,13 +3,13 @@
 The `config` package contains the abstract `Config` class and various implementations.
 
 `Config` represents a map-like structure of String keys mapped to String values.
-`Config`  is thought as a replacement for `java.util.Properties`.
+`Config`  is meant as a replacement for `java.util.Properties`.
 
-It allows:
+It lets you:
 - to easily get a Config value converted to a variety of primitive or non-primitive types
 - to easily set a Config value from a variety of primitive or non-primitive types
 - to concatenate Configs, e.g. to provide default values
-- to have different `Config` backends, e.g based on `java.util.Map`, `java.util.Properties`, JNDI context, environment variables...
+- to have different `Config` backends, e.g. based on `java.util.Map`, `java.util.Properties`, JNDI context, environment variables...
 - to easily load or save Configs which are based on `java.util.Properties`
 
 ## Accessing Values
@@ -39,7 +39,7 @@ Provoke exceptions for missing values:
 ## Primary Configs
 
 `Config` itself is an abstract class. 
-Primary configs are used to be primary sources of keys and values.
+Primary configs are the primary sources of keys and values.
 Various implementations for backing data structures are provided:
 
 ### PropsConfig
@@ -79,7 +79,7 @@ The environment variables can easily be accessed using `MapConfig`:
 	
 ### JndiConfig
 	
-`JndiConfig` allows to access the values of JNDI context:
+`JndiConfig` gives access to the values of a JNDI context:
 	
 	import javax.naming.Context;
 	import jd.commons.config.JndiConfig;
@@ -125,9 +125,9 @@ of the original config starting with a given prefix.
 
 ### Immutable Configs
 
-`Config` not only allows to get values, but also set or remove a value for a key,
-or clear all values. Implementations may support or not support modifying a config.
-To ensure that a given config is immutable you can use
+`Config` lets you not only get values but also set or remove a value for a key,
+or clear all values. Implementations may or may not support modifying a config.
+To ensure that a given config is immutable you can use:
 
 	Config config = ...
 	Config immutableConfig = config.immutable();

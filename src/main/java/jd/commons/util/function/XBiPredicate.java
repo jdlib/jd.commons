@@ -21,7 +21,7 @@ import jd.commons.check.Check;
  * Represents a predicate (boolean-valued function) of two arguments.
  * This interface is similar to {@link BiPredicate} but can throw checked exceptions.
  * @param <T> the type of the first argument to the BiPredicate
- * @param <U> the type of the seconds argument to the BiPredicate
+ * @param <U> the type of the second argument to the BiPredicate
  * @param <E> the type of the Exception
  */
 @FunctionalInterface

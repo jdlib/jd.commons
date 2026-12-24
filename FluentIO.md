@@ -9,9 +9,9 @@ Here is a coding challenge for all Java developers. How many lines of code do yo
 5. Given a `java.net.Socket`, read the content, decode as ISO_8859_1 and return as a list of trimmed lines.
 6. Given a `java.io.File` source and `java.io.File` target, read the source, decode as UTF-8, encode as ISO_8859_1 and write to the target.
 7. Given a `java.io.Reader` and a `java.io.File`, write the Reader content as UTF-8 bytes to the file.
-8. Given a `java.io.File` read all bytes and only throw RuntimeExceptions.
-9. Given a `java.io.Reader` and a `java.io.File`, write the Reader content as UTF-8 bytes to the file, catch and log any exception thrown to a SLF4J logger.
-10. Given a classpath resource name, read the resource, decode as UTF-8 and return as string.
+8. Given a `java.io.File`, read all bytes and only throw RuntimeExceptions.
+9. Given a `java.io.Reader` and a `java.io.File`, write the Reader content as UTF-8 bytes to the file, catch any exception and log it to a SLF4J logger.
+10. Given a classpath resource name, read the resource, decode as UTF-8 and return it as string.
 
 This is how you implement these tasks using `jd.commons`:
 

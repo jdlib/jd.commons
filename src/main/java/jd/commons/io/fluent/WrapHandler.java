@@ -126,9 +126,9 @@ class TargetWrapHandler<AS,AD extends Closeable,R,E extends Exception>
 		// but in case the wrapping OutputStream/Writer caches output
 		// which it only flushes completely when closed
 		// the flush applied by the terminal handler
-		// would not be sufficient, there we change to ByteTarget/CharTarget
+		// would not be sufficient, therefore we change to ByteTarget/CharTarget
 		// which are closed, and at the same time
-		// the OutputStream/Write will be kept open...
+		// the OutputStream/Writer will be kept open...
 		return runSupplier(factory_.apply(arg));
 	}
 }

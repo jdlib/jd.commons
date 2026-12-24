@@ -90,7 +90,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 	/**
 	 * Writes the content to the given CharTarget.
 	 * @param target a CharTarget, not null
-	 * @return the result returned by this CharWRite
+	 * @return the result returned by this CharWrite
 	 * @throws E if an error occurs
 	 */
 	@Override
@@ -170,7 +170,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 
 
 	/**
-	 * @return a new CharWrite which catches any exception and returns as result of the
+	 * @return a new CharWrite which catches any exception and returns it as result of the
 	 *		CharWrite operation. No checked exception is thrown by the new CharWrite.
 	 */
 	@CheckReturnValue
@@ -182,7 +182,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 
 	/**
 	 * @return a new CharWriteTo builder which catches any exception, forwards to the consumer
-	 * 		(which for instance may log the exception) and return the exception as result of the
+	 * 		(which for instance may log the exception) and returns the exception as result of the
 	 *		operation. No checked exception is thrown by the new builder.
 	 */
 	@CheckReturnValue

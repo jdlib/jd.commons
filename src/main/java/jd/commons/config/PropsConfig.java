@@ -67,7 +67,7 @@ public class PropsConfig extends Config
 
 	/**
 	 * Creates a Config object based on the given properties.
-	 * @param properties a properties object. If null a new properties object is created.
+	 * @param properties a properties object. If null, a new properties object is created.
 	 */
 	public PropsConfig(Properties properties)
 	{
@@ -189,7 +189,7 @@ public class PropsConfig extends Config
 
 
 	/**
-	 * @return a PropsWriter builder to specify how and to write the Properties to.
+	 * @return a PropsWriter builder to specify how and where to write the Properties to.
 	 */
 	public PropsWrite write()
 	{

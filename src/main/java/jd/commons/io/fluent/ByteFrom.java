@@ -38,7 +38,7 @@ import jd.commons.util.function.XSupplier;
  * <li>Directly provide a {@link #from(InputStream) InputStream} to be used as ByteSource
  * <li>Specify IO related objects which
  *     can be turned into an InputStream or ByteSource. The default implementations
- *     of these methods forwards them to {@link #from(ByteSource)}
+ *     of these methods forward them to {@link #from(ByteSource)}
  * </ul>
  * The return value computed from the InputStream or ByteSource depends on the implementation.
  * @param<R> the result type

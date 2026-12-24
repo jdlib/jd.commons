@@ -42,7 +42,7 @@ a [slice operator](https://www.rfc-editor.org/rfc/rfc9535#name-array-slice-selec
 
 ## jd.commons.util.Arguments
 
-allows to process command-line arguments passed to the `main` method:
+processes command-line arguments passed to the `main` method:
 
 	import jd.commons.util.Arguments;
 	
@@ -54,7 +54,7 @@ allows to process command-line arguments passed to the `main` method:
 ## jd.commons.util.Unbox
 
 provides null-safe conversion methods from Number, Character and Boolean objects to primitive values.
-Number conversions are narrowing primitive conversion (JLS 5.1.3).
+Number conversions are narrowing primitive conversions (JLS 5.1.3).
 
 	import jd.commons.util.Unbox;
 	

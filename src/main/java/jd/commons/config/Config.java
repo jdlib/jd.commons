@@ -29,7 +29,7 @@ import jd.commons.util.SetString;
  * <li>{@link #set(String)} returns a {@link SetString} builder to pass non-string values and converts them to a String.
  * </ul>
  * <p>
- * Config implementations exists for several sources (Properties, Maps, JNDI context).<br>
+ * Config implementations exist for several sources (Properties, Maps, JNDI context).<br>
  * Config objects can be {@link #concat(Config...) concatenated} to provide fallback values.<br>
  * Config can be {@link #prefix(String) prefixed}, i.e. a key prefix is automatically applied
  * 		when accessing a key value.<br>
@@ -61,7 +61,7 @@ public abstract class Config
 
 
 	/**
-	 * Retrieves the key value and makes available via the returned GetString object.
+	 * Retrieves the key value and makes it available via the returned GetString object.
 	 * @param key the key, must not be null or empty
 	 * @return a {@link GetString} object to access or convert the key value.
 	 */
@@ -153,7 +153,7 @@ public abstract class Config
 
 
 	/**
-	 * Removes a key. This a shortcut for {@code setValue(key, null)}
+	 * Removes a key. This is a shortcut for {@code setValue(key, null)}
 	 * @param key a key, checked to be not empty
 	 * @return this
 	 */
@@ -172,7 +172,7 @@ public abstract class Config
 
 	/**
 	 * @return a new config object which wraps this config.
-	 * @param prefix a prefix which is automatically preprended
+	 * @param prefix a prefix which is automatically prepended
 	 * 		to every key:
 	 * 		Example:
 	 * 		<code>

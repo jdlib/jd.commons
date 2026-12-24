@@ -37,7 +37,7 @@ import jd.commons.check.Check;
  * </ul>
  */
 // about prefixing:
-// when JndiConfig#prefixed is called, JndiConfig could switch to Context bound to the prefix
+// when JndiConfig#prefixed is called, JndiConfig could switch to Context bounded to the prefix
 // and return a new JndiConfig instead of a PrefixedConfig
 // We don't do this since we don't know if the Context.lookup(prefix) results in a valid Context
 public class JndiConfig extends Config

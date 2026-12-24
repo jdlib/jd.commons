@@ -14,13 +14,13 @@
  * The {@code config} package contains the abstract {@link jd.commons.config.Config} class and
  * various implementations.<p>
  * {@code Config} represents a map-like structure of String keys mapped to String values and
- * is thought as a replacement for {@link java.util.Properties}.<br>
+ * is meant as a replacement for {@link java.util.Properties}.<br>
  * It allows:
  * <ul>
  * <li>to easily get a Config value converted to a variety of (primitive or non-primitive) types
  * <li>to easily set a Config value from a variety of (primitive or non-primitive) types
  * <li>to concatenate Configs, to provide default values
- * <li>to have different Config backends, e.g based on {@link java.util.Map}, {@link java.util.Properties},
+ * <li>to have different Config backends, e.g. based on {@link java.util.Map}, {@link java.util.Properties},
  * 	   {@link javax.naming.Context JNDI context}, environment variables...
  * <li>to easily load or save Configs based on {@link java.util.Properties}
  * </ul>
@@ -49,7 +49,7 @@
  * installDir = config.get("installDir").notEmpty().asFile(); // will complain if value missing or empty
  * </code></pre>
  * <h2>Primary Configs</h2>
- * Config itself is an abstract class. Primary configs are used to be primary sources of keys and values.
+ * Config itself is an abstract class. Primary configs are the primary sources of keys and values.
  * Various implementations for backing data structures are provided:
  * <h3>PropsConfig</h3>
  * {@link jd.commons.config.PropsConfig} wraps a java.util.Properties object and makes use of its
@@ -99,7 +99,7 @@
  * <h2>Derived Configs</h2>
  * Existing configs can be transformed to other configs:
  * <h3>Concatenated Configs</h3>
- * Given multiple configs you can create a new immutable `Config` which returns the
+ * Given multiple configs you can create a new immutable {@code Config} which returns the
  * value from the first config which contains the key. Effectively a config can be backed
  * by other configs to provide default values:
  * <pre><code>

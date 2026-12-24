@@ -19,7 +19,7 @@ import jd.commons.check.Check;
 
 
 /**
- * ProxyOutputStream is OutputStream which forwards all method calls
+ * ProxyOutputStream is an OutputStream which forwards all method calls
  * to another OutputStream. Subclasses of this class
  * may override some of the methods to provide additional functionality.
  * This class is similar to java.io.FilterOutputStream with these differences:

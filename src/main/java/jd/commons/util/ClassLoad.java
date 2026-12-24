@@ -134,7 +134,7 @@ public class ClassLoad<T>
 
 
 	/**
-	 * Loads and return the class or throws the exception created by the converted.
+	 * Loads and returns the class or throws the exception created by the converter.
 	 * A {@link LinkageError} is passed to the converter wrapped in a ClassNotFoundException.
 	 * @param converter converts an Exception into a target exception.
 	 * @return the loaded class

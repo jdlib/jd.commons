@@ -22,7 +22,7 @@ import jd.commons.check.Check;
  * a checked exception, i.e. a Exception which is not a RuntimeException.
  * One could use other RuntimeException classes for the same purpose,
  * e.g. {@link IllegalStateException} but UncheckedException uniquely expresses
- * the fact the orginal exception was a checked exception.
+ * the fact the original exception was a checked exception.
  * @see UncheckedIOException
  */
 public class UncheckedException extends RuntimeException
@@ -33,7 +33,7 @@ public class UncheckedException extends RuntimeException
 	/**
 	 * Turns an Exception into an unchecked exception, i.e. a RuntimeException.
 	 * If e is a caught exception and you want to rethrow it as RuntimeException then you might want to
-	 * call {@link #wrapCaught(Exception)} instead which recognized if e is an InterruptedException
+	 * call {@link #wrapCaught(Exception)} instead, which recognizes if e is an InterruptedException
 	 * and restores the interrupt flag.
 	 * @param e an exception, not null
 	 * @return If the exception is a RuntimeException it is returned. Else a new UncheckedException is
@@ -79,7 +79,7 @@ public class UncheckedException extends RuntimeException
 	 * <li>throws e if it is an instance of exceptionType
 	 * <li>throws e.getCause() if e is an {@link UncheckedException} whose cause is an instance of exceptionType
 	 * <li>throws e if it is a RuntimeException
-	 * <li>else throws a new UncheckedException wrapping e (see {@link #wrap(Exception)}
+	 * <li>else throws a new UncheckedException wrapping e (see {@link #wrap(Exception)})
 	 * </ul>
 	 * @param e an exception
 	 * @param exceptionType the exception type

@@ -55,10 +55,10 @@ public class ByteFactory implements
 	 * Creates a ByteSource for the InputStream and forwards to {@link ByteFrom#from(ByteSource)}.
 	 * The InputStream can be used in subsequent ByteSource operations.
 	 * The keepOpen flag controls if the InputStream can be closed
-	 * in these operations (false) or if should stay open (true).
+	 * in these operations (false) or if it should stay open (true).
 	 * @param in an InputStream, not null
 	 * @param keepOpen if true the InputStream will be wrapped in an {@link OpenInputStream}
-	 * 		to prevent that it is closed
+	 * 		to prevent it from being closed
 	 * @return the result of the operation implemented by this ByteFrom class
 	 */
 	public ByteSource from(InputStream in, boolean keepOpen)
@@ -96,7 +96,7 @@ public class ByteFactory implements
 	 * Creates a ByteTarget which returns the given OutputStream.
 	 * @param out an OutputStream, not null
 	 * @param keepOpen if true the OutputStream will be wrapped in an {@link OpenOutputStream}
-	 * 		to prevent that it is closed
+	 * 		to prevent it from being closed
 	 * @return the ByteTarget
 	 */
 	public ByteTarget to(OutputStream out, boolean keepOpen)

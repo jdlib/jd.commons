@@ -130,7 +130,7 @@ public interface GetString
 
 
 	/**
-	 * @return the value converted to the functions result.
+	 * @return the value converted to the function's result.
 	 * @param fn a function
 	 * @param<T> the result type
 	 */
@@ -173,7 +173,7 @@ public interface GetString
 
 	/**
 	 * Parses and returns the value as a boolean. The string value is trimmed and compared while ignoring case
-	 * with given true and false value.
+	 * with the given true and false values.
 	 * @param trueValue the string value that corresponds to true
 	 * @param falseValue the string value that corresponds to false
 	 * @return the parsed boolean value
@@ -391,7 +391,7 @@ public interface GetString
 	 * Splits the value by the given pattern and returns an array of the parts.
 	 * If the value is null, an empty array is returned.
 	 * @param splitPattern a pattern
-	 * @return the splitted elements
+	 * @return the split elements
 	 */
 	public default String[] asSplit(String splitPattern)
 	{
@@ -404,7 +404,7 @@ public interface GetString
 	 * Splits the value by the given pattern and returns an array of the parts.
 	 * If the value is null, an empty array is returned.
 	 * @param splitPattern a pattern
-	 * @return the splitted elements
+	 * @return the split elements
 	 */
 	public default String[] asSplit(Pattern splitPattern)
 	{

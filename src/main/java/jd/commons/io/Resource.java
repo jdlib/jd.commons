@@ -95,7 +95,7 @@ public class Resource implements ByteSource
 		//   since for classes loaded by the bootstrap ClassLoader
 		//   the returned ClassLoader is null
 		// - don't use the simple class name and relative loading since
-		//   for inner classes the simple clas name does not contain the outer class names
+		//   for inner classes the simple class name does not contain the outer class names
 		String resName  = '/' + c.getName().replace('.', '/') + ".class";
 		return new Resource(resName, ResourceLoader.of(c));
 	}
@@ -110,9 +110,9 @@ public class Resource implements ByteSource
 
 	/**
 	 * Adds the path of the name of this resource, defined by the given context object:
-	 * If the context is a Class then then the path is the package of the class,
+	 * If the context is a Class then the path is the package of the class,
 	 * with dots converted to slashes; else the path of the class of the context object is added.
-	 * If this resource has a non empty name a '/' is automatically insert between
+	 * If this resource has a non empty name a '/' is automatically inserted between
 	 * the current name and the added path.
 	 * @param context a context object
 	 * @return a new Resource with the appended path

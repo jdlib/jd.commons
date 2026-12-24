@@ -90,7 +90,7 @@ public interface Unbox
 
 
 	/**
-	 * @return the Character converted to a char value. If the Character is null the
+	 * @return the Character converted to a char value. If the Character is null, the
 	 * default value is returned
 	 * @param c a Character, can be null
 	 * @param defaultValue a default value
@@ -112,7 +112,7 @@ public interface Unbox
 
 
 	/**
-	 * @return the Number converted to a double value. If the Number is null the
+	 * @return the Number converted to a double value. If the Number is null, the
 	 * default value is returned
 	 * @param n a Number, can be null
 	 * @param defaultValue a default value

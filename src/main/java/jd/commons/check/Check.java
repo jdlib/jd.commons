@@ -34,7 +34,7 @@ import jd.commons.io.FilePath;
  * Check.notNull(title, "title");
  * </code>
  * If the check fails, an IllegalArgumentException with a descriptive message is thrown.
- * In the above example, if title variable is null then an IEA with message "title is null" will be thrown.
+ * In the above example, if the title variable is null, an IEA with the message "title is null" will be thrown.
  * <p>
  * Some of the check methods will perform a check on the provided argument:
  * <code>
@@ -127,7 +127,7 @@ public abstract class Check
 	 * @param arg the argument
 	 * @param type the expected class
 	 * @param <T> the class type
-	 * @return the argument casted to T
+	 * @return the argument cast to T
 	 * @exception IllegalArgumentException if the object is not an instance of the class.
 	 */
 	public static <T> T isA(Object arg, Class<T> type)
@@ -142,7 +142,7 @@ public abstract class Check
 	 * @param type the expected class
 	 * @param what describes the argument
 	 * @param <T> the class type
-	 * @return the argument casted to T
+	 * @return the argument cast to T
 	 * @exception IllegalArgumentException if the object is not an instance of the class.
 	 */
 	@SuppressWarnings("unchecked")
@@ -206,7 +206,7 @@ public abstract class Check
 	 * @param superType a potential super class or interface of {@code argType}
 	 * @param<T> the type of {@code superType}
 	 * @exception IllegalArgumentException if the argument class is not {@link Class#isAssignableFrom(Class) derived} from the super class
-	 * @return the argument class casted to the super class
+	 * @return the argument class cast to the super class
 	 * @see Class#isAssignableFrom(Class)
 	 */
 	@SuppressWarnings("unchecked")
@@ -524,7 +524,7 @@ public abstract class Check
 
 
 	/**
-	 * Checks that two objects are not same.
+	 * Checks that two objects are not the same.
 	 * @param arg1 the first argument
 	 * @param arg2 the second argument
 	 * @param <T> the type of the first argument

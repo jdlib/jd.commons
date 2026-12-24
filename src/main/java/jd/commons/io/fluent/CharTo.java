@@ -69,7 +69,7 @@ public interface CharTo<T,E extends Exception>
 	/**
 	 * Creates a CharTarget which throws the exception when a Writer is requested.
 	 * @param e either an exception (which is turned into a RuntimeException or IOException),
-	 * 		or any other objects which is used as message for an IOException.
+	 * 		or any other object which is used as message for an IOException.
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 */

@@ -110,7 +110,7 @@ public interface ResourceLoader
 
 
 	/**
-	 * Returns an InputStream to the resource or null if it not found.
+	 * Returns an InputStream to the resource or null if it is not found.
 	 * @param name the resource name
 	 * @return an InputStream or null
 	 * @throws IOException if an I/O error occurs
@@ -133,7 +133,7 @@ public interface ResourceLoader
 
 
 	/**
-	 * Returns a URL to the resource or null if it not found.
+	 * Returns a URL to the resource or null if it is snot found.
 	 * @param name the resource name
 	 * @return a URL or null
 	 */

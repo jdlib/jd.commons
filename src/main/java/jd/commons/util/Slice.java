@@ -235,7 +235,7 @@ public class Slice
 	public interface SliceConsumer
 	{
 		/**
-		 * Feeds the next index pair into the conumer
+		 * Feeds the next index pair into the consumer.
 		 * @param src the index into the source list or array
 		 * @param dest the index into the destination. The first dest index
 		 * 		is 0, and in each invocation the dest index is the previous + 1.

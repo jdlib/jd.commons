@@ -49,8 +49,8 @@ import jd.commons.util.function.XFunction;
  * <ul>
  * <li>{@link #setIncludeRoot(boolean) include} or {@link #setExcludeRoot() exclude} the root
  * <li>only consist of the paths which match a {@link FileTree#addFilter(BiPredicate) filter}
- * <li>include traversal {@link #setOptions(FileVisitOption...) FileVisitOption options}, i.e. if to follow
- * 		symbolic links (by default links are not followed).
+ * <li>include traversal {@link #setOptions(FileVisitOption...) FileVisitOption options}, i.e.
+ * 		whether to follow symbolic links (by default links are not followed).
  * <li>only include descendants up to a certain {@link #setMaxDepth(int) directory depth}
  * </ul>
  * <p>
@@ -241,7 +241,7 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Adds a new filter for regular files to this FileTree.
-	 * The filter is only applied  to regular files, all other paths, especially directories are not filtered.
+	 * The filter is only applied  to regular files, all other paths, especially directories, are not filtered.
 	 * @param newFilter a filter, not null
 	 * @return this
 	 * @see #addFilter(BiPredicate)
@@ -274,7 +274,7 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Adds a new filter to the existing filter if this tree.
+	 * Adds a new filter to the existing filter of this tree.
 	 * Note that if a directory does not match the filter, its subtree is still processed
 	 * (i.e. forwarded to a visitor or contained in the result stream).
 	 * To skip a whole subtree you need to use a {@link #accept(FileVisitor) visitor} instead
@@ -359,7 +359,7 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Allows you to copy the FileTree. It returns a FileTarget object to specify the target location
-	 * and then copies the tree, obying filters, to the new location.
+	 * and then copies the tree, obeying filters, to the new location.
 	 * If the target equals the root or a subfolder inside the root the copy operation
 	 * fails with an IllegalArgumentException.
 	 * @param options the copy options
@@ -512,7 +512,7 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Passes a Stream of the members of this tree, to a function and returns its result.
-	 * The stream is closed when then function returns.
+	 * The stream is closed when the function returns.
 	 * Tree traversal is depth-first, using the {@link #getOptions() options},
 	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion} and
 	 * {@link #getFilter() filter settings} of this tree to enumerate its members.
@@ -523,7 +523,7 @@ public class FileTree implements Cloneable
 	{
 		Check.notNull(fn, "fn");
 
-		// return early for non-existents root, Files.walk would fail
+		// return early for a non-existent root, Files.walk would fail
 		Path rootPath = root_.toNioPath();
 		if (!Files.exists(rootPath))
 			return fn.apply(Stream.empty());

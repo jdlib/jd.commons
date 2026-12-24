@@ -63,7 +63,7 @@ public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
 
 	/**
 	 * @return a new CharReadFrom which catches any exception and returns it as result of the
-	 *		operation. No checked exception are thrown by the new CharReadFrom object.
+	 *		operation. No checked exception is thrown by the new CharReadFrom object.
 	 */
 	@CheckReturnValue
 	public CharReadFrom<Exception,RuntimeException> silent()
@@ -74,7 +74,7 @@ public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
 
 	/**
 	 * @return a new CharReadFrom which catches any exception, forwards to the consumer
-	 * 		(which for instance may log the exception) and return the exception as result of the
+	 * 		(which for instance may log the exception) and returns the exception as result of the
 	 *		operation. No checked exception is thrown by the new CharReadFrom object.
 	 */
 	@CheckReturnValue

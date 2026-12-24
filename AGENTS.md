@@ -43,11 +43,11 @@ Messages contain values: don't run value-printing checks on personal data.
 Config c = new PropsConfig() / PropsConfig.readProps().from(file) / MapConfig.getenv() / PropsConfig.system()
 c.get("k").value() | .asInt() (trims; throws if missing/malformed) | .asIntOr(8080) (default only if missing/empty; malformed throws)
 .notEmpty().asFile() | .asEnumOr(E.class, d) | c.set("k").to(4.5) | Config.concat(a,b) | c.prefix("app.") (include the dot) | c.immutable() (read-only view)
-asBoolean() ignores case and trims, accepts true/false. PropsConfig reads files as ISO-8859-1 by default, readProps().asUtf8() reads UTF-8.
+asBoolean() ignores case and trims, accepts true/false. PropsConfig reads files as ISO-8859-1 by default; readProps().asUtf8() reads UTF-8.
 
 ## Checked lambdas
 XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.unchecked(f))
-(XFunction.unchecked(Files::readString) needs a target type, e.g. as argument of map(...);
+(XFunction.unchecked(Files::readString) needs a target type, e.g. as argument of map(...));
 UncheckedException.wrap(e) | UncheckedException.rethrow(e, IOException.class)
 
 ## Utils pitfalls

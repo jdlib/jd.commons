@@ -30,7 +30,7 @@
  * XBiPredicate ...
  * </code></pre><p>
  * Like their unchecked counterparts, you can combine or chain them.<br>
- * Every checked instance can be also turned into their unchecked counterpart.
+ * Every checked instance can be also turned into its unchecked counterpart.
  * Any checked exception is turned automatically into a RuntimeException
  * {@code jd.commons.util.function.UncheckedException} having the checked exception as cause:
  * <pre><code>

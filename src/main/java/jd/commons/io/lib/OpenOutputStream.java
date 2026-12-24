@@ -25,7 +25,7 @@ import jd.commons.check.Check;
 public class OpenOutputStream extends ProxyOutputStream
 {
 	/**
-	 * Returns am OpenOutputStream which wraps the given OutputStream and does nothing when its close method is called.
+	 * Returns an OpenOutputStream which wraps the given OutputStream and does nothing when its close method is called.
 	 * If the provided stream is already an OpenOutputStream it is returned unchanged.
 	 * @param out an OutputStream, not null
 	 * @return an OpenOutputStream
