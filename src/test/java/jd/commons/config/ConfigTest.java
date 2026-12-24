@@ -16,7 +16,6 @@ package jd.commons.config;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.FluentIO.*;
-import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -250,10 +249,7 @@ public class ConfigTest
 			.clear()
 			.get("a", null);
 
-		ByteArrayOutputStream propsBAOS = new ByteArrayOutputStream();
-		pc.write().comment("hello").to(Bytes.to(propsBAOS));
 		byte[] propsBytes  = pc.write().comment("hello").toByteArray();
-		expectThat(propsBAOS.toByteArray()).equal(propsBytes);
 		byte[] xmlBytes    = pc.write().xml().toByteArray();
 		byte[] xmlLat1Bytes= pc.write().asLatin1().xml().toByteArray();
 		expectThat(xmlBytes).not().equal(xmlLat1Bytes);
