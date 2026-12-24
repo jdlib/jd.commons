@@ -31,7 +31,7 @@ public class PairTest
 			expectEqual(2, s);
 		});
 
-		expectEqual(3, A_2.reduce((f,s) -> f.length() + s));
+		expectEqual(Integer.valueOf(3), A_2.reduce((f,s) -> f.length() + s));
 
 		expectThat(Pair.stream(A_2)).elems$("a", 2);
 	}
