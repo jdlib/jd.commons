@@ -27,7 +27,6 @@ import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import jd.commons.check.Check;
-import jd.commons.io.FilePath;
 import jd.commons.util.function.XSupplier;
 
 
@@ -79,15 +78,15 @@ public interface ByteFrom<R,E extends Exception>
 
 
 	/**
-	 * Creates a ByteSource for the InputStream provided by the FilePath.
+	 * Creates a ByteSource for the InputStream provided by the path.
 	 * Forwards the call to {@link #from(Path, OpenOption...)} using the Path contained in the FilePath.
-	 * @param path a path, not null
+	 * @param path a PathLike object, providing a Path, not null
 	 * @param options specifying how the path is opened
 	 * @return the computed result
 	 * @throws E if an error occurs
 	 * @see Files#newInputStream(Path, OpenOption...)
 	 */
-	public default R from(FilePath path, OpenOption... options) throws E
+	public default R from(Check.PathLike path, OpenOption... options) throws E
 	{
 		return from(Check.notNull(path, "path").toNioPath(), options);
 	}

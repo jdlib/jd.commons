@@ -94,7 +94,7 @@ import jd.commons.util.function.XFunction;
  * <li>using builders and fluent APIs to keep an easy-to-use interface
  * </ul>
  */
-public class FilePath implements Comparable<FilePath>
+public class FilePath implements Comparable<FilePath>, Check.PathLike
 {
 	/**
 	 * Categorizes a FilePath.
@@ -1740,6 +1740,7 @@ public class FilePath implements Comparable<FilePath>
 	/**
 	 * @return the Path object used by this FilePath.
 	 */
+	@Override
 	public Path toNioPath()
 	{
 		return path_;

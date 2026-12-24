@@ -23,7 +23,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
-import jd.commons.io.FilePath;
 
 
 /**
@@ -562,19 +561,36 @@ public abstract class Check
 	}
 
 
-	public static CheckPath path(FilePath path, LinkOption... options)
+	/**
+	 * PathLike can provide a Path.
+	 * Its main purpose is to be being implemented by jd.commons.io.FilePath,
+	 * so we can do the same checks on FilePath as on Path,
+	 * without needing to making the check package dependent on the io package.
+	 */
+	public interface PathLike
+	{
+		public Path toNioPath();
+	}
+
+
+	/**
+	 * @return a PathCheck object which allows to check the given Path argument.
+	 * @param path a PathLike which provides a Path, not null
+	 * @param options LinkOptions used in the checks
+	 */
+	public static CheckPath path(PathLike path, LinkOption... options)
 	{
 		return path(path, null, options);
 	}
 
 
 	/**
-	 * @return a PathCheck object which allows to check the given FilePath argument.
-	 * @param path a Path
+	 * @return a PathCheck object which allows to check the given PathLike argument.
+	 * @param path a PathLike which provides a Path, not null
 	 * @param what describes the argument
 	 * @param options LinkOptions used in the checks
 	 */
-	public static CheckPath path(FilePath path, String what, LinkOption... options)
+	public static CheckPath path(PathLike path, String what, LinkOption... options)
 	{
 		return new CheckPath(Check.notNull(path, what != null ? what : "path").toNioPath(), what, options);
 	}
@@ -650,7 +666,7 @@ public abstract class Check
 	 * @param what describes the argument
 	 * @return the CheckSize object
 	 */
-	public static CheckSize size(FilePath arg, String what)
+	public static CheckSize size(PathLike arg, String what)
 	{
 		notNull(arg, what);
 		return size(arg.toNioPath(), what);
