@@ -5,7 +5,7 @@ Maven: io.github.jdlib:jd.commons:1.3.0
 - Sources: FilePath.of(p).read() | Resource.of("a/b.txt") | Bytes.from(x) | Chars.from(reader) / Chars.fromString(s)
   (import static jd.commons.io.fluent.FluentIO.*;  Bytes/Chars are static fields, not classes)
 - Charset is MANDATORY before any char op: .asUtf8() | .asLatin1() | .asAscii() | .as(cs)
-- Read terminals: bytes .all() / .first(n);  chars .all() -> String, .lines().<[>trim()><removeBlank()>.toList()/first()/forEach()
+- Read terminals: bytes .all() / .first(n);  chars .all() -> String, .lines().[.trim()|.removeBlank()].toList()/first()/forEach()
 - Write: FilePath.write()[.append()].asUtf8().string(s) | .lines(...) | .bytes(b)   (lines use System.lineSeparator())
 - Copy source to target: <source>.write().to(target)   e.g. Resource.of(n).write().to(file); Chars.from(r).write().asUtf8().to(path)
 - Result as String: <charSource>.write().toText()   (NOT toString())
@@ -19,11 +19,11 @@ FilePath.of(..) wraps Path; Files.* static methods become instance methods (see 
 - children()<.glob("*.txt")><.filter(p)>.toList()/size()/delete()     (non-recursive)
 - write().append() appends to an existing or creates a missing file
 - FileTree setters change the tree: use a new FileTree.of(dir) per operation
-- NEVER copy a tree into itself; on Windows deleteRecursively() follows directory junctions
+- on Windows deleteRecursively() deletes directory junctions without descending
 - deleteRecursively()  |  delete() (fails on non-empty dir)  |  deleteIfExists()
 - FileTree.of(dir).setExcludeRoot().copy(REPLACE_EXISTING).to(dest)   copies CONTENTS of dir into dest
   (without setExcludeRoot(): creates dest/<dirName>/...)
-- FileTree.of(dir).addFileFilter((f,attrs) -> ...).toList() / stream() / delete()
+- FileTree.of(dir).addFileFilter((f,attrs) -> ...).toList() / apply(s -> ...) / delete()
 - Temp: try (FilePath.Closeable t = FilePath.of(Files.createTempDirectory("x")).toCloseable()) {..}  // deletes recursively
 
 ## Resources
@@ -34,7 +34,7 @@ Resource.of("dir/file.txt")   NO leading slash (ClassLoader-relative, loader = j
 ## Check (argument validation)
 Throws IllegalArgumentException for EVERYTHING, including null (not NPE). 2nd arg is the NAME, not a message.
 Check.notNull(x,"x") | notEmpty(s|coll|map|array,"s") | notBlank(s,"s") | isTrue(cond,"cond desc") | isA(o,Type.class,"o")
-Check.value(n,"n").greater(0).lessEq(10).get()   (int/long/double; positive()/finite()/notNaN() only for double)
+Check.value(n,"n").greater(0).lessEq(10).get()   (int/long/double; finite()/notNaN() only for double)
 Check.size(coll,"c").greater(0).indexValid(i, "i") | .rangeValid(start,end) (end exclusive) | Check.elems(list,"l").notEmpty().noneNull()
 Check.path(p,"p").exists().isFile() | Check.file(f,"f").isDir()
 Messages contain values: don't run value-printing checks on personal data.
@@ -43,12 +43,12 @@ Messages contain values: don't run value-printing checks on personal data.
 Config c = new PropsConfig() / PropsConfig.readProps().from(file) / MapConfig.getenv() / PropsConfig.system()
 c.get("k").value() | .asInt() (trims; throws if missing/malformed) | .asIntOr(8080) (default only if missing/empty; malformed throws)
 .notEmpty().asFile() | .asEnumOr(E.class, d) | c.set("k").to(4.5) | Config.concat(a,b) | c.prefix("app.") (include the dot) | c.immutable() (read-only view)
-asBoolean() ignores case and trims, accepts true/false. PropsConfig reads files as ISO-8859-1 by default; readProps().asUtf8() reads UTF-8.
+asBoolean() ignores case and trims, accepts true/false. PropsConfig reads and writes files as ISO-8859-1 by default; readProps().asUtf8() reads UTF-8, writeProps().asUtf8() writes UTF-8
 
 ## Checked lambdas
 XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.unchecked(f))
 (XFunction.unchecked(Files::readString) needs a target type, e.g. as argument of map(...));
-UncheckedException.wrap(e) | UncheckedException.rethrow(e, IOException.class), also covers UncheckedIOException
+UncheckedException.wrap(e) | UncheckedException.wrapCaught(e) | UncheckedException.rethrow(e, IOException.class), also covers UncheckedIOException
 
 ## Utils pitfalls
 Utils.notNull(s) returns "" for null (does NOT throw).
