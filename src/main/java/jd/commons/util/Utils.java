@@ -588,9 +588,9 @@ public interface Utils
 
 
 	/**
-	 * Returns a string with all trailung space removed, where space is defined as any character whose
+	 * Returns a string with all trailing space removed, where space is defined as any character whose
 	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
-	 * then null is returned
+	 * then null is returned.
 	 * @return the String with trailing space removed.
 	 * @param s a String
 	 * @see String#trim()
