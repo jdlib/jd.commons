@@ -84,7 +84,7 @@ public class CheckTest
 	public void testEqual()
 	{
 		Check.equal("a", "a");
-		failCheck(() -> Check.equal(1, 2), "1 not equal to 2");
+		failCheck(() -> Check.equal(1, 2), "arg1 is 1, arg2 is 2, expected to be equal");
 	}
 
 
@@ -273,7 +273,7 @@ public class CheckTest
 	public void testNotEqual()
 	{
 		expectSame("a", Check.notEqual("a", "b"));
-		failCheck(() -> Check.notEqual("a", "a"), "\"a\" equal");
+		failCheck(() -> Check.notEqual("a", "a"), "arg1 is \"a\", arg2 is \"a\", expected to differ");
 	}
 
 
@@ -289,7 +289,8 @@ public class CheckTest
 	public void testNotSame()
 	{
 		expectSame("a", Check.notSame("a", "b"));
-		failCheck(() -> Check.notSame("a", "a"), "\"a\" same as other arg");
+		failCheck(() -> Check.notSame("a", "p1", "a", "p2"),
+			"p1 is " + CheckHelper.identityString("a") + ", p2 is " + CheckHelper.identityString("a") + ", expected to be different objects");
 	}
 
 
@@ -320,7 +321,7 @@ public class CheckTest
 	public void testSame()
 	{
 		expectSame("a", Check.same("a", "a"));
-		failCheck(() -> Check.same("a", null), "\"a\" not same as null");
+		failCheck(() -> Check.same("a", null), "arg1 is " + CheckHelper.identityString("a") + ", arg2 is null, expected to be the same object");
 	}
 
 

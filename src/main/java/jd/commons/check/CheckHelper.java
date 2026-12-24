@@ -24,7 +24,18 @@ class CheckHelper
 	 */
 	protected static String normWhat(String what)
 	{
-		return what != null ? what : "arg";
+		return normWhat(what, "arg");
+	}
+
+
+	/**
+	 * @param what a description
+	 * @param defaultWhat a default description
+	 * @return what if not null, else defaultWhat
+	 */
+	protected static String normWhat(String what, String defaultWhat)
+	{
+		return what != null ? what : defaultWhat;
 	}
 
 
@@ -54,6 +65,12 @@ class CheckHelper
 	}
 
 
+	protected static String identityString(Object arg)
+	{
+		return arg == null ? "null" : argString(arg) + '@' + Integer.toHexString(System.identityHashCode(arg));
+	}
+
+
 	/**
 	 * @return an IllegalArgumentException which describes a failed comparison between number values
 	 * @param what describes the actual argument
@@ -64,5 +81,19 @@ class CheckHelper
 	protected static IllegalArgumentException failCompareEx(String what, Number actual, Number expected, CheckOp op)
 	{
 		return new IllegalArgumentException(normWhat(what) + " is " + actual + ", expected to be " + op.symbol() + ' ' + expected);
+	}
+
+
+	protected static IllegalArgumentException failPairEx(String what1, String arg1, String what2, String arg2, String expectation)
+	{
+		return new IllegalArgumentException(normWhat(what1, "arg1") + " is " + arg1 + ", " +
+			normWhat(what2, "arg2") + " is " + arg2 + ", expected to " + expectation);
+	}
+
+
+	protected static IllegalArgumentException failBothEx(String what1, String what2, String arg, String expectation)
+	{
+		return new IllegalArgumentException(normWhat(what1, "arg1") + " and " +
+			normWhat(what2, "arg2") + " are both " + arg + ", expected to " + expectation);
 	}
 }
