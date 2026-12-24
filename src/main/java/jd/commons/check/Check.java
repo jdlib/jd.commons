@@ -527,7 +527,7 @@ public abstract class Check
 	 * @param what2 describes arg2
 	 * @param<T> the argument type
 	 * @return the first argument
-	 * @exception IllegalArgumentException if the two objects are not equal
+	 * @exception IllegalArgumentException if the two objects are equal
 	 */
 	public static <T> T notEqual(T arg1, String what1, T arg2, String what2)
 	{
@@ -575,12 +575,12 @@ public abstract class Check
 	 * @param what2 describes arg2
 	 * @param<T> the argument type
 	 * @return the first argument
-	 * @exception IllegalArgumentException if the two objects are not equal
+	 * @exception IllegalArgumentException if the two objects are the same
 	 */
 	public static <T> T notSame(T arg1, String what1, Object arg2, String what2)
 	{
 		if (arg1 == arg2)
-			throw failPairEx(what1, identityString(arg1), what2, identityString(arg2), "be different objects");
+			throw failBothEx(what1, what2, identityString(arg2), "be different objects");
 		return arg1;
 	}
 
@@ -653,7 +653,7 @@ public abstract class Check
 	 * @param what2 describes arg2
 	 * @param<T> the argument type
 	 * @return the first argument
-	 * @exception IllegalArgumentException if the two objects are not equal
+	 * @exception IllegalArgumentException if the two objects are not the same
 	 */
 	public static <T> T same(T arg1, String what1, Object arg2, String what2)
 	{

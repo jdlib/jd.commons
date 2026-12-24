@@ -290,7 +290,7 @@ public class CheckTest
 	{
 		expectSame("a", Check.notSame("a", "b"));
 		failCheck(() -> Check.notSame("a", "p1", "a", "p2"),
-			"p1 is " + CheckHelper.identityString("a") + ", p2 is " + CheckHelper.identityString("a") + ", expected to be different objects");
+			"p1 and p2 are both " + CheckHelper.identityString("a") + ", expected to be different objects");
 	}
 
 
