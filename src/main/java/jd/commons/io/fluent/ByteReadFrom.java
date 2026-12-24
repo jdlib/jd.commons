@@ -18,7 +18,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.util.function.UncheckedException;
 import jd.commons.util.function.XFunction;
 
 
@@ -111,7 +110,7 @@ public class ByteReadFrom<R,E extends Exception> implements ByteFrom<R,E>
 
 	/**
 	 * @return a new ByteReadFrom which catches any exception thrown by this ByteReadFrom
-	 * 		and rethrows it as {@link UncheckedException}
+	 * 		and rethrows it as RuntimeException
 	 */
 	@CheckReturnValue
 	public ByteReadFrom<R,RuntimeException> unchecked()
