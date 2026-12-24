@@ -400,7 +400,7 @@ public interface Utils
 	 * @return the String itself if it is not null, else returns the empty string.
 	 * @param s a String
 	 */
-	public static String notNull(String s)
+	public static String nullToEmpty(String s)
 	{
 		return s != null ? s : "";
 	}

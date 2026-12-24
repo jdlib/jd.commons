@@ -240,10 +240,10 @@ public class UtilsTest
 
 
 	@Test
-	public void testNotNull()
+	public void testNullToEmpty()
 	{
-		expectSame("a", Utils.notNull("a"));
-		expectSame("", Utils.notNull(null));
+		expectSame("a", Utils.nullToEmpty("a"));
+		expectSame("", Utils.nullToEmpty(null));
 	}
 
 
