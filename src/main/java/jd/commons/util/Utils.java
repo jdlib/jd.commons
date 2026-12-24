@@ -583,8 +583,13 @@ public interface Utils
 
 
 	/**
-	 * @return the String with whitespace removed from its end.
+	 * Returns a string with all trailung space removed, where space is defined as any character whose
+	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
+	 * then null is returned
+	 * @return the String with trailing space removed.
 	 * @param s a String
+	 * @see String#trim()
+	 * @see #trimStart(String)
 	 */
 	public static String trimEnd(String s)
 	{
@@ -604,8 +609,13 @@ public interface Utils
 
 
 	/**
-	 * @return the String with whitespace removed from its start.
+	 * Returns a string with all leading space removed, where space is defined as any character whose
+	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
+	 * then null is returned
+	 * @return the String with leading space removed.
 	 * @param s a String
+	 * @see String#trim()
+	 * @see #trimEnd(String)
 	 */
 	public static String trimStart(String s)
 	{
@@ -614,7 +624,7 @@ public interface Utils
 			int len = s.length();
 			int i = 0;
 
-			while ((i < len) && Character.isWhitespace(s.charAt(i)))
+			while ((i < len) && s.charAt(i) <= 0x20)
 				i++;
 
 			if (i > 0)
