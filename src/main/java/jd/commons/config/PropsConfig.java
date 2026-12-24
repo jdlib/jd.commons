@@ -17,7 +17,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.stream.Stream;
 import javax.annotation.CheckReturnValue;
@@ -29,6 +31,7 @@ import jd.commons.io.fluent.ByteTarget;
 import jd.commons.io.fluent.ByteWriteTo;
 import jd.commons.io.fluent.IOHandler;
 import jd.commons.io.lib.OpenInputStream;
+import jd.commons.io.lib.OpenOutputStream;
 
 
 /**
@@ -227,6 +230,7 @@ public class PropsConfig extends Config
 
 		/**
 		 * Instructs the builder to write as XML.
+		 * By default the charset used is UTF-8
 		 * @return this
 		 * @see Properties#storeToXML(OutputStream, String)
 		 */
@@ -271,14 +275,17 @@ public class PropsConfig extends Config
 		public Void runDirect(OutputStream out) throws IOException
 		{
 			if (xml_)
-			{
-				if (charset_ != null)
-					props_.storeToXML(out, comment_, charset_);
-				else
-					props_.storeToXML(out, comment_);
-			}
-			else
+				props_.storeToXML(out, comment_, charset_ != null ? charset_ : StandardCharsets.UTF_8);
+			else if (charset_ == null)
 				props_.store(out, comment_);
+			else
+			{
+				try (OutputStreamWriter writer = new OutputStreamWriter(OpenOutputStream.wrap(out), charset_))
+				{
+					props_.store(writer, comment_);
+				}
+			}
+
 			return null;
 		}
 	}

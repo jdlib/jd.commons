@@ -227,24 +227,30 @@ public interface GetString
 	 * Interprets the value as class name and returns the class.
 	 * @param superClass a super class of the class.
 	 * @param <T> the superclass type
-	 * @return the class
+	 * @return the Class or null if the value is null
 	 */
 	public default <T> Class<? extends T> asClass(Class<T> superClass)
 	{
-		String s = value();
-		return s != null ?
-			ClassLoad.forName(s).derivedFrom(superClass).getOrThrow(e -> Helper.convertError(this, "Class", e)) :
-			null;
+		Check.notNull(superClass, "superClass");
+		Class<?> c = asClass();
+		if (c == null)
+			return null;
+
+		if (!superClass.isAssignableFrom(c))
+			throw Helper.convertError(this, "Class derived from " + superClass.getName(), null);
+		return c.asSubclass(superClass);
 	}
 
 
 	/**
-	 * Interprets the value as class name and returns a ClassLoad object for that name.
-	 * @return the ClassLoad builder
+	 * Interprets the value as class name and returns the Class for that name.
+	 * @return the Class or null if the value is null
 	 */
-	public default ClassLoad<?> asClass()
+	public default Class<?> asClass()
 	{
-		return ClassLoad.forName(notNull().value());
+		return isEmpty() ?
+			null :
+			ClassLoad.forName(value()).getOrThrow(e -> Helper.illegalArg(this, "can't be loaded as Class", e));
 	}
 
 
@@ -540,13 +546,13 @@ public interface GetString
 		 * @param expectedType the expected type
 		 * @param cause the cause
 		 */
-		public static IllegalArgumentException convertError(GetString gs, String expectedType, Exception cause)
+		public static IllegalArgumentException convertError(GetString gs, String expectedType, Throwable cause)
 		{
 			return illegalArg(gs, "can't be converted to " + expectedType, cause);
 		}
 
 
-		public static IllegalArgumentException illegalArg(GetString gs, String msg, Exception cause)
+		public static IllegalArgumentException illegalArg(GetString gs, String msg, Throwable cause)
 		{
 			StringBuilder sb = new StringBuilder();
 			String what = gs.what();

@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -54,11 +55,15 @@ public class CheckTest
 	}
 
 
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Test
 	public void testElemsArray()
 	{
 		Check.elems(NAMES, "names").noneNull().notContains("c").contains("b").notEmpty();
 		Check.elems(Set.of(NAMES), "names").noneNull().notContains("c").contains("b");
+
+		TreeSet<String> ts = new TreeSet<>(String::compareTo);
+		Check.elems((TreeSet)ts, "ts").notContains(0);
 
 		failCheck(() -> Check.elems(new String[] { null }, null).noneNull(), "arg contains null");
 		failCheck(() -> Check.elems(NAMES, "names").notContains("a"), "names contains \"a\"");
@@ -367,7 +372,8 @@ public class CheckTest
 	public void testValueInt()
 	{
 		Check.value(1, null).greater(0).lessEq(1000);
-		Check.value((short)5, null).greaterEq(0).less(10).notEqual(6).equal(5);
+		Check.value((short)5, null).greaterEq(0).less(10).notEqual(6).equal(5).positive();
+		Check.value(-1, null).negative();
 		expectEqual(2, Check.value(2, null).get());
 		failCheck(() -> Check.value(4, "count").lessEq(3), "count is 4, expected to be <= 3");
 	}
@@ -376,7 +382,8 @@ public class CheckTest
 	@Test
 	public void testValueLong()
 	{
-		Check.value(1L, null).greater(0).lessEq(1000L).equal(1L).notEqual(2);
+		Check.value(1L, null).greater(0).lessEq(1000L).equal(1L).notEqual(2).positive();
+		Check.value(-1L, null).negative();
 		expectEqual(3L, Check.value(3L, null).get());
 		failCheck(() -> Check.value(4L, "count").lessEq(3L), "count is 4, expected to be <= 3");
 		failCheck(() -> Check.value(4L, "count").notEqual(4L), "count is 4, expected to be != 4");

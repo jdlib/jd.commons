@@ -68,8 +68,10 @@ public class GetStringTest
 	{
 		expectNull(of(null).asClass(CharSequence.class));
 		expectSame(String.class, of("java.lang.String", "type").asClass(CharSequence.class));
-		expectIAE(() -> of("java.xxx", "type").asClass(CharSequence.class), "type \"java.xxx\" can't be converted to Class");
-		expectSame(String.class, of("java.lang.String", "type").asClass().get());
+		expectIAE(() -> of("java.xxx", "type").asClass(CharSequence.class),
+			"type \"java.xxx\" can't be loaded as Class");
+		expectIAE(() -> of("java.lang.String", "type").asClass(Number.class),
+			"type \"java.lang.String\" can't be converted to Class derived from java.lang.Number");
 	}
 
 
@@ -196,6 +198,10 @@ public class GetStringTest
 		String s = Utils.repeat('.', 60);
 		expectEqual('"' + Utils.repeat('.', 50) + '"' + "+<10 more>", Helper.toDisplay(s));
 		expectEqual("\"\\u0010\\u007f\"", Helper.toDisplay("\u0010\u007f"));
+
+		String x49 = "x".repeat(49);
+		String val = x49 + Character.MIN_HIGH_SURROGATE + Character.MIN_LOW_SURROGATE + "yyy";
+		expectEqual('"' + x49 + "\"+<5 more>", Helper.toDisplay(val));
 	}
 
 

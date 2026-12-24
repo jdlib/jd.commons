@@ -33,12 +33,13 @@ public class ConfigTest
 	@Test
 	public void testImmutableConfig()
 	{
-		Config map = new MapConfig();
-		Config ro  = map.immutable();
-		not().expectSame(ro, map);
-		expectSame(ro, ro.immutable());
+		MapConfig mc = new MapConfig();
+		Config im    = mc.immutable();
+		not().expectSame(im, mc);
+		expectSame(im, im.immutable());
+		expectInstance(HashMap.class, mc.getMap());
 
-		ConfigActual.of(ro)
+		ConfigActual.of(im)
 			.immutable(true)
 			.contains("a", false)
 			.get("a", null)
@@ -254,6 +255,11 @@ public class ConfigTest
 		byte[] propsBytes  = pc.write().comment("hello").toByteArray();
 		expectThat(propsBAOS.toByteArray()).equal(propsBytes);
 		byte[] xmlBytes    = pc.write().xml().toByteArray();
+		byte[] xmlLat1Bytes= pc.write().asLatin1().xml().toByteArray();
+		expectThat(xmlBytes).not().equal(xmlLat1Bytes);
+		byte[] propsLat1Bytes = pc.write().comment("hello").asLatin1().toByteArray();
+		expectThat(propsBytes).equal(propsLat1Bytes);
+
 
 		PropsConfig pcread1a = PropsConfig.readProps().from(propsBytes);
 		PropsConfig pcread1b = PropsConfig.readProps().from(Bytes.from(propsBytes));

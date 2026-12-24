@@ -38,6 +38,18 @@ public class ClassLoadTest
 	{
 		expectSame(String.class, ClassLoad.forName(String.class.getName()).getOrNull());
 		expectNull(ClassLoad.forName("x").getOrNull());
+
+		String unloadable = getClass().getName() + "$Unloadable";
+		expectError(() -> ClassLoad.forName(unloadable).getOrNull())
+			.isA(ExceptionInInitializerError.class)
+			.cause().isA(ArithmeticException.class);
+	}
+
+
+	@SuppressWarnings("unused")
+	private static class Unloadable
+	{
+		static final int i=1/0;
 	}
 
 
@@ -51,9 +63,7 @@ public class ClassLoadTest
 
 		expectError(() -> ClassLoad.forName("java.lang.String").using(new LinkageErrorLoader())
 			.getOrThrow(IllegalStateException::new))
-			.isA(IllegalStateException.class)
-			.cause()
-				.isA(NoClassDefFoundError.class);
+			.isA(NoClassDefFoundError.class);
 	}
 
 
