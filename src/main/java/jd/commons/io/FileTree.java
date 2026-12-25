@@ -411,7 +411,8 @@ public class FileTree implements Cloneable
 	 * <li>the name is taken from the absolute normalized root, so it is also defined
 	 * 		for relative roots and roots containing "." or ".."
 	 * </ul>
-	 * Accesses not files, package private for tests.
+	 * Accesses no files, package-private for tests.
+	 * @throws IllegalStateException if the root has no name and is included
 	 */
 	FilePath getRootTargetOrFail(FilePath target)
 	{

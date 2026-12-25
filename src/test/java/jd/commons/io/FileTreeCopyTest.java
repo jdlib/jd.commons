@@ -81,7 +81,7 @@ public class FileTreeCopyTest
 
 		expectEqual(target, fileTreeOf("dir").setExcludeRoot().getRootTargetOrFail(target));
 
-		FilePath driveRoot = FilePath.of("").toAbsolutePath().getRoot();
+		FilePath driveRoot = FilePath.workingDir().getRoot();
 		expectError(() -> FileTree.of(driveRoot).getRootTargetOrFail(target))
 			.isA(IllegalStateException.class)
 			.message().contains("has no name");
@@ -108,6 +108,9 @@ public class FileTreeCopyTest
 		FileTree.of(a.resolve("sub", "..")).copy().to(out);
 
 		expectThat(listing(out)).elems("a", "a/sub", "a/sub/x.txt", "a/y.txt");
+		// nothing escaped the target: besides the source, temp only contains out
+		expectThat(listing(temp)).elems("a", "a/sub", "a/sub/x.txt", "a/y.txt",
+			"out", "out/a", "out/a/sub", "out/a/sub/x.txt", "out/a/y.txt");
 	}
 
 
