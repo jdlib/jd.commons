@@ -216,18 +216,16 @@ public class FilePathTest
 
 
 	@Test
-	public void testChildrenDelete(@TempDir File tempDir) throws Exception
+	public void testChildrenDelete(@FilePathTempDir FilePath dir) throws Exception
 	{
-		FilePath dir = FilePath.of(tempDir);
 		dir.resolve("a.txt").write().asUtf8().string("abc");
 		expectEqual(1, dir.children().delete());
 	}
 
 
 	@Test
-	public void testCopy(@TempDir File tempDir) throws Exception
+	public void testCopy(@FilePathTempDir FilePath root) throws Exception
 	{
-		FilePath root = FilePath.of(tempDir);
 		FilePath file = root.resolve("file.txt");
 		file.write().asUtf8().string("abc");
 
@@ -244,9 +242,8 @@ public class FilePathTest
 
 
 	@Test
-	public void testMove(@TempDir File tempDir) throws Exception
+	public void testMove(@FilePathTempDir FilePath root) throws Exception
 	{
-		FilePath root = FilePath.of(tempDir);
 		FilePath file = root.resolve("file.txt");
 		file.write().asUtf8().string("abc");
 
@@ -265,9 +262,8 @@ public class FilePathTest
 
 
 	@Test
-	public void testCreate(@TempDir File tempDir) throws Exception
+	public void testCreate(@FilePathTempDir FilePath root) throws Exception
 	{
-		FilePath root = FilePath.of(tempDir);
 		FilePath dir  = root.resolve("a", "b");
 		expectFalse(dir.exists());
 		expectFalse(dir.getParent().exists());
@@ -288,9 +284,8 @@ public class FilePathTest
 
 
 	@Test
-	public void testDelete(@TempDir File tempDir) throws Exception
+	public void testDelete(@FilePathTempDir FilePath root) throws Exception
 	{
-		FilePath root = FilePath.of(tempDir);
 		FilePath file1 = root.resolve("a", "1.txt");
 		expectFalse(file1.exists());
 		expectFalse(file1.deleteIfExists());
@@ -354,9 +349,8 @@ public class FilePathTest
 
 
 	@Test
-	public void testOpen(@TempDir File tempDir) throws Exception
+	public void testOpen(@FilePathTempDir FilePath root) throws Exception
 	{
-		FilePath root = FilePath.of(tempDir);
 		FilePath file = root.resolve("a.txt").createFile();
 
 		try (InputStream in = file.open().inputStream())

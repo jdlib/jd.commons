@@ -17,24 +17,19 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.FluentIO.*;
 import static org.junit.jupiter.api.Assumptions.*;
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 
 public class FileTreeCopyTest
 {
 	@Test
-	public void testCopy(@TempDir File temp) throws IOException
+	public void testCopy(@FilePathTempDir FilePath tempPath) throws IOException
 	{
-		FilePath tempPath = FilePath.of(temp);
-
 		FileTreeFs src = new FileTreeFs(tempPath.resolve("src").createDirectory());
 		FilePath out = tempPath.resolve("out").createDirectory();
 		FileTree.of(src.root).setExcludeRoot().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
@@ -51,9 +46,8 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyAttributesWithFilteredParent(@TempDir Path tempPath) throws IOException
+	public void testCopyAttributesWithFilteredParent(@FilePathTempDir FilePath temp) throws IOException
 	{
-		FilePath temp = FilePath.of(tempPath);
 		FilePath out  = temp.resolve("out");
 		FilePath src  = temp.resolve("src");
 		src.resolve("b", "c").createDirectories().resolve("f.txt").write().asUtf8().string("f");
@@ -66,10 +60,9 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyKeepsLinks(@TempDir Path temp) throws IOException
+	public void testCopyKeepsLinks(@FilePathTempDir FilePath base) throws IOException
 	{
 		// the same scenario as in FileTreeCopyLinksTest, but on the default file system
-		FilePath base = FilePath.of(temp);
 		try
 		{
 			base.resolve("probe").createSymbolicLink().to(base);
@@ -83,9 +76,8 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyToItselfFails(@TempDir Path temp) throws IOException
+	public void testCopyToItselfFails(@FilePathTempDir FilePath dir) throws IOException
 	{
-		FilePath dir = FilePath.of(temp);
 		FilePath sub = dir.resolve("sub").createDirectory();
 		expectError(() -> FileTree.of(dir).copy().to(dir)).isA(IllegalArgumentException.class).message().contains("cannot copy");
 		expectError(() -> FileTree.of(dir).copy().to(sub)).isA(IllegalArgumentException.class).message().contains("cannot copy");
@@ -123,10 +115,8 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyIncludesNotNormalizedRoot(@TempDir Path tempPath) throws IOException
+	public void testCopyIncludesNotNormalizedRoot(@FilePathTempDir FilePath temp) throws IOException
 	{
-		FilePath temp = FilePath.of(tempPath);
-
 		FilePath a = temp.resolve("a");
 		a.resolve("sub").createDirectories().resolve("x.txt").write().asUtf8().string("x");
 		a.resolve("y.txt").write().asUtf8().string("y");
@@ -142,11 +132,11 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyIncludeRootOfNamelessRootFails(@TempDir Path temp) throws IOException
+	public void testCopyIncludeRootOfNamelessRootFails(@FilePathTempDir FilePath temp) throws IOException
 	{
-		FilePath driveRoot = FilePath.of(temp).getRoot();
+		FilePath driveRoot = temp.getRoot();
 		// max depth 0 keeps the walk bounded in case the check is missing
-		expectError(() -> FileTree.of(driveRoot).setMaxDepth(0).copy().to(FilePath.of(temp)))
+		expectError(() -> FileTree.of(driveRoot).setMaxDepth(0).copy().to(temp))
 			.isA(IllegalStateException.class)
 			.message().contains("has no name");
 	}
@@ -162,11 +152,10 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyDoesNotDescendIntoItsOwnOutputThroughJunction(@TempDir Path temp) throws Exception
+	public void testCopyDoesNotDescendIntoItsOwnOutputThroughJunction(@FilePathTempDir FilePath root) throws Exception
 	{
 		IoTestUtil.assumeWindows();
 
-		FilePath root = FilePath.of(temp);
 		FilePath src  = root.resolve("src").createDirectory();
 		FilePath out  = root.resolve("out").createDirectory();
 		FilePath link = src.resolve("link");
@@ -183,9 +172,8 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyDoesNotDescendIntoItsOwnOutputThroughFollowedSymlink(@TempDir Path temp) throws Exception
+	public void testCopyDoesNotDescendIntoItsOwnOutputThroughFollowedSymlink(@FilePathTempDir FilePath root) throws Exception
 	{
-		FilePath root = FilePath.of(temp);
 		FilePath src  = root.resolve("src").createDirectory();
 		FilePath out  = root.resolve("out").createDirectory();
 		FilePath link = src.resolve("link");
@@ -237,9 +225,8 @@ public class FileTreeCopyTest
 
 
 	@Test
-	public void testCopyCallsFilterOncePerPath(@TempDir Path temp) throws IOException
+	public void testCopyCallsFilterOncePerPath(@FilePathTempDir FilePath root) throws IOException
 	{
-		FilePath root = FilePath.of(temp);
 		FilePath src = root.resolve("src").createDirectory();
 		Chars.fromString("x").write().asUtf8().to(src.resolve("file.txt"));
 

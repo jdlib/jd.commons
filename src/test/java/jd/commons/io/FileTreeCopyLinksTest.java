@@ -35,7 +35,7 @@ import com.google.common.jimfs.Jimfs;
  * Tests how FileTree.copy handles symbolic links.
  * Runs on Jimfs which can create symbolic links on every OS without privileges.
  * Jimfs implements Files.copy itself: These tests verify which options the copy passes,
- * {@link FileTreeCopyTest#testCopyKeepsLinks(java.nio.file.Path)} runs the same scenario on the
+ * {@link FileTreeCopyTest#testCopyKeepsLinks(FilePath)} runs the same scenario on the
  * the default file system.
  */
 public class FileTreeCopyLinksTest

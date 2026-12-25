@@ -55,10 +55,7 @@ public class FilePathTempDirExtension implements BeforeAllCallback, TestInstance
 
 				Class<?> type = field.getType();
 				if (!isSupportedType(type))
-				{
-					throw new ExtensionConfigurationException(
-						"@TempDir only supports FilePath, Path, or File, found: " + type.getName());
-				}
+					throw new ExtensionConfigurationException("not supported " + type.getName());
 
 				FilePath dir = createScopedTempDir(context);
 				field.setAccessible(true);

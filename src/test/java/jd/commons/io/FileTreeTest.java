@@ -20,7 +20,6 @@ import java.io.IOException;
 import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitor;
-import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
@@ -133,9 +132,8 @@ public class FileTreeTest
 
 
 	@Test
-	public void testDelete(@TempDir File temp) throws IOException
+	public void testDelete(@FilePathTempDir FilePath root) throws IOException
 	{
-		FilePath root 		= FilePath.of(temp);
 		FilePath a_txt 		= root.resolve("a.txt").createFile();
 		FilePath b_txt 		= root.resolve("b.txt").createFile();
 		FilePath sub   		= root.resolve("sub").createDirectory();
@@ -159,9 +157,8 @@ public class FileTreeTest
 	}
 
 	@Test
-	public void testDeleteFiltered(@TempDir File temp) throws IOException
+	public void testDeleteFiltered(@FilePathTempDir FilePath root) throws IOException
 	{
-		FilePath root = FilePath.of(temp);
 		FilePath sub  = root.resolve("sub").createDirectory();
 		FileTree tree = FileTree.of(root).setExcludeRoot().addDirFilter((fp,attr) -> false);
 		expectEqual(0, tree.delete());
@@ -170,7 +167,7 @@ public class FileTreeTest
 
 
 	@Test
-	public void testDeleteFilteredFollowLinksRejected(@TempDir File temp) throws IOException
+	public void testDeleteFilteredFollowLinksRejected(@FilePathTempDir FilePath temp) throws IOException
 	{
 		FileTree tree = FileTree.of(temp).setOptions(FileVisitOption.FOLLOW_LINKS);
 		expectError(() -> tree.delete()).isA(IllegalStateException.class).message("delete does not support FileVisitOption.FOLLOW_LINKS");
@@ -178,10 +175,9 @@ public class FileTreeTest
 
 
 	@Test
-	public void testDeleteRemovesWindowsJunctionNotItsTarget(@TempDir Path temp) throws Exception
+	public void testDeleteRemovesWindowsJunctionNotItsTarget(@FilePathTempDir FilePath root) throws Exception
 	{
 		IoTestUtil.assumeWindows();
-		FilePath root = FilePath.of(temp);
 
 		FilePath sub1 = root.resolve("sub1").createDirectory();
 		FilePath sub2 = root.resolve("sub2").createDirectory();
