@@ -51,6 +51,38 @@ public class FileTreeCopyTest
 
 
 	@Test
+	public void testCopyAttributesWithFilteredParent(@TempDir Path tempPath) throws IOException
+	{
+		FilePath temp = FilePath.of(tempPath);
+		FilePath out  = temp.resolve("out");
+		FilePath src  = temp.resolve("src");
+		src.resolve("b", "c").createDirectories().resolve("f.txt").write().asUtf8().string("f");
+
+		// the filter rejects b: its copy must still be created as parent of c
+		FileTree.of(src).addDirFilter((p,a) -> !p.getName().equals("b")).copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
+
+		expectThat(listing(out)).elems("src", "src/b", "src/b/c", "src/b/c/f.txt");
+	}
+
+
+	@Test
+	public void testCopyKeepsLinks(@TempDir Path temp) throws IOException
+	{
+		// the same scenario as in FileTreeCopyLinksTest, but on the default file system
+		FilePath base = FilePath.of(temp);
+		try
+		{
+			base.resolve("probe").createSymbolicLink().to(base);
+		}
+		catch (IOException | UnsupportedOperationException e)
+		{
+			assumeTrue(false, "cannot create symbolic link: " + e);
+		}
+		FileTreeCopyLinksTest.expectCopyKeepsLinks(base);
+	}
+
+
+	@Test
 	public void testCopyToItselfFails(@TempDir Path temp) throws IOException
 	{
 		FilePath dir = FilePath.of(temp);

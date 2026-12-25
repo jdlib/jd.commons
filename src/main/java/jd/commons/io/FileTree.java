@@ -353,6 +353,11 @@ public class FileTree implements Cloneable
 	 * fails with an IllegalArgumentException.
 	 * The copy never descends into a directory it has written to, even if a link
 	 * inside the tree points into the target: such a directory is skipped.
+	 * <p>
+	 * The copy follows the same links the walk: a symbolic link which is not followed (all links unless
+	 * {@link FileVisitOption#FOLLOW_LINKS} is set, and broken links) is copied as link,
+	 * with its target unchanged. On Windows this requires the privilege to create symbolic links.
+	 * A followed link to a directory is copied as directory. Windows junctions are entered like directories.
 	 * @param options the copy options
 	 * @return the FileTarget builder
 	 */
@@ -413,6 +418,7 @@ public class FileTree implements Cloneable
 	{
 		private final FilePath rootTarget_;
 		private final CopyOption[] options_;
+		private final CopyOption[] linkOptions_; // options_ + NOFOLLOW_LINKS: copies a link as a link
 		private final boolean copyAttrs_;
 		private final Set<Path> outputDirs_ = new HashSet<>();
 
@@ -420,7 +426,8 @@ public class FileTree implements Cloneable
 		{
 			rootTarget_ = rootTarget;
 			options_	= options;
-			copyAttrs_	= Utils.indexOf(StandardCopyOption.COPY_ATTRIBUTES, options) >= 0;
+			linkOptions_= Utils.addLast(options, LinkOption.NOFOLLOW_LINKS);
+			copyAttrs_	= Utils.contains(StandardCopyOption.COPY_ATTRIBUTES, options);
 			outputDirs_.add(target.toNioPath().toRealPath());
 		}
 
@@ -429,7 +436,11 @@ public class FileTree implements Cloneable
 		{
 			FilePath targetDir = targetResolve(dir);
 			if (copyAttrs_ && !targetDir.exists())
-				Files.copy(dir.toNioPath(), targetDir.toNioPath(), StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS); // creates an empty dir with attrs
+			{
+				targetDir.getParent().createDirectories(); // missing if a filter rejected the parent
+				// the tree walk entered dir, so its copy is a directory: follow a linked dir, instead of copying the link
+				Files.copy(dir.toNioPath(), targetDir.toNioPath(), StandardCopyOption.COPY_ATTRIBUTES); // creates an empty dir with attrs
+			}
 			else
 				targetDir.createDirectories();
 			outputDirs_.add(targetDir.toNioPath().toRealPath());
@@ -442,7 +453,8 @@ public class FileTree implements Cloneable
 		{
 			FilePath targetFile = targetResolve(file);
 			targetFile.getParent().createDirectories();
-			file.copy(options_).to(targetFile);
+			// the tree walk reports link attributes only for a link it did not follow: copy it as link
+			file.copy(attrs.isSymbolicLink() ? linkOptions_ : options_).to(targetFile);
 			return FileVisitResult.CONTINUE;
 		}
 
