@@ -774,9 +774,9 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	 * @see Files#copy(Path, Path, CopyOption...)
 	 */
 	@CheckReturnValue
-	public FileTarget copy(CopyOption... options)
+	public FileTarget.Sibling copy(CopyOption... options)
 	{
-		return new FilePathTarget()
+		return new SiblingFilePathTarget()
 		{
 			@Override
 			protected void execute(FilePath target) throws IOException
@@ -1275,9 +1275,9 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	 * @see Files#move(Path, Path, CopyOption...)
 	 */
 	@CheckReturnValue
-	public FileTarget move(CopyOption... options)
+	public FileTarget.Sibling move(CopyOption... options)
 	{
-		return new FilePathTarget()
+		return new SiblingFilePathTarget()
 		{
 			@Override
 			protected void execute(FilePath target) throws IOException
@@ -1829,14 +1829,6 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	private abstract class FilePathTarget implements FileTarget
 	{
 		@Override
-		public FilePath toSibling(String name) throws IOException
-		{
-			Check.notNull(name, "name");
-			return to(FilePath.this.resolveSibling(name));
-		}
-
-
-		@Override
 		public FilePath to(FilePath path) throws IOException
 		{
 			Check.notNull(path, "path");
@@ -1851,5 +1843,19 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		 * @throws IOException if an I/O error occurs
 		 */
 		protected abstract void execute(FilePath path) throws IOException;
+	}
+
+
+	/**
+	 * Implements FileTarget.Sibling.
+	 */
+	private abstract class SiblingFilePathTarget extends FilePathTarget implements FileTarget.Sibling
+	{
+		@Override
+		public FilePath toSibling(String name) throws IOException
+		{
+			Check.notNull(name, "name");
+			return to(FilePath.this.resolveSibling(name));
+		}
 	}
 }

@@ -25,15 +25,6 @@ import jd.commons.check.Check;
 public interface FileTarget
 {
 	/**
-	 * Specifies the target as sibling of the current source.
-	 * @param name the name of the sibling
-	 * @return the target file path
-	 * @throws IOException if an I/O error occurs
-	 */
-	public FilePath toSibling(String name) throws IOException;
-
-
-	/**
 	 * Specifies the target as a Path.
 	 * @param target the target Path
 	 * @throws IOException if an I/O error occurs
@@ -65,4 +56,20 @@ public interface FileTarget
 	 * @throws IOException if an I/O error occurs
 	 */
 	public FilePath to(FilePath path) throws IOException;
+
+
+	/**
+	 * An extension of FileTarget which lets you specify the target
+	 * as sibling of the source.
+	 */
+	public interface Sibling extends FileTarget
+	{
+		/**
+		 * Specifies the target as sibling of the current source.
+		 * @param name the name of the sibling
+		 * @return the target file path
+		 * @throws IOException if an I/O error occurs
+		 */
+		public FilePath toSibling(String name) throws IOException;
+	}
 }

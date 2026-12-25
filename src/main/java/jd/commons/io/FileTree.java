@@ -345,21 +345,12 @@ public class FileTree implements Cloneable
 	protected abstract class FileTreeTarget implements FileTarget
 	{
 		@Override
-		public FilePath toSibling(String name) throws IOException
-		{
-			Check.notNull(name, "name");
-			return to(FileTree.this.root_.resolveSibling(name));
-		}
-
-
-		@Override
 		public FilePath to(FilePath path) throws IOException
 		{
 			Check.notNull(path, "path");
 			execute(path);
 			return path;
 		}
-
 
 		protected abstract void execute(FilePath path) throws IOException;
 	}

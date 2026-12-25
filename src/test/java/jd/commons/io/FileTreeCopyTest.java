@@ -47,11 +47,6 @@ public class FileTreeCopyTest
 		FilePath subTarget = out.resolve("sub");
 		// expect copy(StandardCopyOption.COPY_ATTRIBUTES) to set last modified time of directories
 		expectEqual(src.root_sub.attributes().basic().lastModifiedTime(), subTarget.attributes().basic().lastModifiedTime());
-
-		FilePath sub2Target = FileTree.of(subTarget).copy().toSibling("sub2"); // covers FileTreeTarget.toSibling()
-		expectTrue(subTarget.exists());
-		expectTrue(sub2Target.exists());
-		expectEqual(out.resolve("sub2"), sub2Target);
 	}
 
 
