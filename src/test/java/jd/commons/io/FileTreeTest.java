@@ -298,7 +298,8 @@ public class FileTreeTest
 	 * +-- file.txt
 	 * +-- link/ -> out/
 	 * out/
-	 * +-- copy/
+	 * +-- copy/ [the target of the copy operation]
+	 *     +-- old.txt
 	 */
 	private void expectCopyDoesNotDescendIntoItsOwnOutput(FileTree tree, FilePath out) throws IOException
 	{
@@ -306,11 +307,38 @@ public class FileTreeTest
 		FilePath target = out.resolve("copy");
 
 		// max depth limits the walk if the copy falsely descends into its own output (copy/src/link/copy/src/link).
-		tree.setMaxDepth(8).copy().to(target);
+		tree.setMaxDepth(8);
+		copyAndExpectNoOwnOutput(tree, target);
 
+		// the filter rejects src/link/copy (= the target), but the walk still descends into it:
+		// the output check must also see the directories which the filter rejects
+		copyAndExpectNoOwnOutput(tree.clone().addDirFilter((p,a) -> !p.getName().equals("copy")), target);
+	}
+
+
+	private void copyAndExpectNoOwnOutput(FileTree tree, FilePath target) throws IOException
+	{
+		Chars.fromString("old").write().asUtf8().to(target.createDirectories().resolve("old.txt"));
+
+		tree.copy().to(target);
 		expectTrue(target.resolve("src", "file.txt").exists());
 		expectTrue(target.resolve("src", "link").isDirectory());
 		expectFalse(target.resolve("src", "link", "copy").exists());
+		target.deleteRecursively();
+	}
+
+
+	@Test
+	public void testCopyCallsFilterOncePerPath(@TempDir Path temp) throws IOException
+	{
+		FilePath root = FilePath.of(temp);
+		FilePath src = root.resolve("src").createDirectory();
+		Chars.fromString("x").write().asUtf8().to(src.resolve("file.txt"));
+
+		List<FilePath> filtered = new ArrayList<>();
+		FileTree.of(src).addFilter((p,a) -> filtered.add(p)).copy().to(root.resolve("out"));
+
+		expectEqual(List.of(src, src.resolve("file.txt")), filtered);
 	}
 
 

@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import com.google.errorprone.annotations.CheckReturnValue;
@@ -318,22 +319,25 @@ public class FileTree implements Cloneable
 	public void accept(FileVisitor<FilePath> visitor) throws IOException
 	{
 		Check.notNull(visitor, "visitor");
-		walk(applySettings(visitor));
+		walk(visitor, null);
 	}
 
 
-	private FileVisitor<FilePath> applySettings(FileVisitor<FilePath> visitor)
+	/**
+	 * Walks the tree. Root inclusion and filter are applied here.
+	 * @param visitor a visitor
+	 * @param outer optional outermost wrapper around the whole visitor chain: It sees every
+	 * 		every visited path
+	 * @throws IOException
+	 */
+	private void walk(FileVisitor<FilePath> visitor, UnaryOperator<FileVisitor<FilePath>> outer) throws IOException
 	{
 		if (!includeRoot_)
 			visitor = new SkipRootProxy(visitor);
 		if (filter_ != null)
 			visitor = new FilterProxy(visitor);
-		return visitor;
-	}
-
-
-	private void walk(FileVisitor<FilePath> visitor) throws IOException
-	{
+		if (outer != null)
+			visitor = outer.apply(visitor);
 		Files.walkFileTree(root_.toNioPath(), options_, maxDepth_, new VisitorAdapter(visitor));
 	}
 
@@ -389,7 +393,7 @@ public class FileTree implements Cloneable
 					Check.path(target, "target").isDir();
 
 				CopyVisitor visitor = new CopyVisitor(target, options);
-				walk(new SkipOutputProxy(applySettings(visitor), visitor.outputDirs_));
+				walk(visitor, inner -> new SkipOutputProxy(inner, visitor.outputDirs_));
 			}
 		};
 	}
@@ -475,7 +479,7 @@ public class FileTree implements Cloneable
 			return 0;
 
 		DeleteVisitor visitor = new DeleteVisitor();
-		walk(new LinksAsFileProxy(applySettings(visitor)));
+		walk(visitor, LinksAsFileProxy::new);
 		return visitor.count_;
 	}
 
