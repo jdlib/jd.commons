@@ -198,11 +198,25 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * @return the FilePath for the current user directory.
+	 * Returns the FilePath for the working directory of the JVM:
+	 * the directory against which relative paths are resolved.
+	 * It is fixed when the JVM starts. Setting the system property {@code user.dir} does not change it.
+	 * @return the absolute FilePath of the working directory.
 	 */
-	public static FilePath userDir()
+	public static FilePath workingDir()
 	{
-		return of(System.getProperty("user.dir"));
+		return of("").toAbsolutePath();
+	}
+
+
+	/**
+	 * Returns the home directory of the user running the JVM, as given by the system property
+	 * {@code user.home}. Not to be confused with the {@link #workingDir() working directory}
+	 * @return the FilePath of the home directory
+	 */
+	public static FilePath homeDir()
+	{
+		return of(System.getProperty("user.home"));
 	}
 
 

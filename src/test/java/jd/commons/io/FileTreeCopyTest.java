@@ -58,7 +58,7 @@ public class FileTreeCopyTest
 	{
 		// getRootTarget accesses no files: relative roots can be tested without writing to the working directory
 		FilePath target = FilePath.of("out");
-		String cwdName = FilePath.userDir().getName();
+		String cwdName = FilePath.workingDir().getName();
 
 		// relative roots with a single name have no parent, they must be copied to target/<name> nevertheless
 		expectEqual(target.resolve("dir"), fileTreeOf("dir").getRootTargetOrFail(target));

@@ -344,7 +344,8 @@ public class FilePathTest
 	public void testOf() throws Exception
 	{
 		expectEqual(tempFile, FilePath.of(tempFile.toUri()));
-		FilePath.userDir(); // coverage
+		FilePath.workingDir(); // coverage
+		FilePath.homeDir(); // coverage
 
 		FilePath empty = FilePath.of("");
 		expectNull(empty.getRoot());
