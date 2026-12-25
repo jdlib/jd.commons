@@ -41,8 +41,8 @@ public class ResourceLoaderTest
 		ResourceLoader loader 	= ResourceLoader.of(c);
 		expectEqual(c.hashCode(), loader.hashCode());
 		expectEqual(loader, loader);
+		expectEqual(loader, ResourceLoader.of(c));
 		not().expectEqual(loader, c);
-		not().expectEqual(loader, getClass());
 		not().expectEqual(loader, ResourceLoader.of(ResourceLoader.class));
 		expectEqual("Loader[jd.commons.io.ResourceLoaderTest]", loader.toString());
 	}
