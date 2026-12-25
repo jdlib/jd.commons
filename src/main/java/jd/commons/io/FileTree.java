@@ -318,18 +318,22 @@ public class FileTree implements Cloneable
 	public void accept(FileVisitor<FilePath> visitor) throws IOException
 	{
 		Check.notNull(visitor, "visitor");
-		walk(visitor, false);
+		walk(applySettings(visitor));
 	}
 
 
-	private void walk(FileVisitor<FilePath> visitor, boolean treatLinksAsFiles) throws IOException
+	private FileVisitor<FilePath> applySettings(FileVisitor<FilePath> visitor)
 	{
 		if (!includeRoot_)
 			visitor = new SkipRootProxy(visitor);
 		if (filter_ != null)
 			visitor = new FilterProxy(visitor);
-		if (treatLinksAsFiles)
-			visitor = new LinksAsFileProxy(visitor); // most be outermost
+		return visitor;
+	}
+
+
+	private void walk(FileVisitor<FilePath> visitor) throws IOException
+	{
 		Files.walkFileTree(root_.toNioPath(), options_, maxDepth_, new VisitorAdapter(visitor));
 	}
 
@@ -362,6 +366,8 @@ public class FileTree implements Cloneable
 	 * and then copies the tree, obeying filters, to the new location.
 	 * If the target equals the root or a subfolder inside the root the copy operation
 	 * fails with an IllegalArgumentException.
+	 * The copy never descends in a directory it has written to, even if a link
+	 * inside the tree points into the target: such a directory is skipped
 	 * @param options the copy options
 	 * @return the FileTarget builder
 	 */
@@ -382,7 +388,8 @@ public class FileTree implements Cloneable
 				else
 					Check.path(target, "target").isDir();
 
-				accept(new CopyVisitor(target, options));
+				CopyVisitor visitor = new CopyVisitor(target, options);
+				accept(new SkipOutputProxy(applySettings(visitor), visitor.outputDirs_));
 			}
 		};
 	}
@@ -394,14 +401,16 @@ public class FileTree implements Cloneable
 		private final CopyOption[] options_;
 		private final FilePath relativeTo_;
 		private final boolean copyAttrs_;
+		private final Set<Path> outputDirs_ = new HashSet<>();
 
-		private CopyVisitor(FilePath target, CopyOption[] options)
+		private CopyVisitor(FilePath target, CopyOption[] options) throws IOException
 		{
 			FilePath relativeToCandidate = includeRoot_ ? root_.getParent() : root_;
 			target_ 	= target;
 			options_	= options;
 			copyAttrs_	= Utils.indexOf(StandardCopyOption.COPY_ATTRIBUTES, options) >= 0;
 			relativeTo_ = relativeToCandidate != null ? relativeToCandidate : root_;
+			outputDirs_.add(target.toNioPath().toRealPath());
 		}
 
 		@Override
@@ -412,6 +421,7 @@ public class FileTree implements Cloneable
 				Files.copy(dir.toNioPath(), targetDir.toNioPath(), StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS); // creates an empty dir with attrs
 			else
 				targetDir.createDirectories();
+			outputDirs_.add(targetDir.toNioPath().toRealPath());
 
 			return FileVisitResult.CONTINUE;
 		}
@@ -465,7 +475,7 @@ public class FileTree implements Cloneable
 			return 0;
 
 		DeleteVisitor visitor = new DeleteVisitor();
-		walk(visitor, true);
+		walk(new LinksAsFileProxy(applySettings(visitor)));
 		return visitor.count_;
 	}
 
@@ -632,120 +642,11 @@ public class FileTree implements Cloneable
 	}
 
 
-	// a FileVisitor which continues a path if it equals the root
-	class SkipRootProxy implements FileVisitor<FilePath>
+	static abstract class ProxyVisitor implements FileVisitor<FilePath>
 	{
-		private final FileVisitor<FilePath> inner_;
+		protected final FileVisitor<FilePath> inner_;
 
-
-		public SkipRootProxy(FileVisitor<FilePath> inner)
-		{
-			inner_ = inner;
-		}
-
-
-		private boolean isRoot(FilePath fp)
-		{
-			return root_.equals(fp);
-		}
-
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			return isRoot(dir) ? FileVisitResult.CONTINUE : inner_.preVisitDirectory(dir, attrs);
-		}
-
-
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
-		{
-			return isRoot(file) ? FileVisitResult.TERMINATE : inner_.visitFile(file, attrs);
-		}
-
-
-		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-		{
-			if (isRoot(file))
-				throw e;
-			return inner_.visitFileFailed(file, e);
-		}
-
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			return isRoot(dir) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
-		}
-	}
-
-
-	// a FileVisitor which forwards to another visitor for all paths which match a filter
-	private class FilterProxy implements FileVisitor<FilePath>
-	{
-		private final FileVisitor<FilePath> inner_;
-		private final Set<FilePath> filteredDirectories_ = new HashSet<>();
-
-
-		public FilterProxy(FileVisitor<FilePath> inner)
-		{
-			inner_ = inner;
-		}
-
-
-		private boolean filter(FilePath fp,  BasicFileAttributes attrs) throws IOException
-		{
-			return filter_.test(fp, attrs);
-		}
-
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			if (filter(dir, attrs))
-				return inner_.preVisitDirectory(dir, attrs);
-			else
-			{
-				filteredDirectories_.add(dir);
-				return FileVisitResult.CONTINUE; // filter does not skip subtrees
-			}
-		}
-
-
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
-		{
-			return filter(file, attrs) ? inner_.visitFile(file, attrs) : FileVisitResult.CONTINUE;
-		}
-
-
-		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-		{
-			return inner_.visitFileFailed(file, e);
-		}
-
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			boolean filtered = filteredDirectories_.remove(dir);
-			return filtered && (e == null) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
-		}
-	}
-
-
-	private static class LinksAsFileProxy implements FileVisitor<FilePath>
-	{
-		private final FileVisitor<FilePath> inner_;
-
-		private static boolean isLink(BasicFileAttributes attrs)
-		{
-			return attrs.isSymbolicLink() || attrs.isOther();
-		}
-
-		public LinksAsFileProxy(FileVisitor<FilePath> inner)
+		public ProxyVisitor(FileVisitor<FilePath> inner)
 		{
 			inner_ = inner;
 		}
@@ -753,10 +654,7 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 		{
-			if (!isLink(attrs))
-				return inner_.preVisitDirectory(dir, attrs);
-			FileVisitResult result = inner_.visitFile(dir, attrs);
-			return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
+			return inner_.preVisitDirectory(dir, attrs);
 		}
 
 		@Override
@@ -775,6 +673,137 @@ public class FileTree implements Cloneable
 		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
 		{
 			return inner_.postVisitDirectory(dir, e);
+		}
+	}
+
+
+	// a FileVisitor which continues a path if it equals the root
+	class SkipRootProxy extends ProxyVisitor
+	{
+		public SkipRootProxy(FileVisitor<FilePath> inner)
+		{
+			super(inner);
+		}
+
+		private boolean isRoot(FilePath fp)
+		{
+			return root_.equals(fp);
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
+		{
+			return isRoot(dir) ? FileVisitResult.CONTINUE : super.preVisitDirectory(dir, attrs);
+		}
+
+		@Override
+		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
+		{
+			return isRoot(file) ? FileVisitResult.TERMINATE : inner_.visitFile(file, attrs);
+		}
+
+		@Override
+		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
+		{
+			if (isRoot(file))
+				throw e;
+			return inner_.visitFileFailed(file, e);
+		}
+
+		@Override
+		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
+		{
+			return isRoot(dir) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
+		}
+	}
+
+
+	// a FileVisitor which forwards to another visitor for all paths which match a filter
+	private class FilterProxy extends ProxyVisitor
+	{
+		private final Set<FilePath> filteredDirectories_ = new HashSet<>();
+
+		public FilterProxy(FileVisitor<FilePath> inner)
+		{
+			super(inner);
+		}
+
+		private boolean filter(FilePath fp,  BasicFileAttributes attrs) throws IOException
+		{
+			return filter_.test(fp, attrs);
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
+		{
+			if (filter(dir, attrs))
+				return inner_.preVisitDirectory(dir, attrs);
+			else
+			{
+				filteredDirectories_.add(dir);
+				return FileVisitResult.CONTINUE; // filter does not skip subtrees
+			}
+		}
+
+		@Override
+		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
+		{
+			return filter(file, attrs) ? inner_.visitFile(file, attrs) : FileVisitResult.CONTINUE;
+		}
+
+		@Override
+		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
+		{
+			boolean filtered = filteredDirectories_.remove(dir);
+			return filtered && (e == null) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
+		}
+	}
+
+
+	/**
+	 * A FileVisitor which skips the directories a copy has written to
+	 * so that a link inside the source tree into the copy target cannot make the copy
+	 * depend on its output.
+	 */
+	private static class SkipOutputProxy extends ProxyVisitor
+	{
+		private final Set<Path> outputDirs_;
+
+		public SkipOutputProxy(FileVisitor<FilePath> inner, Set<Path> outputDirs)
+		{
+			super(inner);
+			outputDirs_ = outputDirs;
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
+		{
+			return outputDirs_.contains(dir.toNioPath().toRealPath()) ?
+				FileVisitResult.SKIP_SUBTREE :
+				inner_.preVisitDirectory(dir, attrs);
+		}
+	}
+
+
+	private static class LinksAsFileProxy extends ProxyVisitor
+	{
+		private static boolean isLink(BasicFileAttributes attrs)
+		{
+			return attrs.isSymbolicLink() || attrs.isOther();
+		}
+
+		public LinksAsFileProxy(FileVisitor<FilePath> inner)
+		{
+			super(inner);
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
+		{
+			if (!isLink(attrs))
+				return inner_.preVisitDirectory(dir, attrs);
+			FileVisitResult result = inner_.visitFile(dir, attrs);
+			return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
 		}
 	}
 

@@ -16,6 +16,7 @@ package jd.commons.io;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.FluentIO.*;
+import static org.junit.jupiter.api.Assumptions.*;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileVisitOption;
@@ -113,7 +114,7 @@ public class FileTreeTest
 
 
 	@Test
-	public void testStream() throws Exception
+	public void testToList() throws Exception
 	{
 		FileTree tree = FileTree.of(root);
 		expectThat(tree.toList())
@@ -243,10 +244,73 @@ public class FileTreeTest
 
 
 	@Test
-	public void testCopyToItselfFails() throws IOException
+	public void testCopyToItselfFails(@TempDir Path temp) throws IOException
 	{
-		expectError(() -> FileTree.of(root).copy().to(root)).isA(IllegalArgumentException.class).message().contains("cannot copy");
-		expectError(() -> FileTree.of(root).copy().to(root_sub)).isA(IllegalArgumentException.class).message().contains("cannot copy");
+		FilePath dir = FilePath.of(temp);
+		FilePath sub = dir.resolve("sub").createDirectory();
+		expectError(() -> FileTree.of(dir).copy().to(dir)).isA(IllegalArgumentException.class).message().contains("cannot copy");
+		expectError(() -> FileTree.of(dir).copy().to(sub)).isA(IllegalArgumentException.class).message().contains("cannot copy");
+	}
+
+
+	@Test
+	public void testCopyDoesNotDescendIntoItsOwnOutputThroughJunction(@TempDir Path temp) throws Exception
+	{
+		IoTestUtil.assumeWindows();
+
+		FilePath root = FilePath.of(temp);
+		FilePath src  = root.resolve("src").createDirectory();
+		FilePath out  = root.resolve("out").createDirectory();
+		FilePath link = src.resolve("link");
+		IoTestUtil.createWindowsJunction(link, out); // walkFileTree descends into junctions even without FOLLOW_LINKS
+		try
+		{
+			expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(src), out);
+		}
+		finally
+		{
+			link.deleteIfExists();
+		}
+	}
+
+
+	@Test
+	public void testCopyDoesNotDescendIntoItsOwnOutputThroughFollowedSymlink(@TempDir Path temp) throws Exception
+	{
+		FilePath root = FilePath.of(temp);
+		FilePath src  = root.resolve("src").createDirectory();
+		FilePath out  = root.resolve("out").createDirectory();
+		FilePath link = src.resolve("link");
+		try
+		{
+			link.createSymbolicLink().to(out);
+		}
+		catch (IOException | UnsupportedOperationException e)
+		{
+			assumeTrue(false, "cannot create symbolic link: " + e);
+		}
+		expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(src).setFollowLinks(), out);
+	}
+
+
+	/**
+	 * src/
+	 * +-- file.txt
+	 * +-- link/ -> out/
+	 * out/
+	 * +-- copy/
+	 */
+	private void expectCopyDoesNotDescendIntoItsOwnOutput(FileTree tree, FilePath out) throws IOException
+	{
+		Chars.fromString("x").write().asUtf8().to(tree.getRoot().resolve("file.txt"));
+		FilePath target = out.resolve("copy");
+
+		// max depth limits the walk if the copy falsely descends into its own output (copy/a/j/copy/a/j).
+		tree.setMaxDepth(8).copy().to(target);
+
+		expectTrue(target.resolve("src", "file.txt").exists());
+		expectTrue(target.resolve("src", "link").isDirectory());
+		expectFalse(target.resolve("src", "link", "copy").exists());
 	}
 
 
