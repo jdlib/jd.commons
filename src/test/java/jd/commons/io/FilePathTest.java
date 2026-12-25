@@ -434,10 +434,8 @@ public class FilePathTest
 
 
 	@Test
-	public void testReadWrite(@TempDir File tempDir) throws Exception
+	public void testReadWrite(@FilePathTempDir FilePath dir) throws Exception
 	{
-		FilePath dir = FilePath.of(tempDir);
-
 		// createFile
 		FilePath file = dir.resolve("file.txt");
 		expectFalse(file.exists());
