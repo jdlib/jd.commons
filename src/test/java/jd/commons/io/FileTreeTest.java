@@ -305,7 +305,7 @@ public class FileTreeTest
 		Chars.fromString("x").write().asUtf8().to(tree.getRoot().resolve("file.txt"));
 		FilePath target = out.resolve("copy");
 
-		// max depth limits the walk if the copy falsely descends into its own output (copy/a/j/copy/a/j).
+		// max depth limits the walk if the copy falsely descends into its own output (copy/src/link/copy/src/link).
 		tree.setMaxDepth(8).copy().to(target);
 
 		expectTrue(target.resolve("src", "file.txt").exists());

@@ -366,8 +366,8 @@ public class FileTree implements Cloneable
 	 * and then copies the tree, obeying filters, to the new location.
 	 * If the target equals the root or a subfolder inside the root the copy operation
 	 * fails with an IllegalArgumentException.
-	 * The copy never descends in a directory it has written to, even if a link
-	 * inside the tree points into the target: such a directory is skipped
+	 * The copy never descends into a directory it has written to, even if a link
+	 * inside the tree points into the target: such a directory is skipped.
 	 * @param options the copy options
 	 * @return the FileTarget builder
 	 */
@@ -389,7 +389,7 @@ public class FileTree implements Cloneable
 					Check.path(target, "target").isDir();
 
 				CopyVisitor visitor = new CopyVisitor(target, options);
-				accept(new SkipOutputProxy(applySettings(visitor), visitor.outputDirs_));
+				walk(new SkipOutputProxy(applySettings(visitor), visitor.outputDirs_));
 			}
 		};
 	}
