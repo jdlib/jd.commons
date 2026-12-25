@@ -342,20 +342,6 @@ public class FileTree implements Cloneable
 	}
 
 
-	protected abstract class FileTreeTarget implements FileTarget
-	{
-		@Override
-		public FilePath to(FilePath path) throws IOException
-		{
-			Check.notNull(path, "path");
-			execute(path);
-			return path;
-		}
-
-		protected abstract void execute(FilePath path) throws IOException;
-	}
-
-
 	/**
 	 * Allows you to copy the FileTree. It returns a FileTarget object to specify the target location
 	 * and then copies the tree, obeying filters, to the new location.
@@ -373,10 +359,17 @@ public class FileTree implements Cloneable
 	@CheckReturnValue
 	public FileTarget copy(CopyOption... options)
 	{
-		return new FileTreeTarget()
+		return new FileTarget()
 		{
 			@Override
-			protected void execute(FilePath target) throws IOException
+			public FilePath to(FilePath target) throws IOException
+			{
+				Check.notNull(target, "target");
+				execute(target);
+				return target;
+			}
+
+			private void execute(FilePath target) throws IOException
 			{
 				if (!root_.existsNoFollowLinks())
 					return; // nothing to copy
