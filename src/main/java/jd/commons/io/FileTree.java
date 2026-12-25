@@ -368,6 +368,10 @@ public class FileTree implements Cloneable
 	/**
 	 * Allows you to copy the FileTree. It returns a FileTarget object to specify the target location
 	 * and then copies the tree, obeying filters, to the new location.
+	 * If the root is included (the default) it is copied to {@code target/<root name>}, where the name
+	 * is taken from the absolute, normalized root path (so {@code .} is named after the working directory).
+	 * A root without name, like {@code /} or {@code C:\} can't be included: The copy fails with
+	 * an IllegalStateException. If the root is excluded its contents are copied into the target.
 	 * If the target equals the root or a subfolder inside the root the copy operation
 	 * fails with an IllegalArgumentException.
 	 * The copy never descends into a directory it has written to, even if a link
@@ -385,6 +389,7 @@ public class FileTree implements Cloneable
 			{
 				if (!root_.existsNoFollowLinks())
 					return; // nothing to copy
+				FilePath rootTarget = getRootTargetOrFail(target);
 				if (target.isWithin(root_))
 					throw new IllegalArgumentException("cannot copy " + root_ + " into itself: " + target);
 				if (!target.exists())
@@ -392,28 +397,45 @@ public class FileTree implements Cloneable
 				else
 					Check.path(target, "target").isDir();
 
-				CopyVisitor visitor = new CopyVisitor(target, options);
+				CopyVisitor visitor = new CopyVisitor(target, rootTarget, options);
 				walk(visitor, inner -> new SkipOutputProxy(inner, visitor.outputDirs_));
 			}
 		};
 	}
 
 
+	/**
+	 * Given a user supplied target for a copy, return a root FilePath where the copy is put:
+	 * <ul>
+	 * <li>{@code target/<root-name>} if the root is included, else the target
+	 * <li>the name is taken from the absolute normalized root, so it is also defined
+	 * 		for relative roots and roots containing "." or ".."
+	 * </ul>
+	 * Accesses not files, package private for tests.
+	 */
+	FilePath getRootTargetOrFail(FilePath target)
+	{
+		if (!includeRoot_)
+			return target;
+		String name = root_.toAbsolutePath().normalize().getName();
+		if (name.isEmpty())
+			throw new IllegalStateException("root " + root_ + " has no name, use setExcludeRoot()");
+		return target.resolve(name);
+	}
+
+
 	private class CopyVisitor implements FileVisitor<FilePath>
 	{
-		private final FilePath target_;
+		private final FilePath rootTarget_;
 		private final CopyOption[] options_;
-		private final FilePath relativeTo_;
 		private final boolean copyAttrs_;
 		private final Set<Path> outputDirs_ = new HashSet<>();
 
-		private CopyVisitor(FilePath target, CopyOption[] options) throws IOException
+		private CopyVisitor(FilePath target, FilePath rootTarget, CopyOption[] options) throws IOException
 		{
-			FilePath relativeToCandidate = includeRoot_ ? root_.getParent() : root_;
-			target_ 	= target;
+			rootTarget_ = rootTarget;
 			options_	= options;
 			copyAttrs_	= Utils.indexOf(StandardCopyOption.COPY_ATTRIBUTES, options) >= 0;
-			relativeTo_ = relativeToCandidate != null ? relativeToCandidate : root_;
 			outputDirs_.add(target.toNioPath().toRealPath());
 		}
 
@@ -457,7 +479,8 @@ public class FileTree implements Cloneable
 
 		private FilePath targetResolve(FilePath path)
 		{
-			return target_.resolve(relativeTo_.relativize(path));
+			// the walked paths start with root_, so the relative part never contains ".."
+			return rootTarget_.resolve(root_.relativize(path));
 		}
 	}
 
