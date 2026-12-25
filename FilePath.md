@@ -34,7 +34,7 @@ Creating directories, files and links:
 	
 	dir.createDirectories();
 	file.createFile();
-	file.createLink().toSibling("other.txt");
+	file.createLink().to(existing);
 	
 Accessing children:
 
