@@ -843,7 +843,7 @@ public class FileTree implements Cloneable
 
 		/**
 		 * Returns the attributes if file is a link, else null.
-dan		 */
+		 */
 		private BasicFileAttributes readLinkAttributes(FilePath file)
 		{
 			try
