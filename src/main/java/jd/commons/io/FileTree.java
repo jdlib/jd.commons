@@ -17,6 +17,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.CopyOption;
+import java.nio.file.FileSystemLoopException;
 import java.nio.file.FileVisitOption;
 import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitor;
@@ -25,6 +26,8 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -387,7 +390,7 @@ public class FileTree implements Cloneable
 					Check.path(target, "target").isDir();
 
 				CopyVisitor visitor = new CopyVisitor(target, rootTarget, options);
-				walk(visitor, inner -> new SkipOutputProxy(inner, visitor.outputDirs_));
+				walk(visitor, inner -> new JunctionLoopProxy(new SkipOutputProxy(inner, visitor.outputDirs_)));
 			}
 		};
 	}
@@ -855,6 +858,47 @@ public class FileTree implements Cloneable
 			{
 				return null;
 			}
+		}
+	}
+
+
+	/**
+	 * Reports a Junction which leads to a directory the tree walk is currently inside:
+	 * The walk sees a junction as directory and would therefore descend endlessly.
+	 * Reports a FileSystemLoopException to visitFileFailed.
+	 */
+	private static class JunctionLoopProxy extends ProxyVisitor
+	{
+		private final Deque<Path> realDirs_ = new ArrayDeque<>();
+
+		public JunctionLoopProxy(FileVisitor<FilePath> visitor)
+		{
+			super(visitor);
+		}
+
+		@Override
+		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
+		{
+			boolean isJunction = FilePath.Type.of(attrs) == FilePath.Type.JUNCTION;
+			Path real = realDirs_.isEmpty() || isJunction ?
+				dir.toNioPath().toRealPath() :								// the root, or the target of a junction
+				realDirs_.peek().resolve(dir.toNioPath().getFileName());	// an ordinary directory: skip file access
+
+			if (isJunction && realDirs_.contains(real))
+				return inner_.visitFileFailed(dir, new FileSystemLoopException(dir.toString()));
+
+			realDirs_.push(real);
+			FileVisitResult result = inner_.preVisitDirectory(dir, attrs);
+			if (result == FileVisitResult.SKIP_SUBTREE || result == FileVisitResult.SKIP_SIBLINGS)
+				realDirs_.pop();
+			return result;
+		}
+
+		@Override
+		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
+		{
+			realDirs_.pop();
+			return inner_.postVisitDirectory(dir, e);
 		}
 	}
 
