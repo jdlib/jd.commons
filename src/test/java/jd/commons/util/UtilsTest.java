@@ -307,20 +307,22 @@ public class UtilsTest
 
 
 	@Test
-	public void testTrimEnd()
+	public void testTrimLeading()
 	{
-		expectNull(Utils.trimEnd(null));
-		expectSame("a", Utils.trimEnd("a"));
-		expectEqual(" a b", Utils.trimEnd(" a b \t\r\n"));
+		expectNull(Utils.trimLeading(null));
+		expectSame("a", Utils.trimLeading("a"));
+		expectEqual("a b ", Utils.trimLeading("\n\t\r a b "));
+		expectEqual("\u2003a", Utils.trimLeading("\u2003a"));
 	}
 
 
 	@Test
-	public void testTrimStart()
+	public void testTrimTrailing()
 	{
-		expectNull(Utils.trimStart(null));
-		expectSame("a", Utils.trimStart("a"));
-		expectEqual("a b ", Utils.trimStart("\n\t\r a b "));
+		expectNull(Utils.trimTrailing(null));
+		expectSame("a", Utils.trimTrailing("a"));
+		expectEqual(" a b", Utils.trimTrailing(" a b \t\r\n"));
+		expectEqual("a\u2003", Utils.trimTrailing("a\u2003"));
 	}
 
 

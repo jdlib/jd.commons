@@ -588,41 +588,16 @@ public interface Utils
 
 
 	/**
-	 * Returns a string with all trailing space removed, where space is defined as any character whose
-	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
-	 * then null is returned.
-	 * @return the String with trailing space removed.
-	 * @param s a String
-	 * @see String#trim()
-	 * @see #trimStart(String)
-	 */
-	public static String trimEnd(String s)
-	{
-		if (s != null)
-		{
-			int last = s.length() - 1;
-			int i = last;
-
-			while ((i >= 0) && (s.charAt(i) <= 0x20))
-				i--;
-
-			if (i < last)
-				return s.substring(0, i + 1);
-		}
-		return s;
-	}
-
-
-	/**
 	 * Returns a string with all leading space removed, where space is defined as any character whose
 	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
-	 * then null is returned
+	 * then null is returned.
 	 * @return the String with leading space removed.
 	 * @param s a String
 	 * @see String#trim()
-	 * @see #trimEnd(String)
+	 * @see #trimTrailing(String)
+	 * @see String#stripLeading()
 	 */
-	public static String trimStart(String s)
+	public static String trimLeading(String s)
 	{
 		if (s != null)
 		{
@@ -634,6 +609,33 @@ public interface Utils
 
 			if (i > 0)
 				return s.substring(i, len);
+		}
+		return s;
+	}
+
+
+	/**
+	 * Returns a string with all trailing space removed, where space is defined as any character whose
+	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
+	 * then null is returned.
+	 * @return the String with trailing space removed.
+	 * @param s a String
+	 * @see String#trim()
+	 * @see #trimLeading(String)
+	 * @see String#stripTrailing()
+	 */
+	public static String trimTrailing(String s)
+	{
+		if (s != null)
+		{
+			int last = s.length() - 1;
+			int i = last;
+
+			while ((i >= 0) && (s.charAt(i) <= 0x20))
+				i--;
+
+			if (i < last)
+				return s.substring(0, i + 1);
 		}
 		return s;
 	}
