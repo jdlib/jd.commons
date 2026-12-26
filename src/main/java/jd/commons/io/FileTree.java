@@ -666,7 +666,7 @@ public class FileTree implements Cloneable
 	}
 
 
-	static abstract class ProxyVisitor implements FileVisitor<FilePath>
+	private static abstract class ProxyVisitor implements FileVisitor<FilePath>
 	{
 		protected final FileVisitor<FilePath> inner_;
 
