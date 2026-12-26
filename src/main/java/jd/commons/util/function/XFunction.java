@@ -62,11 +62,11 @@ public interface XFunction<T, R, E extends Exception>
 
 	/**
 	 * Returns an XFunction. Convenience method to obtain an XFunction from a lambda or method handle.
-	 * @param fn an XFunction.
+	 * @param fn an XFunction, not null
 	 * @param <T> the input type
 	 * @param <R> the result type
 	 * @param <E> the exception type
-	 * @return the unchecked function
+	 * @return the function
 	 */
 	public static <T,R,E extends Exception> XFunction<T, R, E> of(XFunction<T, R, E> fn)
 	{

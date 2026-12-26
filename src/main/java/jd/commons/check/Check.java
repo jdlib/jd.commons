@@ -558,7 +558,7 @@ public abstract class Check
 	 * @param arg1 the first argument
 	 * @param arg2 the second argument
 	 * @param <T> the type of the first argument
-	 * @exception IllegalArgumentException if two values do not refer to the same object
+	 * @exception IllegalArgumentException if the two objects are the same
 	 * @return the first argument
 	 */
 	public static <T> T notSame(T arg1, Object arg2)
