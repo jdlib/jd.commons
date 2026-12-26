@@ -43,7 +43,7 @@ public interface Iterators
 	 */
 	@SafeVarargs
 	@SuppressWarnings("varargs")
-	public static <T> Iterator<T> of( T... array)
+	public static <T> Iterator<T> of(T... array)
 	{
 		return array == null ? empty() : new ArrayIt<>(array, 0, array.length);
 	}
