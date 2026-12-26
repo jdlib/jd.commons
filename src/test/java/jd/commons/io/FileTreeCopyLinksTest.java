@@ -55,7 +55,7 @@ public class FileTreeCopyLinksTest
 	@AfterEach
 	public void afterEach() throws IOException
 	{
-		fs.close();;
+		fs.close();
 	}
 
 
