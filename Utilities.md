@@ -72,7 +72,7 @@ two values through a stream. Both elements may be null:
 	import java.util.Map;
 	import jd.commons.util.Pair;
 	
-	Pair<String,Integer> p = Pair.of("width", 120);
+	Pair<String,Integer> p = new Pair<>("width", 120);
 	String name = p.first();
 	int value   = p.second();
 	
@@ -80,5 +80,5 @@ two values through a stream. Both elements may be null:
 	Pair<Integer,String> swapped = p.swap();              // <120:width>
 	Map.Entry<String,Integer> entry = p.toEntry(); // permits null, unlike Map.entry
 	Pair<String,Integer> fromEntry = Pair.ofEntry(entry);
-	Stream<String> both = Pair.stream(Pair.of("a", "b")); // "a", "b"
+	Stream<String> both = Pair.stream(new Pair<>("a", "b")); // "a", "b"
 
