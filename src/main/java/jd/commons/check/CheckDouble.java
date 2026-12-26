@@ -137,15 +137,16 @@ public final class CheckDouble extends CheckHelper
 
 	/**
 	 * Checks that this value is not equal to the given value.
-	 * For comparison of Double.NaN see the comment in {@link #equal(double)}.
+	 * Note that if this value is Double.NaN and the given value is also Double.NaN,
+	 * the check succeeds in accordance with IEEE 754.
 	 * @param other a value to compare
 	 * @return this
+	 * @see #notNaN()
 	 */
 	public CheckDouble notEqual(double other)
 	{
 		return compare(other, CheckOp.NOT_EQ);
 	}
-
 
 	/**
 	 * Checks that this value is not NaN.

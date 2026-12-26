@@ -360,6 +360,7 @@ public class CheckTest
 	{
 		Check.value(1.3f, null).greater(1).lessEq(1.3).positive().notNaN().finite();
 		Check.value(-1.3, null).greaterEq(-1.3).less(0).notEqual(2).equal(-1.3).negative().notNaN().finite();
+		Check.value(Double.NaN, "d").isNaN();
 		expectEqual(2.5, Check.value(2.5, null).get());
 		failCheck(() -> Check.value(2.5, "price").greater(3), "price is 2.5, expected to be > 3.0");
 		failCheck(() -> Check.value(Float.NaN, "price").notNaN(), "price is NaN");
