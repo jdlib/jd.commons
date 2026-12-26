@@ -426,7 +426,7 @@ public class FileTree implements Cloneable
 		{
 			rootTarget_ = rootTarget;
 			options_	= options;
-			linkOptions_= Utils.addLast(options, LinkOption.NOFOLLOW_LINKS);
+			linkOptions_= Utils.addLast(CopyOption.class, options, LinkOption.NOFOLLOW_LINKS);
 			copyAttrs_	= Utils.contains(StandardCopyOption.COPY_ATTRIBUTES, options);
 			outputDirs_.add(target.toNioPath().toRealPath());
 		}

@@ -31,41 +31,43 @@ public interface Utils
 	/**
 	 * Returns an array, with the given items prepended. If newItems is null or empty
 	 * then array is returned unchanged.
+	 * @param type the component type.
 	 * @param array an array, not null.
 	 * @param newItems the new items to prepend, must fit the runtime component type of the array
-	 * @param<T> the item type
+	 * @param<T> the component type
 	 * @return the result array
 	 */
 	@SuppressWarnings("unchecked")
-	public static <T> T[] addFirst(T[] array, T... newItems)
+	public static <T> T[] addFirst(Class<T> type, T[] array, T... newItems)
 	{
 		Check.notNull(array, "array");
-		if (isEmpty(newItems))
-			return array;
-		T[] result = (T[])Array.newInstance(array.getClass().getComponentType(), array.length + newItems.length);
-		System.arraycopy(newItems, 0, result, 0, newItems.length);
-		System.arraycopy(array, 0, result, newItems.length, array.length);
-		return result;
+		return isEmpty(newItems) ? array : concat(type, newItems, array);
 	}
 
 
 	/**
 	 * Returns an array, with the given items appended. If newItems is null or empty
-	 * then array is returned unchanged.
+	 * then array is returned unchanged
+	 * @param type the component type.
 	 * @param array an array, not null.
 	 * @param newItems the new items to append. They must be assignable to the component type of the array
-	 * @param<T> the item type
+	 * @param<T> the component type
 	 * @return the result array
 	 */
 	@SuppressWarnings("unchecked")
-	public static <T> T[] addLast(T[] array, T... newItems)
+	public static <T> T[] addLast(Class<T> type, T[] array, T... newItems)
 	{
 		Check.notNull(array, "array");
-		if (isEmpty(newItems))
-			return array;
-		T[] result = (T[])Array.newInstance(array.getClass().getComponentType(), array.length + newItems.length);
-		System.arraycopy(array, 0, result, 0, array.length);
-		System.arraycopy(newItems, 0, result, array.length, newItems.length);
+		return isEmpty(newItems) ? array : concat(type, array, newItems);
+	}
+
+
+	@SuppressWarnings("unchecked")
+	private static <T> T[] concat(Class<T> type, T[] array1, T[] array2)
+	{
+		T[] result = (T[])Array.newInstance(type, array1.length + array2.length);
+		System.arraycopy(array1, 0, result, 0, array1.length);
+		System.arraycopy(array2, 0, result, array1.length, array2.length);
 		return result;
 	}
 

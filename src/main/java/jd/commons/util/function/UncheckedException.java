@@ -88,16 +88,16 @@ public class UncheckedException extends RuntimeException
 
 
 	/**
-	 * Given an exception this method rethrows it as either a RuntimeException or
-	 * an exception of the provided exception type. If e is {@link InterruptedException}
-	 * the interrupt status is restored.
-	 *<ul>
-	 * <li>throws e if it is an instance of exceptionType
-	 * <li>throws e.getCause() if e is an {@link UncheckedIOException} and exceptionType is {@code IOException.class}
-	 * <li>throws e.getCause() if e is an {@link UncheckedException} whose cause is an instance of exceptionType
-	 * <li>throws e if it is a RuntimeException
-	 * <li>else throws a new UncheckedException wrapping e (see {@link #wrap(Exception)})
-	 * </ul>
+	 * Rethrows an exception as exceptionType or as a RuntimeException.
+	 * Use it in a catch block to restore a checked exception that a lambda had to wrap.
+	 * The first matching rule.
+	 * <ol>
+	 * <li>if it is an instance of exceptionType, e is thrown
+	 * <li>if e is an {@link UncheckedIOException} or UncheckedException whose cause is an instance of exceptionType,
+	 * 		the cause is thrown.
+	 * <li>else {@link #wrap(Exception) wrap(e)} is thrown
+	 * </ol>
+	 * If e is an InterruptedException, the interrupt status is restored.
 	 * @param e an exception
 	 * @param exceptionType the exception type
 	 * @param <E> an exception type
