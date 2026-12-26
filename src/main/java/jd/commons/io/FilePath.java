@@ -128,6 +128,14 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		SYMBOLIC_LINK,
 
 		/**
+		 * A Windows directory junction or volume mount point.
+		 * Only returned with {@link LinkOption#NOFOLLOW_LINKS}; when links are followed
+		 * it is reported as DIRECTORY or NOT_FOUND if its target does not exist.
+		 * A junction is not a symbolic link (File.readSymbolicLink fails).
+		 */
+		JUNCTION,
+
+		/**
 		 * The path exists but is neither a directory, a regular file nor a symbolic link,
 		 * for example a device, a named pipe or a socket.
 		 */
@@ -142,7 +150,31 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		/**
 		 * The type couldn't be determined (access denied, I/O error, etc)
 		 */
-		UNKNOWN
+		UNKNOWN;
+
+		/**
+		 * @return if this type is SYMBOLIK_LINK or JUNCTION.
+		 */
+		public boolean isLink()
+		{
+			return this == SYMBOLIC_LINK || this == JUNCTION;
+		}
+
+
+		static Type of(BasicFileAttributes attrs)
+		{
+			if (attrs.isSymbolicLink())
+				return Type.SYMBOLIC_LINK;
+			else if (attrs.isRegularFile())
+				return Type.REGULAR_FILE;
+			else if (attrs.isDirectory())
+			{
+				// the JDK reports Windows Junctions as directory + other
+				return attrs.isOther() ? Type.JUNCTION : Type.DIRECTORY;
+			}
+			else
+				return Type.OTHER;
+		}
 	}
 
 
@@ -1045,7 +1077,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 	/**
 	 * Returns the type of this path.
-	 * By default, symbolik links are followed: A link is reported as the type of its target
+	 * By default, symbolic links are followed: A link is reported as the type of its target
 	 * and a link whose target does not exist as {@link Type#NOT_FOUND}.
 	 * Pass {@link LinkOption#NOFOLLOW_LINKS} to get {@link Type#SYMBOLIC_LINK} for a link.
 	 * <p>
@@ -1073,15 +1105,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		{
 			return Type.UNKNOWN;
 		}
-
-		if (attrs.isDirectory())
-			return Type.DIRECTORY;
-		else if (attrs.isRegularFile())
-			return Type.REGULAR_FILE;
-		else if (attrs.isSymbolicLink())
-			return Type.SYMBOLIC_LINK;
-		else
-			return Type.OTHER;
+		return Type.of(attrs);
 	}
 
 

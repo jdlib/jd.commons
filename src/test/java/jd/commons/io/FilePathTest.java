@@ -321,6 +321,9 @@ public class FilePathTest
 		expectSame(FilePath.Type.REGULAR_FILE, tempFile.getTypeNoFollowLinks());
 		expectSame(FilePath.Type.REGULAR_FILE, tempLink.getTypeNoFollowLinks());
 		expectSame(FilePath.Type.NOT_FOUND, tempDir.resolve("not_exists.xyz").getType());
+		expectTrue(FilePath.Type.JUNCTION.isLink());
+		expectTrue(FilePath.Type.SYMBOLIC_LINK.isLink());
+		expectFalse(FilePath.Type.REGULAR_FILE.isLink());
 	}
 
 
