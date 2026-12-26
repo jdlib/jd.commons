@@ -809,13 +809,12 @@ public class FileTree implements Cloneable
 	}
 
 
+	/**
+	 * Treats links as files: call visitFile of the inner visitor for
+	 * symbolic links or junctions, and does not descend into them.
+	 */
 	private static class LinksAsFileProxy extends ProxyVisitor
 	{
-		private static boolean isLink(BasicFileAttributes attrs)
-		{
-			return attrs.isSymbolicLink() || attrs.isOther();
-		}
-
 		public LinksAsFileProxy(FileVisitor<FilePath> inner)
 		{
 			super(inner);
@@ -824,10 +823,38 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 		{
-			if (!isLink(attrs))
+			if (!FilePath.Type.of(attrs).isLink())
 				return inner_.preVisitDirectory(dir, attrs);
 			FileVisitResult result = inner_.visitFile(dir, attrs);
 			return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
+		}
+
+		/**
+		 * The JDK tree walk opens a junction like a directory before it calls preVisitDirectory.
+		 * If the junction's target is missing, opening fails and the junction is reported to
+		 * visitFileFailed.
+		 */
+		@Override
+		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
+		{
+			BasicFileAttributes attrs = readLinkAttributes(file);
+			return attrs != null ? inner_.visitFile(file, attrs) : inner_.visitFileFailed(file, e);
+		}
+
+		/**
+		 * Returns the attributes if file is a link, else null.
+dan		 */
+		private BasicFileAttributes readLinkAttributes(FilePath file)
+		{
+			try
+			{
+				BasicFileAttributes attrs = Files.readAttributes(file.toNioPath(), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+				return FilePath.Type.of(attrs).isLink() ? attrs : null;
+			}
+			catch (IOException e)
+			{
+				return null;
+			}
 		}
 	}
 
