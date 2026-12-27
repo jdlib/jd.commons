@@ -113,8 +113,8 @@ public interface ByteTo<R,E extends Exception>
 
 
 	/**
-	 * Creates a ByteTarget for the path.
-	 * @param path a path, not null
+	 * Creates a ByteTarget for the path provided by the PathLike object.
+	 * @param path provides a path, not null
 	 * @param options optional open options
 	 * @return the computed result
 	 * @throws E if an error occurs

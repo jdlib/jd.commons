@@ -586,9 +586,11 @@ public abstract class Check
 
 
 	/**
-	 * @return a PathCheck object which allows to check the given Path.
-	 * @param path a Path
-	 * @param options LinkOptions used in the checks
+	 * Starts checks of a Path, e.g. {@code Check.path(p).exists().isFile()}.
+	 * @param path a Path, not null
+	 * @param options LinkOptions used in the checks, e.g. {@link LinkOption#NOFOLLOW_LINKS}
+	 * @return a CheckPath object for the path
+	 * @throws IllegalArgumentException if path is null
 	 */
 	public static CheckPath path(Path path, LinkOption... options)
 	{
@@ -597,10 +599,12 @@ public abstract class Check
 
 
 	/**
-	 * @return a PathCheck object which allows to check the given Path argument.
-	 * @param path a Path
-	 * @param what describes the argument
-	 * @param options LinkOptions used in the checks
+	 * Starts checks of a Path, e.g. {@code Check.path(p).exists().isFile()}.
+	 * @param path a Path, not null
+	 * @param what describes path
+	 * @param options LinkOptions used in the checks, e.g. {@link LinkOption#NOFOLLOW_LINKS}
+	 * @return a CheckPath object for the path
+	 * @throws IllegalArgumentException if path is null
 	 */
 	public static CheckPath path(Path path, String what, LinkOption... options)
 	{
@@ -609,9 +613,12 @@ public abstract class Check
 
 
 	/**
-	 * @return a PathCheck object which allows to check the given Path argument.
-	 * @param path a PathLike which provides a Path, not null
-	 * @param options LinkOptions used in the checks
+	 * Starts checks of the path provided by a PathLike argument.
+	 * Same as {@code path(path.toNioPath(), what, options)}.
+	 * @param path provides the Path, not null
+	 * @param options LinkOptions used in the checks, e.g. {@link LinkOption#NOFOLLOW_LINKS}
+	 * @return a CheckPath for the path
+	 * @throws IllegalArgumentException if path is null
 	 */
 	public static CheckPath path(PathLike path, LinkOption... options)
 	{
@@ -620,10 +627,13 @@ public abstract class Check
 
 
 	/**
-	 * @return a PathCheck object which allows to check the given PathLike argument.
-	 * @param path a PathLike which provides a Path, not null
-	 * @param what describes the argument
-	 * @param options LinkOptions used in the checks
+	 * Starts checks of the path provided by a PathLike argument.
+	 * Same as {@code path(path.toNioPath(), what, options)}.
+	 * @param path provides the Path, not null
+	 * @param what describes path
+	 * @param options LinkOptions used in the checks, e.g. {@link LinkOption#NOFOLLOW_LINKS}
+	 * @return a CheckPath for the path
+	 * @throws IllegalArgumentException if path is null
 	 */
 	public static CheckPath path(PathLike path, String what, LinkOption... options)
 	{

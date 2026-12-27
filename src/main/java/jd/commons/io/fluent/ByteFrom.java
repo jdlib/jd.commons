@@ -79,8 +79,8 @@ public interface ByteFrom<R,E extends Exception>
 
 
 	/**
-	 * Creates a ByteSource for the InputStream provided by the path.
-	 * Forwards the call to {@link #from(Path, OpenOption...)} using the Path contained in the FilePath.
+	 * Creates a ByteSource for the path provided by the PathLike object.
+	 * Forwards the call to {@link #from(Path, OpenOption...)} using the Path provided by the PathLike.
 	 * @param path a PathLike object, providing a Path, not null
 	 * @param options specifying how the path is opened
 	 * @return the computed result
