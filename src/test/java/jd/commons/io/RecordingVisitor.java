@@ -32,6 +32,7 @@ final class RecordingVisitor implements FileVisitor<FilePath>
 	final List<String> log = new ArrayList<>();
 	private final Map<String,FileVisitResult> preVisitResults_ = new HashMap<>();
 	private final Map<String,FileVisitResult> visitFileResults_ = new HashMap<>();
+	private final Map<String,FileVisitResult> visitFileFailedResults_ = new HashMap<>();
 
 
 	/**
@@ -56,6 +57,17 @@ final class RecordingVisitor implements FileVisitor<FilePath>
 	}
 
 
+	/**
+	 * Scripts the result of visitFileFailed for a path.
+	 * @return this
+	 */
+	RecordingVisitor onVisitFileFailed(String file, FileVisitResult result)
+	{
+		visitFileFailedResults_.put(file, result);
+		return this;
+	}
+
+
 	@Override
 	public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs)
 	{
@@ -76,7 +88,7 @@ final class RecordingVisitor implements FileVisitor<FilePath>
 	public FileVisitResult visitFileFailed(FilePath file, IOException e)
 	{
 		log.add("failed " + name(file) + " " + e.getClass().getSimpleName());
-		return FileVisitResult.CONTINUE;
+		return visitFileFailedResults_.getOrDefault(name(file), FileVisitResult.CONTINUE);
 	}
 
 

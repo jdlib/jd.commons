@@ -655,7 +655,7 @@ public class FileTree implements Cloneable
 
 
 	// a file visitor for java.nio.file.Path translating Paths to FilePath
-	private static class VisitorAdapter implements FileVisitor<Path>
+	static class VisitorAdapter implements FileVisitor<Path>
 	{
 		private final FileVisitor<FilePath> inner_;
 
@@ -913,7 +913,9 @@ public class FileTree implements Cloneable
 	/**
 	 * Reports a Junction which leads to a directory the tree walk is currently inside:
 	 * The walk sees a junction as directory and would therefore descend endlessly.
-	 * Reports a FileSystemLoopException to visitFileFailed.
+	 * Reports a FileSystemLoopException to visitFileFailed. The junction is never
+	 * entered: If visitFileFailed returns CONTINUE, the walk skips the junction (SKIP_SUBTREE),
+	 * other results are passed on.
 	 * Package-private for tests, which replace the file access by a realPath function.
 	 */
 	static class JunctionLoopProxy extends ProxyVisitor
@@ -941,7 +943,11 @@ public class FileTree implements Cloneable
 				realDirs_.peek().resolve(dir.toNioPath().getFileName());	// an ordinary directory: skip file access
 
 			if (isJunction && realDirs_.contains(real))
-				return inner_.visitFileFailed(dir, new FileSystemLoopException(dir.toString()));
+			{
+				// don't accept CONTINUE from the inner visitor, since this would enter the junction
+				FileVisitResult result = inner_.visitFileFailed(dir, new FileSystemLoopException(dir.toString()));
+				return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
+			}
 
 			realDirs_.push(real);
 			FileVisitResult result = inner_.preVisitDirectory(dir, attrs);

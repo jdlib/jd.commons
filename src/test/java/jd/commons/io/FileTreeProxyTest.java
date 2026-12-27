@@ -108,11 +108,25 @@ public class FileTreeProxyTest
 
 		proxy.preVisitDirectory(p("r"), TestAttrs.dir());
 		proxy.preVisitDirectory(p("r/a"), TestAttrs.dir());
-		// the result of visitFileFailed is returned: the walk does not enter j
-		expectSame(FileVisitResult.CONTINUE, proxy.preVisitDirectory(p("r/a/j"), TestAttrs.junction()));
+		// visitFileFailed returns CONTINUE: This would enter j, so the proxy turns into SKIP_SUBTREE
+		expectSame(FileVisitResult.SKIP_SUBTREE, proxy.preVisitDirectory(p("r/a/j"), TestAttrs.junction()));
 
 		expectThat(rec.log).elems("pre r", "pre r/a", "failed r/a/j FileSystemLoopException");
 		expectThat(realPaths.calls).elems("r", "r/a/j");
+	}
+
+
+	@Test
+	public void testJunctionLoopProxyPassesOnOtherResultsOfVisitFileFailed() throws IOException
+	{
+		for (FileVisitResult result : List.of(FileVisitResult.SKIP_SIBLINGS, FileVisitResult.TERMINATE))
+		{
+			RealPaths realPaths = new RealPaths().junction("r/j", "r");
+			FileTree.JunctionLoopProxy proxy = realPaths.proxy(new RecordingVisitor().onVisitFileFailed("r/j", result));
+
+			proxy.preVisitDirectory(p("r"), TestAttrs.dir());
+			expectSame(result, proxy.preVisitDirectory(p("r/j"), TestAttrs.junction()));
+		}
 	}
 
 

@@ -24,6 +24,7 @@ import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import deepdive.actual.java.util.ListActual;
@@ -192,6 +193,20 @@ public class FileTreeTest
 	}
 
 
+	@Test
+	public void testJunctionLoopProxyStopsRealWalk(@FilePathTempDir FilePath root) throws IOException
+	{
+		// FileTreeProxyTest feeds made-up events: this test checks the proxy against the JDK walk.
+		// r/a/j leads back to r. The inner visitor returns CONTINUE for the looping junction
+		// the walk must still not enter j. Max depth used to limit the walk in case of a bug.
+		TestTree.create(root, "r/a/x.txt", "r/a/j => ..");
+		RecordingVisitor rec = new RecordingVisitor();
+		Files.walkFileTree(root.resolve("r").toNioPath(), Set.of(), 10, new FileTree.VisitorAdapter(new FileTree.JunctionLoopProxy(rec)));
+
+		String prefix = RecordingVisitor.name(root) + '/';
+		List<String> log = rec.log.stream().map(s -> s.replace(prefix, "")).collect(Collectors.toList());
+		expectThat(log).elems("pre r", "pre r/a", "failed r/a/j FileSystemLoopException", "file r/a/x.txt", "post r/a", "post r");
+	}
 
 
 	@Test
