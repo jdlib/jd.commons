@@ -1604,6 +1604,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		}
 
 
+		@CheckReturnValue
 		@Override
 		public CharReadData<IOException> as(Charset charset)
 		{

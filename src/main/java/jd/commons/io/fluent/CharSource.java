@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.function.Function;
 import jd.commons.check.Check;
+import com.google.errorprone.annotations.CheckReturnValue;
 
 
 /**
@@ -61,6 +62,7 @@ public interface CharSource extends CharWritable
 	 * @return a CharRead object which lets you define what to read from this ByteSource.
 	 * 		This initial CharRead throws IOExceptions.
 	 */
+	@CheckReturnValue
 	public default CharReadData<IOException> read()
 	{
 		return new CharReadData<>(this, ErrorFunction.throwUncheckedOrIOE());

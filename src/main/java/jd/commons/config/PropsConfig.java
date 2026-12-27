@@ -195,6 +195,7 @@ public class PropsConfig extends Config
 	/**
 	 * @return a PropsWriter builder to specify how and where to write the Properties to.
 	 */
+	@CheckReturnValue
 	public PropsWrite write()
 	{
 		return new PropsWrite();

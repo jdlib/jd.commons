@@ -19,6 +19,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.util.function.Function;
 import jd.commons.check.Check;
+import com.google.errorprone.annotations.CheckReturnValue;
 
 
 /**
@@ -73,6 +74,7 @@ public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 	/**
 	 * @return a ByteReadData object which allows you to read the bytes of this ByteSource.
 	 */
+	@CheckReturnValue
 	public default ByteReadData<IOException> read()
 	{
 		return new ByteReadData<>(this, ErrorFunction.throwUncheckedOrIOE());
