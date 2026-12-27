@@ -17,7 +17,7 @@ import java.nio.file.Path;
 
 
 /**
- * An object that provides a {@link Path}, such as {@codejd.commons.io.FilePath}.
+ * An object that provides a {@link Path}, such as {@code jd.commons.io.FilePath}.
  * {@link Check#path(PathLike, java.nio.file.LinkOption...)} and {@link Check#path(PathLike, String, java.nio.file.LinkOption...)}
  * accept it, so a FilePath can be checked like a Path without making the check package
  * depend on the io package. A lambda {@code () -> path} works too.
