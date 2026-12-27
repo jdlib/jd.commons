@@ -105,10 +105,8 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	{
 		/**
 		 * A directory.
-		 * When links are followed, this includes a symbolic link to a directory.
-		 * On Windows it also includes a directory junction, even with
-		 * {@link LinkOption#NOFOLLOW_LINKS}: The JDK reports a junction as a directory
-		 * not a link.
+		 * When links are followed, this includes a symbolic link to a directory
+		 * and a Windows directory junction whose target exists.
 		 */
 		DIRECTORY,
 
@@ -123,7 +121,8 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		 * A symbolic link, whether its target exists or not.
 		 * Only returned with {@link LinkOption#NOFOLLOW_LINKS}; by default links are
 		 * followed and report the type of their target.
-		 * A Windows directory junction is reported as {@link #DIRECTORY}, not as {@link #SYMBOLIC_LINK}.
+		 * A Windows directory junction is reported as {@link #JUNCTION}, not as {@link #SYMBOLIC_LINK}.
+		 * Use {@code path.getTypeNoFollowLinks().isLink()} to detect both kinds of links.
 		 */
 		SYMBOLIC_LINK,
 
