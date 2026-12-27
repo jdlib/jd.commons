@@ -144,6 +144,7 @@ public class ClassLoad<T>
 	 * @throws E if the class cannot be found
 	 * @throws IllegalArgumentException if the class is not derived from the superClass
 	 * 		given to {@link #derivedFrom(Class)}. This error is not passed to the converter.
+	 * @throws IllegalStateException if the converter returns null; the ClassNotFoundException is its cause
 	 * @see #get()
 	 */
 	public <E extends Throwable> Class<? extends T> getOrThrow(Function<? super ClassNotFoundException,E> converter) throws E

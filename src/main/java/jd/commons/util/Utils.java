@@ -233,7 +233,7 @@ public interface Utils
 	 * the suffix is returned. If the string already ends with
 	 * the suffix it is returned unchanged.
 	 * @param s a string, can be null
-	 * @param suffix a suffix^, not null
+	 * @param suffix a suffix, not null
 	 * @return the string s with the suffix
 	 */
 	public static String haveEnd(String s, String suffix)

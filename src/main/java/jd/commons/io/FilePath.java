@@ -112,8 +112,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		DIRECTORY,
 
 		/**
-		 * A regular file.
-		 * When links are followed, or a symbolic link whose final target is a regular file.
+		 * A regular file, or a symbolic link whose final target is a regular file.
 		 * A hard link to a regular file is a regular file.
 		 */
 		REGULAR_FILE,
@@ -176,20 +175,20 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 		/**
 		 * A Windows directory junction or volume mount point, whether its target exists or not.
-		 * A junction is not a symbolic link (Files#readSymbolicLink fails).
+		 * A junction is not a symbolic link ({@link Files#readSymbolicLink(Path)} fails).
 		 */
 		JUNCTION,
 
 		/**
 		 * The path exists but is neither a directory, a regular file nor a symbolic link,
 		 * for example a device, a named pipe or a socket. On Windows this includes a file
-		 * reparse point that is not a symbolic link, such as an app excution alias.
+		 * reparse point that is not a symbolic link, such as an app execution alias.
 		 */
 		OTHER,
 
 		/**
 		 * The path does not exist. Not applicable to dangling links which are either
-		 * {@link #SYMBOLIC_LINK} or {@link #JUNCTION}-
+		 * {@link #SYMBOLIC_LINK} or {@link #JUNCTION}.
 		 */
 		NOT_FOUND,
 
@@ -1212,14 +1211,14 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * Returns if this path is a directory. Links are followed.
-	 * Same as {@code getTargetType() == TargetType.DIRECTORY}
-	 * Returns false if the path does not exist, is not a directory, or it's type
+4	 * Returns if this path is a directory. Links are followed.
+	 * Same as {@code getTargetType() == TargetType.DIRECTORY}.
+	 * Returns false if the path does not exist, is not a directory, or its type
 	 * can't be determined (for example access denied). This method does not
-	 * throw an exception
+	 * throw an exception. To test the path itself without following links, use
+	 * {@code getEntryType() == EntryType.DIRECTORY}.
 	 * @return true if this path is a directory.
 	 * @see Files#isDirectory(Path, LinkOption...)
-	 *
 	 */
 	public boolean isDirectory()
 	{
@@ -1287,7 +1286,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 	/**
 	 * @return if this path is a symbolic link. A Windows junction is not a symbolic link:
-	 * Use {@code getTypeNotFollowLinks().isLink()} to detect both.
+	 * Use {@code getEntryType().isLink()} to detect both.
 	 * @see Files#isSymbolicLink(Path)
 	 */
 	public boolean isSymbolicLink()

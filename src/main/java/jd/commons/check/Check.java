@@ -614,7 +614,7 @@ public abstract class Check
 
 	/**
 	 * Starts checks of the path provided by a PathLike argument.
-	 * Same as {@code path(path.toNioPath(), what, options)}.
+	 * Same as {@code path(path.toNioPath(), options)}.
 	 * @param path provides the Path, not null
 	 * @param options LinkOptions used in the checks, e.g. {@link LinkOption#NOFOLLOW_LINKS}
 	 * @return a CheckPath for the path
