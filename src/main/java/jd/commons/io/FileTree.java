@@ -23,6 +23,7 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitor;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -360,7 +361,11 @@ public class FileTree implements Cloneable
 	 * The copy follows the same links the walk: a symbolic link which is not followed (all links unless
 	 * {@link FileVisitOption#FOLLOW_LINKS} is set, and broken links) is copied as link,
 	 * with its target unchanged. On Windows this requires the privilege to create symbolic links.
-	 * A followed link to a directory is copied as directory. Windows junctions are entered like directories.
+	 * A followed link to a directory is copied as directory. A Windows junction is entered like a directory.
+	 * A junction that leads to a directory the walk is inside (a loop) makes the copy fail with {@link FileSystemLoopException},
+	 * a junction whose target is missing with a {@link NoSuchFileException}.
+	 * <p>
+	 * Files copied before any failure stay in the target.
 	 * @param options the copy options
 	 * @return the FileTarget builder
 	 */

@@ -328,6 +328,21 @@ public class FilePathTest
 
 
 	@Test
+	public void testGetTypeOfJunction(@FilePathTempDir FilePath root) throws Exception
+	{
+		TestTree.create(root, "t/", "j => t"); // skipped when junctions can't be created
+		FilePath j = root.resolve("j");
+		expectSame(FilePath.Type.DIRECTORY, j.getType());
+		expectSame(FilePath.Type.JUNCTION, j.getTypeNoFollowLinks());
+		expectFalse(j.isSymbolicLink());
+
+		root.resolve("t").delete();
+		expectSame(FilePath.Type.NOT_FOUND, j.getType());
+		expectSame(FilePath.Type.JUNCTION, j.getTypeNoFollowLinks());
+	}
+
+
+	@Test
 	public void testNormalize()
 	{
 		FilePath f = tempDir.resolve("..", tempDir.getName(), tempFile.getName());

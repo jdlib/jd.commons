@@ -152,7 +152,10 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		UNKNOWN;
 
 		/**
-		 * @return if this type is SYMBOLIK_LINK or JUNCTION.
+		 * Returns if this type is a link: {@link #SYMBOLIC_LINK} or {@link #JUNCTION}.
+		 * Use it on the result of {@link FilePath#getTypeNoFollowLinks()} to detect both kinds
+		 * of links.
+		 * @return if this type is SYMBOLIC_LINK or JUNCTION.
 		 */
 		public boolean isLink()
 		{
@@ -1079,6 +1082,10 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	 * By default, symbolic links are followed: A link is reported as the type of its target
 	 * and a link whose target does not exist as {@link Type#NOT_FOUND}.
 	 * Pass {@link LinkOption#NOFOLLOW_LINKS} to get {@link Type#SYMBOLIC_LINK} for a link.
+	 * A Windows directory junction is treated like a link: With NOFOLLOW_LINKS it is reported
+	 * as {@link Type#JUNCTION}, else as the type of its target {@link Type#DIRECTORY}, or
+	 * {@link Type#NOT_FOUND} if the target is missing). To detect both kinds of links
+	 * use {@code getTypeNoFollowLinks().isLink()}; {@link #isSymbolicLink()} is false for a junction.
 	 * <p>
 	 * On Windows a directory junction is reported as {@link Type#DIRECTORY}, regardless
 	 * of following links or not.
@@ -1215,7 +1222,8 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * @return if this path is a symbolic link.
+	 * @return if this path is a symbolic link. A Windows junction is not a symbolic link:
+	 * Use {@code getTypeNotFollowLinks().isLink()} to detect both.
 	 * @see Files#isSymbolicLink(Path)
 	 */
 	public boolean isSymbolicLink()
