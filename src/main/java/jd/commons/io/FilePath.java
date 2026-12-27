@@ -1031,11 +1031,6 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * @return if the path exists.
-	 * @param options indicating how symbolic links are handled
-	 * @see Files#exists(Path, LinkOption...)
-	 */
-	/**
 	 * Returns if this path exists. Links are followed.
 	 * To test the path itself without following links, use
 	 * {@code getEntryType() == EntryType.NOT_FOUND}.
