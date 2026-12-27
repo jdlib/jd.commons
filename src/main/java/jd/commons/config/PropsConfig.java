@@ -38,7 +38,8 @@ import jd.commons.io.lib.OpenOutputStream;
  * A Config implementation based on a {@link Properties} object.
  * Properties can have a default properties that contains default values for any keys not
  * found in the primary Properties and PropsConfig reports keys and values from that
- * default properties if present.
+ * default properties if present. Remove and clear affect only the primary properties;
+ * values from the defaults stay visible.
  * <p>
  * {@link #read()} and {@link #write()} support serialization of a PropsConfig using the Properties
  * serialization mechanism. Default charset is ISO-8859-1 but can be overriden via {@link PropsRead#as(Charset)}
