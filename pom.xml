@@ -287,10 +287,14 @@
 				<artifactId>license-maven-plugin</artifactId>
 				<version>5.1.2</version>
 				<configuration>
-					<header>${project.basedir}/license-header.txt</header>
-					<includes>
-						<include>src/**/*.java</include>
-					</includes>
+					<licenseSets>
+						<licenseSets>
+							<header>${project.basedir}/license-header.txt</header>
+							<includes>
+								<include>src/**/*.java</include>
+							</includes>
+						</licenseSets>
+					</licenseSets>
 					<mapping>
 						<java>SLASHSTAR_STYLE</java>
 					</mapping>
