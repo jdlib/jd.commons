@@ -67,7 +67,8 @@ public abstract class ErrorFunction<RI,RO,E extends Exception>
 
 
 	/**
-	 * @return an ErrorFunction which takes an exception and rethrows it as {@link UncheckedException}.
+	 * @return an ErrorFunction which takes an exception and rethrows it as unchecked exception
+	 * using {@link UncheckedException#wrap(Exception)}.
 	 * @param<R> allows you to cast the returned ErrorFunction
 	 */
 	@SuppressWarnings("unchecked")
