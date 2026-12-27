@@ -77,13 +77,27 @@ public class UtilsTest
 	@Test
 	public void testAddFirstLastTypeMismatch()
 	{
-		Integer[] numbers = new Integer[] { 1, 2 };
-		expectError(() -> Utils.addFirst(int.class, numbers, 0))
+		expectError(() -> Utils.addFirst(int.class, new Integer[] { 1, 2 }, 0))
 			.isA(IllegalArgumentException.class)
-			.message("java.lang.Integer is not derived from int");
-		expectError(() -> Utils.addLast(int.class, numbers, 0))
+			.message("type is primitive: int");
+		expectError(() -> Utils.addLast(double.class, new Double[] { 1.0, 2.0 }, 3.0))
 			.isA(IllegalArgumentException.class)
-			.message("java.lang.Integer is not derived from int");
+			.message("type is primitive: double");
+	}
+
+
+	@SuppressWarnings("unchecked")
+	@Test
+	public <T> void testAddFirstLastGenericArray()
+	{
+		// a generic T[] is often an Object[] at runtime
+		Class<T> type = (Class<T>)String.class;
+		T[] items = (T[])new Object[] { "a" };
+
+		Object[] first = Utils.addFirst(type,  items, (T)"0");
+		Object[] last = Utils.addLast(type,  items, (T)"1");
+		expectThat(first).hasClass(String[].class).elems("0", "a");
+		expectThat(last).hasClass(String[].class).elems("a", "1");
 	}
 
 

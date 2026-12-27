@@ -66,7 +66,9 @@ public interface Utils
 	{
 		Check.notNull(type, "type");
 		Check.notNull(array, "array");
-		Check.derivedFrom(array.getClass().getComponentType(), type);
+		// rule out primitive component types
+		if (type.isPrimitive())
+			throw new IllegalArgumentException("type is primitive: " + type);
 	}
 
 
