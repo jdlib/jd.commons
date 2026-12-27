@@ -31,34 +31,42 @@ public interface Utils
 	/**
 	 * Returns an array, with the given items prepended. If newItems is null or empty
 	 * then array is returned unchanged.
-	 * @param type the component type.
-	 * @param array an array, not null.
-	 * @param newItems the new items to prepend, must fit the runtime component type of the array
+	 * @param type the component type, not null
+	 * @param array an array, not null
+	 * @param newItems the new items to prepend, must fit the type
 	 * @param<T> the component type
 	 * @return the result array
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T> T[] addFirst(Class<T> type, T[] array, T... newItems)
 	{
-		Check.notNull(array, "array");
+		checkAddArgs(type, array);
 		return isEmpty(newItems) ? array : concat(type, newItems, array);
 	}
 
 
 	/**
 	 * Returns an array, with the given items appended. If newItems is null or empty
-	 * then array is returned unchanged
-	 * @param type the component type.
-	 * @param array an array, not null.
-	 * @param newItems the new items to append. They must be assignable to the component type of the array
+	 * then array is returned unchanged.
+	 * @param type the component type, not null
+	 * @param array an array, not null
+	 * @param newItems the new items to append, must fit the type
 	 * @param<T> the component type
 	 * @return the result array
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T> T[] addLast(Class<T> type, T[] array, T... newItems)
 	{
-		Check.notNull(array, "array");
+		checkAddArgs(type, array);
 		return isEmpty(newItems) ? array : concat(type, array, newItems);
+	}
+
+
+	private static <T> void checkAddArgs(Class<T> type, T[] array)
+	{
+		Check.notNull(type, "type");
+		Check.notNull(array, "array");
+		Check.derivedFrom(array.getClass().getComponentType(), type);
 	}
 
 
@@ -591,7 +599,7 @@ public interface Utils
 
 	/**
 	 * Returns a string with all leading space removed, where space is defined as any character whose
-	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
+	 * codepoint is less than or equal to {@code U+0020} (the space character). If the given string is null,
 	 * then null is returned.
 	 * @return the String with leading space removed.
 	 * @param s a String
@@ -618,7 +626,7 @@ public interface Utils
 
 	/**
 	 * Returns a string with all trailing space removed, where space is defined as any character whose
-	 * codepoint is less than or equal to {@code 'U+0020'} (the space character). If the given string is null,
+	 * codepoint is less than or equal to {@code U+0020} (the space character). If the given string is null,
 	 * then null is returned.
 	 * @return the String with trailing space removed.
 	 * @param s a String

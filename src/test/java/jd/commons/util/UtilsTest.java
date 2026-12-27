@@ -17,6 +17,9 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.lang.annotation.Annotation;
 import java.nio.file.AccessMode;
+import java.nio.file.CopyOption;
+import java.nio.file.LinkOption;
+import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -57,13 +60,41 @@ public class UtilsTest
 
 
 	@Test
+	public void testAddFirstLastMixedTypes()
+	{
+		CopyOption[] copyOptions = new StandardCopyOption[] { StandardCopyOption.REPLACE_EXISTING };
+
+		expectThat(Utils.addFirst(CopyOption.class, copyOptions, LinkOption.NOFOLLOW_LINKS))
+			.hasClass(CopyOption[].class)
+			.elems(LinkOption.NOFOLLOW_LINKS, StandardCopyOption.REPLACE_EXISTING);
+
+		expectThat(Utils.addLast(CopyOption.class, copyOptions, LinkOption.NOFOLLOW_LINKS))
+			.hasClass(CopyOption[].class)
+			.elems(StandardCopyOption.REPLACE_EXISTING, LinkOption.NOFOLLOW_LINKS);
+	}
+
+
+	@Test
+	public void testAddFirstLastTypeMismatch()
+	{
+		Integer[] numbers = new Integer[] { 1, 2 };
+		expectError(() -> Utils.addFirst(int.class, numbers, 0))
+			.isA(IllegalArgumentException.class)
+			.message("java.lang.Integer is not derived from int");
+		expectError(() -> Utils.addLast(int.class, numbers, 0))
+			.isA(IllegalArgumentException.class)
+			.message("java.lang.Integer is not derived from int");
+	}
+
+
+	@Test
 	public void testAfterOr()
 	{
 		expectNull(Utils.afterOr(null, '=', null));
 		expectNull(Utils.afterOr("123", '=', null));
 		expectEqual("", 		Utils.afterOr(null, '=', ""));
-		expectEqual("123", 	Utils.afterOr("abc=123", '=', null));
-		expectEqual("123=xyz", Utils.afterOr("abc=123=xyz", '=', null));
+		expectEqual("123", 		Utils.afterOr("abc=123", '=', null));
+		expectEqual("123=xyz",	Utils.afterOr("abc=123=xyz", '=', null));
 		expectEqual("", 		Utils.afterOr("abc=", '=', null));
 	}
 

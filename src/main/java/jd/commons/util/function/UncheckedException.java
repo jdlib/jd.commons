@@ -90,7 +90,7 @@ public class UncheckedException extends RuntimeException
 	/**
 	 * Rethrows an exception as exceptionType or as a RuntimeException.
 	 * Use it in a catch block to restore a checked exception that a lambda had to wrap.
-	 * The first matching rule.
+	 * The first matching rule applies:
 	 * <ol>
 	 * <li>if it is an instance of exceptionType, e is thrown
 	 * <li>if e is an {@link UncheckedIOException} or UncheckedException whose cause is an instance of exceptionType,

@@ -64,6 +64,12 @@ public class ClassLoadTest
 		expectError(() -> ClassLoad.forName("java.lang.String").using(new LinkageErrorLoader())
 			.getOrThrow(IllegalStateException::new))
 			.isA(NoClassDefFoundError.class);
+
+		expectError(() -> ClassLoad.forName("x")
+			.getOrThrow(e -> null)) // converter returns null
+			.isA(IllegalStateException.class)
+			.cause().isA(ClassNotFoundException.class);
+
 	}
 
 

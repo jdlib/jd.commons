@@ -138,7 +138,7 @@ public class ClassLoad<T>
 	 * Loads and returns the class or throws the exception created by the converter
 	 * if the class cannot be found.
 	 * Use it to get an exception type of your choice, e.g. {@code getOrThrow(IllegalStateException::new)}.
-	 * @param converter converts the ClassNotFoundException into the exception to throw, not null. Must not return null when called.
+	 * @param converter converts the ClassNotFoundException into the exception to throw, not null.
 	 * @return the class
 	 * @param <E> the type of the exception thrown
 	 * @throws E if the class cannot be found
