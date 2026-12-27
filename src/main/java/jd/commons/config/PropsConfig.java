@@ -169,7 +169,7 @@ public class PropsConfig extends Config
 		{
 			checkValid();
 			if (xml_)
-				props_.loadFromXML(in);
+				props_.loadFromXML(OpenInputStream.wrap(in)); // loadFromXML closes the stream
 			else if (charset_ == null)
 				props_.load(in);
 			else
