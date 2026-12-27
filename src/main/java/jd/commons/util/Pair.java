@@ -51,7 +51,7 @@ public final class Pair<A,B>
 
 
 	/**
-	 * Returns a sequential {@link Stream} containing both elements of the given homogenous pair in order
+	 * Returns a sequential {@link Stream} containing both elements of the given homogeneous pair in order
 	 * ({@code first}, then {@code second}).
 	 * <p>
 	 * Note: If the pair contains {@code null} elements, terminal operations such as
