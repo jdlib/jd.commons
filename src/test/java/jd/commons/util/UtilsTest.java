@@ -146,14 +146,16 @@ public class UtilsTest
 	public void testCut()
 	{
 		expectNull(Utils.cutStart(null, "x"));
-		expectEqual("",	Utils.cutStart("", "x"));
-		expectEqual("",	Utils.cutStart("x", "x"));
-		expectEqual("ax", Utils.cutStart("ax", "x"));
+		expectEqual("",		Utils.cutStart("", "x"));
+		expectEqual("",		Utils.cutStart("x", "x"));
+		expectEqual("ax", 	Utils.cutStart("ax", "x"));
+		expectEqual("ax", 	Utils.cutStart("ax", null));
 
 		expectNull(Utils.cutEnd(null, "x"));
-		expectEqual("",	Utils.cutEnd("", "x"));
-		expectEqual("",	Utils.cutEnd("x", "x"));
+		expectEqual("",		Utils.cutEnd("", "x"));
+		expectEqual("",		Utils.cutEnd("x", "x"));
 		expectEqual("xa",	Utils.cutEnd("xa", "x"));
+		expectEqual("xa",	Utils.cutEnd("xa", null));
 	}
 
 

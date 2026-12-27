@@ -158,27 +158,31 @@ public interface Utils
 
 	/**
 	 * Returns the given string with the suffix removed from its end.
-	 * If the string is null or does not end with the suffix it is returned unchanged.
+	 * If s or suffix is null or s does not end with the suffix, then s is returned unchanged.
 	 * @param s a string
 	 * @param suffix a suffix
 	 * @return the string s with the suffix removed
 	 */
 	public static String cutEnd(String s, String suffix)
 	{
-		return (s != null) && s.endsWith(suffix) ? s.substring(0, s.length() - suffix.length()) : s;
+		return (s != null) && (suffix != null) && s.endsWith(suffix) ?
+			s.substring(0, s.length() - suffix.length()) :
+			s;
 	}
 
 
 	/**
 	 * Returns the given string with the prefix removed from its start.
-	 * If the string is null or does not start with the prefix it is returned unchanged.
+	 * If s or prefix is null or s does not start with the prefix, then s is returned unchanged.
 	 * @param s a string
 	 * @param prefix a prefix
 	 * @return the string s with the prefix removed
 	 */
 	public static String cutStart(String s, String prefix)
 	{
-		return s != null && s.startsWith(prefix) ? s.substring(prefix.length()) : s;
+		return (s != null) && (prefix != null) && s.startsWith(prefix) ?
+			s.substring(prefix.length()) :
+			s;
 	}
 
 
