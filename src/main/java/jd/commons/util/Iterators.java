@@ -194,7 +194,8 @@ class JoinIt<T> implements Iterator<T>
 {
 	public JoinIt(Iterator<T>[] iterators)
 	{
-		iterators_	= Check.notNull(iterators, "iterators");
+		Check.elems(iterators, "iterators").noneNull();
+		iterators_	= iterators;
 		initCurrent();
 	}
 
