@@ -314,16 +314,23 @@ public class FilePathTest
 
 
 	@Test
-	public void testGetType() throws Exception
+	public void testGetEntryType() throws Exception
 	{
-		expectSame(FilePath.Type.DIRECTORY, tempDir.getType());
-		expectSame(FilePath.Type.REGULAR_FILE, tempFile.getType());
-		expectSame(FilePath.Type.REGULAR_FILE, tempFile.getTypeNoFollowLinks());
-		expectSame(FilePath.Type.REGULAR_FILE, tempLink.getTypeNoFollowLinks());
-		expectSame(FilePath.Type.NOT_FOUND, tempDir.resolve("not_exists.xyz").getType());
-		expectTrue(FilePath.Type.JUNCTION.isLink());
-		expectTrue(FilePath.Type.SYMBOLIC_LINK.isLink());
-		expectFalse(FilePath.Type.REGULAR_FILE.isLink());
+		expectSame(FilePath.EntryType.DIRECTORY, tempDir.getEntryType());
+		expectSame(FilePath.EntryType.REGULAR_FILE, tempFile.getEntryType());
+		expectSame(FilePath.EntryType.NOT_FOUND, tempDir.resolve("not_exists.xyz").getEntryType());
+		expectTrue(FilePath.EntryType.JUNCTION.isLink());
+		expectTrue(FilePath.EntryType.SYMBOLIC_LINK.isLink());
+		expectFalse(FilePath.EntryType.REGULAR_FILE.isLink());
+	}
+
+
+	@Test
+	public void testGetTargetType() throws Exception
+	{
+		expectSame(FilePath.TargetType.DIRECTORY, tempDir.getTargetType());
+		expectSame(FilePath.TargetType.REGULAR_FILE, tempFile.getTargetType());
+		expectSame(FilePath.TargetType.NOT_FOUND, tempDir.resolve("not_exists.xyz").getTargetType());
 	}
 
 
@@ -331,14 +338,14 @@ public class FilePathTest
 	public void testGetTypeOfJunction(@FilePathTempDir FilePath root) throws Exception
 	{
 		TestTree.create(root, "t/", "j => t"); // skipped when junctions can't be created
-		FilePath j = root.resolve("j");
-		expectSame(FilePath.Type.DIRECTORY, j.getType());
-		expectSame(FilePath.Type.JUNCTION, j.getTypeNoFollowLinks());
-		expectFalse(j.isSymbolicLink());
+		FilePath junction = root.resolve("j");
+		expectSame(FilePath.TargetType.DIRECTORY, junction.getTargetType());
+		expectSame(FilePath.EntryType.JUNCTION, junction.getEntryType());
+		expectFalse(junction.isSymbolicLink());
 
 		root.resolve("t").delete();
-		expectSame(FilePath.Type.NOT_FOUND, j.getType());
-		expectSame(FilePath.Type.JUNCTION, j.getTypeNoFollowLinks());
+		expectSame(FilePath.TargetType.NOT_FOUND, junction.getTargetType());
+		expectSame(FilePath.EntryType.JUNCTION, junction.getEntryType());
 	}
 
 
@@ -508,8 +515,8 @@ public class FilePathTest
 			{
 				symlink.createSymbolicLink().to(tempFile);
 				expectEqual(tempFile, symlink.resolveSymbolicLink());
-				expectSame(FilePath.Type.REGULAR_FILE, symlink.getType());
-				expectSame(FilePath.Type.SYMBOLIC_LINK, symlink.getTypeNoFollowLinks());
+				expectSame(FilePath.TargetType.REGULAR_FILE, symlink.getTargetType());
+				expectSame(FilePath.EntryType.SYMBOLIC_LINK, symlink.getEntryType());
 			}
 			catch (FileSystemException e)
 			{

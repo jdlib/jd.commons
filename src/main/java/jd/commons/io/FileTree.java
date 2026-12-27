@@ -880,7 +880,7 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 		{
-			if (!FilePath.Type.of(attrs).isLink())
+			if (!FilePath.EntryType.of(attrs).isLink())
 				return inner_.preVisitDirectory(dir, attrs);
 			FileVisitResult result = inner_.visitFile(dir, attrs);
 			return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
@@ -906,7 +906,7 @@ public class FileTree implements Cloneable
 			try
 			{
 				BasicFileAttributes attrs = readAttrsNoFollowLinks_.apply(file);
-				return FilePath.Type.of(attrs).isLink() ? attrs : null;
+				return FilePath.EntryType.of(attrs).isLink() ? attrs : null;
 			}
 			catch (IOException e)
 			{
@@ -943,7 +943,7 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 		{
-			boolean isJunction = FilePath.Type.of(attrs) == FilePath.Type.JUNCTION;
+			boolean isJunction = FilePath.EntryType.of(attrs) == FilePath.EntryType.JUNCTION;
 			Path real = realDirs_.isEmpty() || isJunction ?
 				realPath_.apply(dir) :										// the root, or the target of a junction
 				realDirs_.peek().resolve(dir.toNioPath().getFileName());	// an ordinary directory: skip file access

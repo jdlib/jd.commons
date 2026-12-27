@@ -98,51 +98,98 @@ import jd.commons.util.function.XFunction;
 public class FilePath implements Comparable<FilePath>, PathLike
 {
 	/**
-	 * Categorizes a FilePath.
-	 * @see FilePath#getType(LinkOption...)
+	 * The type of what a path leads to: For a link its final target, for any other path
+	 * the path itself. Links are followed, so a target type never tells whether the
+	 * path is a link. Use {@link EntryType} for that.
+	 * @see FilePath#getTargetType()
 	 */
-	public enum Type
+	public enum TargetType
 	{
 		/**
-		 * A directory.
-		 * When links are followed, this includes a symbolic link to a directory
-		 * and a Windows directory junction whose target exists.
+		 * A directory, or a symbolic link or Windows junction whose final
+		 * target is a directory.
 		 */
 		DIRECTORY,
 
 		/**
 		 * A regular file.
-		 * When links are followed, this includes a symbolic link to a regular file.
-		 * A hard link to a regular file also has type {@link #REGULAR_FILE}.
+		 * When links are followed, or a symbolic link whose final target is a regular file.
+		 * A hard link to a regular file is a regular file.
 		 */
 		REGULAR_FILE,
 
 		/**
-		 * A symbolic link, whether its target exists or not.
-		 * Only returned with {@link LinkOption#NOFOLLOW_LINKS}; by default links are
-		 * followed and report the type of their target.
-		 * A Windows directory junction is reported as {@link #JUNCTION}, not as {@link #SYMBOLIC_LINK}.
-		 * Use {@code path.getTypeNoFollowLinks().isLink()} to detect both kinds of links.
-		 */
-		SYMBOLIC_LINK,
-
-		/**
-		 * A Windows directory junction or volume mount point.
-		 * Only returned with {@link LinkOption#NOFOLLOW_LINKS}; when links are followed
-		 * it is reported as DIRECTORY or NOT_FOUND if its target does not exist.
-		 * A junction is not a symbolic link (File.readSymbolicLink fails).
-		 */
-		JUNCTION,
-
-		/**
-		 * The path exists but is neither a directory, a regular file nor a symbolic link,
+		 * The path exists but is neither a directory, nor a regular file,
 		 * for example a device, a named pipe or a socket.
 		 */
 		OTHER,
 
 		/**
-		 * The path does not exist.
-		 * When links are followed, this includes a symbolic link whose target does not exist.
+		 * The path does not exist, or it is a link whose target does not exist (a dangling link).
+		 * Use {@link FilePath#getEntryType()} to tell the two apart.
+		 */
+		NOT_FOUND,
+
+		/**
+		 * The type couldn't be determined (access denied, I/O error, etc)
+		 */
+		UNKNOWN;
+
+
+		static TargetType of(BasicFileAttributes attrs)
+		{
+			if (attrs.isRegularFile())
+				return TargetType.REGULAR_FILE;
+			else if (attrs.isDirectory())
+				return TargetType.DIRECTORY;
+			else
+				return TargetType.OTHER;
+		}
+	}
+
+
+	/**
+	 * The type of a path itself: links are not followed, so a symbolic link or
+	 * a Windows junction is reported as a link, whether its target exists or not.
+	 * Use {@link TargetType} for the type of what a path leads to.
+	 * @see FilePath#getEntryType()
+	 */
+	public enum EntryType
+	{
+		/**
+		 * A directory. Never a link: A link to a directory is {@link #SYMBOLIC_LINK}
+		 * or {@link #JUNCTION}.
+		 */
+		DIRECTORY,
+
+		/**
+		 * A regular file. Never a symbolic link, but a hard link to a regular file
+		 * is a regular file.
+		 */
+		REGULAR_FILE,
+
+		/**
+		 * A symbolic link, whether its target exists or not.
+		 * {@link FilePath#resolveSymbolicLink()} returns its target.
+		 */
+		SYMBOLIC_LINK,
+
+		/**
+		 * A Windows directory junction or volume mount point, whether its target exists or not.
+		 * A junction is not a symbolic link (Files#readSymbolicLink fails).
+		 */
+		JUNCTION,
+
+		/**
+		 * The path exists but is neither a directory, a regular file nor a symbolic link,
+		 * for example a device, a named pipe or a socket. On Windows this includes a file
+		 * reparse point that is not a symbolic link, such as an app excution alias.
+		 */
+		OTHER,
+
+		/**
+		 * The path does not exist. Not applicable to dangling links which are either
+		 * {@link #SYMBOLIC_LINK} or {@link #JUNCTION}-
 		 */
 		NOT_FOUND,
 
@@ -153,8 +200,6 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 		/**
 		 * Returns if this type is a link: {@link #SYMBOLIC_LINK} or {@link #JUNCTION}.
-		 * Use it on the result of {@link FilePath#getTypeNoFollowLinks()} to detect both kinds
-		 * of links.
 		 * @return if this type is SYMBOLIC_LINK or JUNCTION.
 		 */
 		public boolean isLink()
@@ -163,19 +208,19 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		}
 
 
-		static Type of(BasicFileAttributes attrs)
+		static EntryType of(BasicFileAttributes attrs)
 		{
 			if (attrs.isSymbolicLink())
-				return Type.SYMBOLIC_LINK;
+				return SYMBOLIC_LINK;
 			else if (attrs.isRegularFile())
-				return Type.REGULAR_FILE;
+				return REGULAR_FILE;
 			else if (attrs.isDirectory())
 			{
 				// the JDK reports Windows Junctions as directory + other
-				return attrs.isOther() ? Type.JUNCTION : Type.DIRECTORY;
+				return attrs.isOther() ? JUNCTION : DIRECTORY;
 			}
 			else
-				return Type.OTHER;
+				return OTHER;
 		}
 	}
 
@@ -1078,49 +1123,62 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * Returns the type of this path.
-	 * By default, symbolic links are followed: A link is reported as the type of its target
-	 * and a link whose target does not exist as {@link Type#NOT_FOUND}.
-	 * Pass {@link LinkOption#NOFOLLOW_LINKS} to get {@link Type#SYMBOLIC_LINK} for a link.
-	 * A Windows directory junction is treated like a link: With NOFOLLOW_LINKS it is reported
-	 * as {@link Type#JUNCTION}, else as the type of its target {@link Type#DIRECTORY}, or
-	 * {@link Type#NOT_FOUND} if the target is missing). To detect both kinds of links
-	 * use {@code getTypeNoFollowLinks().isLink()}; {@link #isSymbolicLink()} is false for a junction.
+	 * Returns the type of what this path leads to. Links are followed: A link
+	 * reports the type of its final target, and a dangling link reports {@link TargetType#NOT_FOUND}.
+	 * To see links themselves, use {@link #getEntryType()}.
 	 * <p>
-	 * On Windows a directory junction is reported as {@link Type#DIRECTORY}, regardless
-	 * of following links or not.
-	 * <p>
-	 * This method doesn't throw an error: If the path's attribute can't be read, it returns
-	 * {@link Type#UNKNOWN} instead.
-	 * @param options indicating how symbolic links are handled.
+	 * This method doesn't throw an exception. If the attributes can't be read, it returns
+	 * {@link TargetType#UNKNOWN}.
 	 * @return the type, not null
 	 * @see Files#readAttributes(Path, Class, LinkOption...)
 	 */
-	public Type getType(LinkOption... options)
+	public TargetType getTargetType()
 	{
 		BasicFileAttributes attrs;
 		try
 		{
-			attrs = Files.readAttributes(path_, BasicFileAttributes.class, options);
+			attrs = Files.readAttributes(path_, BasicFileAttributes.class);
 		}
 		catch (NoSuchFileException e)
 		{
-			return Type.NOT_FOUND;
+			return TargetType.NOT_FOUND;
 		}
 		catch (IOException e)
 		{
-			return Type.UNKNOWN;
+			return TargetType.UNKNOWN;
 		}
-		return Type.of(attrs);
+		return TargetType.of(attrs);
 	}
 
 
 	/**
-	 * @return calls and returns {@link #getType(LinkOption...)} passing {@link LinkOption#NOFOLLOW_LINKS}.
+	 * Returns the type of this path itself. Links are not followed: a symbolic link
+	 * is reported as {@link EntryType#SYMBOLIC_LINK} and a Windows junction as
+	 * {@link EntryType#JUNCTION}, whether its target exists or not. To detect both
+	 * kinds of links use {@code getEntryType().isLink()}.
+	 * For the type of what the path leads to, use {@link #getTargetType()}.
+	 * <p>
+	 * This method doesn't throw an exception. If the attributes can't be read, it returns
+	 * {@link EntryType#UNKNOWN}.
+	 * @return the type, not null
+	 * @see Files#readAttributes(Path, Class, LinkOption...)
 	 */
-	public Type getTypeNoFollowLinks()
+	public EntryType getEntryType()
 	{
-		return getType(LinkOption.NOFOLLOW_LINKS);
+		BasicFileAttributes attrs;
+		try
+		{
+			attrs = Files.readAttributes(path_, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+		}
+		catch (NoSuchFileException e)
+		{
+			return EntryType.NOT_FOUND;
+		}
+		catch (IOException e)
+		{
+			return EntryType.UNKNOWN;
+		}
+		return EntryType.of(attrs);
 	}
 
 
@@ -1154,13 +1212,19 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * @return if this path is a directory.
-	 * @param options LinkOptions
+	 * Returns if this path is a directory. Links are followed.
+	 * Same as {@code getTargetType() == TargetType.DIRECTORY}
+	 * Returns false if the path does not exist, is not a directory, or it's type
+	 * can't be determined (for example access denied). This method does not
+	 * throw an exception
+	 * @return true if this path is a directory.
 	 * @see Files#isDirectory(Path, LinkOption...)
+	 *
 	 */
-	public boolean isDirectory(LinkOption... options)
+	public boolean isDirectory()
 	{
-		return Files.isDirectory(path_, options);
+		// might be more efficient than getTargetType() == TargetType.DIRECTORY
+		return Files.isDirectory(path_);
 	}
 
 
