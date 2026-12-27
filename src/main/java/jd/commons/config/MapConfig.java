@@ -15,6 +15,7 @@ package jd.commons.config;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import jd.commons.check.Check;
 
@@ -96,7 +97,7 @@ public class MapConfig extends Config
 	@Override
 	public Stream<String> keys()
 	{
-		return map_.keySet().stream();
+		return map_.keySet().stream().filter(Objects::nonNull);
 	}
 
 

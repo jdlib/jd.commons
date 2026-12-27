@@ -145,6 +145,12 @@ public class ConfigTest
 			.immutable(false)
 			.clear()
 			.get("a", null);
+
+		HashMap<String,String> hasNullKeys = new HashMap<>();
+		hasNullKeys.put("a", "1");
+		hasNullKeys.put(null, null);
+		ConfigActual.of(new MapConfig(hasNullKeys))
+			.keys("a");
 	}
 
 
