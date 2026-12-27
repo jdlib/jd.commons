@@ -142,6 +142,8 @@ public interface ByteTo<R,E extends Exception>
 
 	/**
 	 * Creates a ByteTarget for the socket.
+	 * Note that when an OutputStream is obtained from the socket and closed,
+	 * then the socket will also be closed.
 	 * @param socket a socket, not null
 	 * @return the computed result
 	 * @throws E if an error occurs

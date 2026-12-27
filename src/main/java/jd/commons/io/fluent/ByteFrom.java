@@ -199,6 +199,8 @@ public interface ByteFrom<R,E extends Exception>
 
 	/**
 	 * Creates a ByteSource to read the socket.
+	 * Note that when an InputStream is obtained from the socket and closed,
+	 * then the socket will also be closed.
 	 * @param socket a socket, not null
 	 * @return the computed result
 	 * @throws E if an error occurs
