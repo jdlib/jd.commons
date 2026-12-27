@@ -105,7 +105,7 @@ public class CharWriteTo<R,E extends Exception> implements CharTo<R,E>, AsCharse
 		see ByteWrite#to(ByteTarget) for the rationale to not do this
 		*/
 		Check.notNull(target, "target");
-		return handler_.runSupplier(target);
+		return handler_.runSupplier(SameFile.guard(handler_, target));
 	}
 
 

@@ -64,7 +64,7 @@ public interface CharTarget
 	public default CharTarget wrap(Function<Writer,? extends Writer> wrapper)
 	{
 		Check.notNull(wrapper, "wrapper");
-		return () -> IOHelper.wrapOrClose(getWriter(), wrapper);
+		return SameFile.keepPath(this, () -> IOHelper.wrapOrClose(getWriter(), wrapper));
 	}
 }
 

@@ -16,6 +16,7 @@ package jd.commons.io.fluent;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.FluentIO.*;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -52,6 +53,10 @@ public class SameFileTest
 		expectRejected(p, () -> Bytes.from(p).asUtf8().write().wrap(w -> w).asUtf8().to(p));
 		expectRejected(p, () -> Bytes.from(p).asUtf8().wrap(r -> r).write().countChars().asUtf8().to(p));
 		expectRejected(p, () -> Bytes.from(f.toURI()).write().to(p));
+
+		expectThrows(FileSystemException.class, () -> Bytes.from(p).asUtf8().write().to(Bytes.to(p).asUtf8()));
+		expectThrows(FileSystemException.class, () -> Bytes.from(p).asUtf8().write().to(Bytes.to(p).asUtf8().wrap(BufferedWriter::new)));
+		expectEqual(CONTENT, Files.readString(p));
 	}
 
 

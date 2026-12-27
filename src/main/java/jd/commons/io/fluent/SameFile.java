@@ -29,7 +29,7 @@ import java.nio.file.Path;
 class SameFile
 {
 	/**
-	 * Returns a target which checks, right before it is opened, that it is not the file read by the source
+	 * Returns a ByteTarget which checks, right before it is opened, that it is not the file read by the source
 	 * of the handler chain. The check runs inside the chain, so its exception is handled
 	 * by the error mode of the chain like any other open failure.
 	 */
@@ -40,6 +40,22 @@ class SameFile
 		return sourcePath == null ? target : () -> {
 			check(sourcePath, targetPath);
 			return target.getOutputStream();
+		};
+	}
+
+
+	/**
+	 * Returns a CharTarget which checks, right before it is opened, that it is not the file read by the source
+	 * of the handler chain. The check runs inside the chain, so its exception is handled
+	 * by the error mode of the chain like any other open failure.
+	 */
+	static CharTarget guard(IOHandler<?,?,?,?> handler, CharTarget target)
+	{
+		Path targetPath = pathOf(target);
+		Path sourcePath = targetPath != null ? sourcePathOf(handler) : null;
+		return sourcePath == null ? target : () -> {
+			check(sourcePath, targetPath);
+			return target.getWriter();
 		};
 	}
 
