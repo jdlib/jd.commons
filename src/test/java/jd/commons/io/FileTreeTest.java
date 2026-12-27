@@ -197,8 +197,8 @@ public class FileTreeTest
 	public void testJunctionLoopProxyStopsRealWalk(@FilePathTempDir FilePath root) throws IOException
 	{
 		// FileTreeProxyTest feeds made-up events: this test checks the proxy against the JDK walk.
-		// r/a/j leads back to r. The inner visitor returns CONTINUE for the looping junction
-		// the walk must still not enter j. Max depth used to limit the walk in case of a bug.
+		// r/a/j leads back to r. The inner visitor returns CONTINUE for the looping junction,
+		// the walk must still not enter j. Max depth limits the walk in case of a bug.
 		TestTree.create(root, "r/a/x.txt", "r/a/j => ..");
 		RecordingVisitor rec = new RecordingVisitor();
 		Files.walkFileTree(root.resolve("r").toNioPath(), Set.of(), 10, new FileTree.VisitorAdapter(new FileTree.JunctionLoopProxy(rec)));

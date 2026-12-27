@@ -41,19 +41,14 @@ public class ClassLoadTest
 
 		String unloadable = getClass().getName() + "$Unloadable";
 		expectError(() -> ClassLoad.forName(unloadable).getOrNull())
-			.isA(ExceptionInInitializerError.class)
-			.message("Unloadable");
+			.cause().isA(ArithmeticException.class);
 	}
 
 
-	@SuppressWarnings("unused")
+	@SuppressWarnings({"unused", "divzero"})
 	private static class Unloadable
 	{
-		static
-		{
-			if (true)
-				throw new ExceptionInInitializerError("Unloadable");
-		}
+		static final int n = 1/0;
 	}
 
 

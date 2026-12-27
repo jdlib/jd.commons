@@ -49,7 +49,7 @@ public class PathSourceTest
 
 
 	// make sure that PathCharReadData is used
-	@SuppressWarnings("unchecked") // auto-closeable resource is never referenced
+	@SuppressWarnings("unchecked") // unchecked conversion
 	@Test
 	public void testCharReadAs() throws Exception
 	{

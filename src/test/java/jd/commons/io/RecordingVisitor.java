@@ -25,7 +25,8 @@ import java.util.Map;
 
 /**
  * A FileVisitor for proxy tests: logs every call as "pre x", "file x", "failed x Exception" or "post x",
- * with "/" as separator, and returns CONTINUE unless a result was scripted for preVisitDirectory or visitFile.
+ * with "/" as separator, and returns CONTINUE unless a result was scripted for preVisitDirectory, visitFile
+ * or visitFileFailed.
  */
 final class RecordingVisitor implements FileVisitor<FilePath>
 {

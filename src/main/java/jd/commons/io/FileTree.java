@@ -655,6 +655,7 @@ public class FileTree implements Cloneable
 
 
 	// a file visitor for java.nio.file.Path translating Paths to FilePath
+	// package-private for tests
 	static class VisitorAdapter implements FileVisitor<Path>
 	{
 		private final FileVisitor<FilePath> inner_;
