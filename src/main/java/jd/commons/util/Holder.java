@@ -20,8 +20,7 @@ import java.util.function.Supplier;
 
 /**
  * Holder contains a value.
- * Holder implements Consumer, Supplier and Function in order
- * to be easily used in Streams.
+ * Holder implements Consumer and Supplier in order to be easily used in Streams.
  * @param<V> the value type.
  */
 public class Holder<V> implements Consumer<V>, Supplier<V>
