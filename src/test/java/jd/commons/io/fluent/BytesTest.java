@@ -77,6 +77,7 @@ public class BytesTest
 	}
 
 
+	@SuppressWarnings("try") // auto-closeable resource is never referenced
 	@Test
 	public void testFactoryFromFilePath() throws Exception
 	{

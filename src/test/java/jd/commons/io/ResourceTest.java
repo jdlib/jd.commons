@@ -38,6 +38,7 @@ public class ResourceTest
 	}
 
 
+	@SuppressWarnings("try") // auto-closeable resource is never referenced
 	@Test
 	public void testLoadByClassLoader() throws Exception
 	{

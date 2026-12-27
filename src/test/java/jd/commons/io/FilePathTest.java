@@ -351,6 +351,7 @@ public class FilePathTest
 	}
 
 
+	@SuppressWarnings("try") // auto-closeable resource is never referenced
 	@Test
 	public void testOpen(@FilePathTempDir FilePath root) throws Exception
 	{

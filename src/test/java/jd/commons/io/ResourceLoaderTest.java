@@ -63,6 +63,7 @@ public class ResourceLoaderTest
 	}
 
 
+	@SuppressWarnings("try") // auto-closeable resource is never referenced
 	@Test
 	public void testOfContextClassLoader() throws Exception
 	{

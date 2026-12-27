@@ -63,7 +63,7 @@ class MockImpl<T> implements Mock<T>, Mock.Then<T>
 	}
 
 
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
 	public T create()
 	{

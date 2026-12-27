@@ -72,7 +72,7 @@ public class AppendableWriterTest
 	}
 
 
-
+	@SuppressWarnings("try") // auto-closeable resource is never referenced
 	@Test
 	public void testClose() throws Exception
 	{
@@ -99,6 +99,7 @@ public class AppendableWriterTest
 	}
 
 
+	@SuppressWarnings("try") // auto-closeable resource is never referenced
 	private ThrowableActual<?, ?, ?> testAutoCloseableException(Exception e)
 	{
 		return expectError(() -> {
@@ -147,6 +148,7 @@ public class AppendableWriterTest
 	}
 
 
+	@SuppressWarnings("try") // auto-closeable resource has a member method close() that could throw InterruptedException
 	private static class AutoCloseableAppendable extends BaseAppendable implements AutoCloseable
 	{
 		private final Exception toThrow_;
