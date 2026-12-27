@@ -2,7 +2,7 @@
 Maven: io.github.jdlib:jd.commons:1.3.0
 
 ## Grammar (learn this, then guess)
-- Sources: FilePath.of(p).read() | Resource.of("a/b.txt") | Bytes.from(x) | Chars.from(reader) / Chars.fromString(s)
+- Sources: Bytes.from(path|file|stream|bytes) | Resource.if("a/b.txt") | Chars.from(reader) / Chars.fromString(s); FilePath.of(p).read() only reads
   (import static jd.commons.io.fluent.FluentIO.*;  Bytes/Chars are static fields, not classes)
 - Charset is MANDATORY before any char op: .asUtf8() | .asLatin1() | .asAscii() | .as(cs)
 - Read terminals: bytes .all() / .first(n);  chars .all() -> String, .lines().[.trim()|.removeBlank()].toList()/first()/forEach()
@@ -16,6 +16,8 @@ Maven: io.github.jdlib:jd.commons:1.3.0
 ## Files
 FilePath.of(..) wraps Path; Files.* static methods become instance methods (see @see Files#...).
 - exists(), isDirectory(), size(), getName(), resolve(..), toNioPath(), toFile()
+- getEntryType() (the path itself; .isLink() == symlink or junction | 
+- getTargetType() (follows links); isDirectory()/isRegularFile()/existss() follo links
 - children()<.glob("*.txt")><.filter(p)>.toList()/size()/delete()     (non-recursive)
 - write().append() appends to an existing or creates a missing file
 - FileTree setters change the tree: use a new FileTree.of(dir) per operation
@@ -48,7 +50,7 @@ asBoolean() ignores case and trims, accepts true/false. PropsConfig reads and wr
 ## Checked lambdas
 XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.unchecked(f))
 (XFunction.unchecked(Files::readString) needs a target type, e.g. as argument of map(...));
-UncheckedException.wrap(e) | UncheckedException.wrapCaught(e) | UncheckedException.rethrow(e, IOException.class), also covers UncheckedIOException
+UncheckedException.wrap(e) | UncheckedException.wrapCaught(e) | return UncheckedException.rethrow(e, IOException.class), also covers UncheckedIOException
 
 ## Prefer plain JDK when
 Files.readString / writeString / readAllLines are enough; reviewers then need no lookup.

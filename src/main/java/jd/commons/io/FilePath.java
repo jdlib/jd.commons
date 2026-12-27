@@ -1035,9 +1035,16 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	 * @param options indicating how symbolic links are handled
 	 * @see Files#exists(Path, LinkOption...)
 	 */
-	public boolean exists(LinkOption... options)
+	/**
+	 * Returns if this path exists. Links are followed.
+	 * To test the path itself without following links, use
+	 * {@code getEntryType() == EntryType.NOT_FOUND}.
+	 * @return true if this path exists
+	 * @see Files#isDirectory(Path, LinkOption...)
+	 */
+	public boolean exists()
 	{
-		return Files.exists(path_, options);
+		return Files.exists(path_);
 	}
 
 
@@ -1047,7 +1054,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	 */
 	public boolean existsNoFollowLinks()
 	{
-		return exists(LinkOption.NOFOLLOW_LINKS);
+		return Files.exists(path_, LinkOption.NOFOLLOW_LINKS);
 	}
 
 
@@ -1211,7 +1218,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-4	 * Returns if this path is a directory. Links are followed.
+	 * Returns if this path is a directory. Links are followed.
 	 * Same as {@code getTargetType() == TargetType.DIRECTORY}.
 	 * Returns false if the path does not exist, is not a directory, or its type
 	 * can't be determined (for example access denied). This method does not
@@ -1261,13 +1268,16 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * @return if this path is a regular file.
-	 * @param options LinkOptions. By default, if no options specified, symbolic links are followed.
-	 * @see Files#isRegularFile(Path, LinkOption...)
+	 * Returns if this path is a regular file. Links are followed.
+	 * Same as {@code getTargetType() == TargetType.REGULAR_FILE}.
+	 * Returns false if the path does not exist, is not a regular file, or its type
+	 * can't be determined (for example access denied). This method does not
+	 * throw an exception. To test the path itself without following links, use
+	 * {@code getEntryType() == EntryType.REGULAR_FILE}.
 	 */
-	public boolean isRegularFile(LinkOption... options)
+	public boolean isRegularFile()
 	{
-		return Files.isRegularFile(path_, options);
+		return Files.isRegularFile(path_);
 	}
 
 
@@ -1547,13 +1557,16 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * @return if the path does not exist
-	 * @param options indicating how symbolic links are handled
-	 * @see Files#notExists(Path, LinkOption...)
+	 * Returns if this path exists. Links are followed.
+	 * Same as {@code getTargetType() == TargetType.NOT_FOUND}.
+	 * To test the path itself without following links, use
+	 * {@code getEntryType() == EntryType.NOT_FOUND}.
+	 * @return true if this path does not exist
+	 * @see Files#isDirectory(Path, LinkOption...)
 	 */
-	public boolean notExists(LinkOption... options)
+	public boolean notExists()
 	{
-		return Files.notExists(path_, options);
+		return Files.notExists(path_);
 	}
 
 
