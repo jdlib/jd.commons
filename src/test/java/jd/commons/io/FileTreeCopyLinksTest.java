@@ -13,17 +13,9 @@
 package jd.commons.io;
 
 
-import static deepdive.ExpectStatic.*;
-import static deepdive.ExpectThat.*;
 import java.io.IOException;
 import java.nio.file.FileSystem;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,7 +27,7 @@ import com.google.common.jimfs.Jimfs;
  * Tests how FileTree.copy handles symbolic links.
  * Runs on Jimfs which can create symbolic links on every OS without privileges.
  * Jimfs implements Files.copy itself: These tests verify which options the copy passes,
- * {@link FileTreeCopyTest#testCopyKeepsLinks(FilePath)} runs the same scenario on the
+ * {@link FileTreeCopyTest#testCopyKeepsLinks(FilePath)} runs the same scenario on
  * the default file system.
  */
 public class FileTreeCopyLinksTest
@@ -69,32 +61,28 @@ public class FileTreeCopyLinksTest
 	@Test
 	public void testFollowLinksCopiesLinkedDirAsDirectory() throws IOException
 	{
-		FilePath src   = root.resolve("src").createDirectory();
-		FilePath other = root.resolve("other").createDirectory();
-		other.resolve("x.txt").write().asUtf8().string("x");
-		src.resolve("dlink").createSymbolicLink().to(other);
+		TestTree.create(root, "src/", "other/x.txt=x", "src/dlink -> ../other");
 		FilePath out = root.resolve("out");
 
 		// COPY_ATTRIBUTES must not recreate the followed link: else the copy is written through it into other
-		FileTree.of(src).setFollowLinks().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
+		FileTree.of(root.resolve("src")).setFollowLinks().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
 
-		expectThat(describe(out)).elems("src/", "src/dlink/", "src/dlink/x.txt");
+		TestTree.expectList(out, "src/", "src/dlink/", "src/dlink/x.txt=x");
 		out.resolve("src", "dlink", "x.txt").write().asUtf8().string("changed");
-		expectEqual("x", other.resolve("x.txt").read().asUtf8().all());
+		TestTree.expectList(root.resolve("other"), "x.txt=x");
 	}
 
 
 	@Test
 	public void testFollowLinksCopiesBrokenLinkAsLink() throws IOException
 	{
-		FilePath src = root.resolve("src").createDirectory();
-		src.resolve("broken").createSymbolicLink().to(relpath(root, "missing"));
+		TestTree.create(root, "src/broken -> missing");
 		FilePath out = root.resolve("out");
 
 		// a followed link whose target is missing can't be followed: it is copied as link
-		FileTree.of(src).setFollowLinks().copy().to(out);
+		FileTree.of(root.resolve("src")).setFollowLinks().copy().to(out);
 
-		expectThat(describe(out)).elems("src/", "src/broken -> missing");
+		TestTree.expectList(out, "src/", "src/broken -> missing");
 	}
 
 
@@ -112,54 +100,13 @@ public class FileTreeCopyLinksTest
 	 */
 	static void expectCopyKeepsLinks(FilePath base) throws IOException
 	{
-		FilePath src = base.resolve("src").createDirectory();
-		src.resolve("a.txt").write().asUtf8().string("a");
-		src.resolve("sub").createDirectory().resolve("b.txt").write().asUtf8().string("b");
-		src.resolve("flink").createSymbolicLink().to(relpath(base, "a.txt"));
-		src.resolve("dlink").createSymbolicLink().to(relpath(base, "sub"));
-		src.resolve("broken").createSymbolicLink().to(relpath(base, "missing"));
-	}
+		TestTree.create(base, "src/a.txt=a", "src/sub/b.txt=b", "src/flink -> a.txt", "src/dlink -> sub", "src/broken -> missing");
+		FilePath out = base.resolve("out");
 
+		FileTree.of(base.resolve("src")).copy().to(out);
 
-	/**
-	 * @return a relative path in the file system of base, used as link target
-	 */
-	private static FilePath relpath(FilePath base, String name)
-	{
-		return FilePath.of(base.toNioPath().getFileSystem().getPath(name));
-	}
-
-
-	/**
-	 * @return the sorted paths below dir, without following links:
-	 * 		directories end with "/", links show their target
-	 */
-	private static List<String> describe(FilePath dir) throws IOException
-	{
-		Path d = dir.toNioPath();
-		try (Stream<Path> stream = Files.walk(d))
-		{
-			return stream
-				.filter(p -> !p.equals(d))
-				.map(p -> describe(d, p))
-				.sorted()
-				.collect(Collectors.toList());
-		}
-	}
-
-
-	private static String describe(Path dir, Path p)
-	{
-		String s = dir.relativize(p).toString().replace('\\', '/');
-		try
-		{
-			if (Files.isSymbolicLink(p))
-				return s + " -> " + Files.readSymbolicLink(p).toString().replace('\\', '/');
-		}
-		catch (IOException e)
-		{
-			throw new IllegalStateException(e);
-		}
-		return Files.isDirectory(p, LinkOption.NOFOLLOW_LINKS) ? s + "/" : s;
+		TestTree.expectList(out,
+			"src/", "src/a.txt=a", "src/broken -> missing",
+			"src/dlink -> sub", "src/flink -> a.txt", "src/sub/", "src/sub/b.txt=b");
 	}
 }

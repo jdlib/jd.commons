@@ -15,9 +15,9 @@ package jd.commons.io;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileVisitOption;
+import java.nio.file.Files;
 import java.nio.file.FileVisitResult;
 import java.nio.file.FileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -26,41 +26,47 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import deepdive.actual.java.util.ListActual;
 
 
 public class FileTreeTest
 {
-	private static FileTreeFs fs;
+	@FilePathTempDir
+	private static FilePath base;
+	private static FilePath base_atxt;
+	private static FilePath base_sub;
+	private static FilePath base_sub_btxt;
 
 
 	@BeforeAll
-	public static void beforeAll(@TempDir File temp) throws Exception
+	public static void beforeAll() throws IOException
 	{
-		fs = new FileTreeFs(temp);
+		TestTree.create(base, "a.txt=abc", "sub/b.txt=1234567890");
+		base_atxt     = base.resolve("a.txt");
+		base_sub      = base.resolve("sub");
+		base_sub_btxt = base_sub.resolve("b.txt");
 	}
 
 
 	@Test
 	public void testGetters() throws Exception
 	{
-		FileTree tree = FileTree.of(fs.root);
-		expectEqual(tree.getRoot(), FileTree.of(fs.root.toNioPath()).getRoot());
-		expectEqual(tree.getRoot(), FileTree.of(fs.root.toFile()).getRoot());
-		expectSame(fs.root, tree.getRoot());
+		FileTree tree = FileTree.of(base);
+		expectEqual(tree.getRoot(), FileTree.of(base.toNioPath()).getRoot());
+		expectEqual(tree.getRoot(), FileTree.of(base.toFile()).getRoot());
+		expectSame(base, tree.getRoot());
 		expectTrue(tree.getIncludeRoot());
 		expectEqual(Integer.MAX_VALUE, tree.getMaxDepth());
 		expectNull(tree.getFilter());
 		expectEqual(Set.of(), tree.getOptions());
-		expectEqual("Tree[" + fs.root + ']', tree.toString());
+		expectEqual("Tree[" + base + ']', tree.toString());
 	}
 
 
 	@Test
 	public void testSetters() throws Exception
 	{
-		FileTree tree = FileTree.of(fs.root);
+		FileTree tree = FileTree.of(base);
 
 		// filter
 		tree.addDirFilter((f,a) -> true);
@@ -86,7 +92,7 @@ public class FileTreeTest
 	@Test
 	public void testClone() throws Exception
 	{
-		FileTree tree = FileTree.of(fs.root);
+		FileTree tree = FileTree.of(base);
 
 		FileTree clone = tree.clone();
 		clone.setExcludeRoot();
@@ -99,58 +105,46 @@ public class FileTreeTest
 	@Test
 	public void testToList() throws Exception
 	{
-		FileTree tree = FileTree.of(fs.root);
+		FileTree tree = FileTree.of(base);
 		expectThat(tree.toList())
-			.contains().exactly(fs.root, fs.root_atxt, fs.root_sub, fs.root_sub_btxt);
+			.contains().exactly(base, base_atxt, base_sub, base_sub_btxt);
 		expectThat(tree.clone().setExcludeRoot().toList())
-			.contains().exactly(fs.root_atxt, fs.root_sub, fs.root_sub_btxt);
+			.contains().exactly(base_atxt, base_sub, base_sub_btxt);
 		expectThat(tree.clone().addDirFilter((f,a) -> !f.getName().equals("sub")).toList())
-			.contains().exactly(fs.root, fs.root_atxt, fs.root_sub_btxt);
+			.contains().exactly(base, base_atxt, base_sub_btxt);
 		// empty tree
-		expectThat(FileTree.of(fs.root.resolve("doesnotexist")).toList()).empty();
+		expectThat(FileTree.of(base.resolve("doesnotexist")).toList()).empty();
 		// coverage for follow-links filter
 		expectThat(tree.clone().setFollowLinks().addFileFilter((p,a) -> p.getName().equals("a.txt")).toList())
-			.contains().exactly(fs.root, fs.root_atxt, fs.root_sub);
+			.contains().exactly(base, base_atxt, base_sub);
 	}
 
 
 	@Test
 	public void testAccept() throws Exception
 	{
-		expectAccept(FileTree.of(fs.root))
-			.contains().exactly(fs.root, fs.root_atxt, fs.root_sub, fs.root_sub_btxt);
+		expectAccept(FileTree.of(base))
+			.contains().exactly(base, base_atxt, base_sub, base_sub_btxt);
 
-		expectAccept(FileTree.of(fs.root).setExcludeRoot())
-			.contains().exactly(fs.root_atxt, fs.root_sub, fs.root_sub_btxt);
+		expectAccept(FileTree.of(base).setExcludeRoot())
+			.contains().exactly(base_atxt, base_sub, base_sub_btxt);
 
-		expectAccept(FileTree.of(fs.root).addFileFilter((p,a) -> p.getName().equals("a.txt")))
-			.contains().exactly(fs.root, fs.root_atxt, fs.root_sub);
+		expectAccept(FileTree.of(base).addFileFilter((p,a) -> p.getName().equals("a.txt")))
+			.contains().exactly(base, base_atxt, base_sub);
 
-		expectAccept(FileTree.of(fs.root).addDirFilter((p,a) -> !p.getName().equals("sub")))
-			.contains().exactly(fs.root, fs.root_atxt, fs.root_sub_btxt);
+		expectAccept(FileTree.of(base).addDirFilter((p,a) -> !p.getName().equals("sub")))
+			.contains().exactly(base, base_atxt, base_sub_btxt);
 	}
 
 
 	@Test
 	public void testDelete(@FilePathTempDir FilePath root) throws IOException
 	{
-		FilePath a_txt 		= root.resolve("a.txt").createFile();
-		FilePath b_txt 		= root.resolve("b.txt").createFile();
-		FilePath sub   		= root.resolve("sub").createDirectory();
-		FilePath sub_a_txt  = sub.resolve("a.txt").createFile();
-		FilePath sub_b_txt  = sub.resolve("b.txt").createFile();
-		expectTrue(a_txt.isRegularFile());
-		expectTrue(b_txt.isRegularFile());
-		expectTrue(sub_a_txt.isRegularFile());
-		expectTrue(sub_b_txt.isRegularFile());
+		TestTree.create(root, "a.txt", "b.txt", "sub/a.txt", "sub/b.txt");
 
 		FileTree tree = FileTree.of(root);
 		tree.clone().addFileFilter((p,a) -> p.getName().equals("a.txt")).delete();
-		expectFalse(a_txt.exists());
-		expectTrue(b_txt.exists());
-		expectFalse(sub_a_txt.exists());
-		expectTrue(sub.exists());
-		expectTrue(sub_b_txt.exists());
+		TestTree.expectList(root, "b.txt", "sub/", "sub/b.txt");
 
 		expectEqual(4, tree.delete()); // <tempdir>/sub/b.txt, <tempdir>/sub/, <tempdir>/b.txt, <tempdir>/
 		expectFalse(root.exists());
@@ -159,10 +153,10 @@ public class FileTreeTest
 	@Test
 	public void testDeleteFiltered(@FilePathTempDir FilePath root) throws IOException
 	{
-		FilePath sub  = root.resolve("sub").createDirectory();
+		TestTree.create(root, "sub/");
 		FileTree tree = FileTree.of(root).setExcludeRoot().addDirFilter((fp,attr) -> false);
 		expectEqual(0, tree.delete());
-		expectTrue(sub.existsNoFollowLinks());
+		TestTree.expectList(root, "sub/");
 	}
 
 
@@ -175,29 +169,26 @@ public class FileTreeTest
 
 
 	@Test
-	public void testDeleteRemovesWindowsJunctionNotItsTarget(@FilePathTempDir FilePath root) throws Exception
+	public void testDeleteRemovesWindowsJunctionNotItsTarget(@FilePathTempDir FilePath root) throws IOException
 	{
-		IoTestUtil.assumeWindows();
+		TestTree.create(root, "sub1/", "sub2/x.txt=x", "sub1/junction => ../sub2");
+		TestTree.expectList(root, "sub1/", "sub1/junction => ../sub2", "sub2/", "sub2/x.txt=x");
 
-		FilePath sub1 = root.resolve("sub1").createDirectory();
-		FilePath sub2 = root.resolve("sub2").createDirectory();
-		FilePath junction = sub1.resolve("junction");
-		IoTestUtil.createWindowsJunction(junction, sub2);
-		try
-		{
-			expectTrue(sub1.existsNoFollowLinks());
-			expectTrue(junction.existsNoFollowLinks());
-			expectTrue(sub2.existsNoFollowLinks());
+		FileTree.of(root.resolve("sub1")).delete();
+		TestTree.expectList(root, "sub2/", "sub2/x.txt=x");
+	}
 
-			FileTree.of(sub1).delete();
-			expectFalse(sub1.existsNoFollowLinks());
-			expectFalse(junction.existsNoFollowLinks());
-			expectTrue(sub2.existsNoFollowLinks());
-		}
-		finally
-		{
-			junction.deleteIfExists();
-		}
+
+	@Test
+	public void testDeleteRemovesDanglingJunction(@FilePathTempDir FilePath root) throws IOException
+	{
+		// the tree walk fails to open a junction whose target is missing: delete must still remove it and go on
+		TestTree.create(root, "gone/", "src/a.txt=a", "src/j => ../gone", "src/z.txt=z");
+		Files.delete(root.resolve("gone").toNioPath());
+		TestTree.expectList(root, "src/", "src/a.txt=a", "src/j => ?", "src/z.txt=z");
+
+		expectEqual(4, FileTree.of(root.resolve("src")).delete()); // a.txt, j, z.txt, src
+		expectThat(TestTree.list(root)).empty();
 	}
 
 
@@ -206,13 +197,13 @@ public class FileTreeTest
 	@Test
 	public void testSkipRootProxy() throws Exception
 	{
-		FileTree rootTree = FileTree.of(fs.root);
+		FileTree rootTree = FileTree.of(base);
 		FileTree.SkipRootProxy srp = rootTree.new SkipRootProxy(new Visited());
 		IOException ioe = new IOException();
 
-		expectError(() -> srp.visitFileFailed(fs.root, ioe)).same(ioe);
-		expectSame(FileVisitResult.CONTINUE, srp.visitFileFailed(fs.root_atxt, ioe));
-		expectSame(FileVisitResult.TERMINATE, srp.visitFile(fs.root, null));
+		expectError(() -> srp.visitFileFailed(base, ioe)).same(ioe);
+		expectSame(FileVisitResult.CONTINUE, srp.visitFileFailed(base_atxt, ioe));
+		expectSame(FileVisitResult.TERMINATE, srp.visitFile(base, null));
 	}
 
 

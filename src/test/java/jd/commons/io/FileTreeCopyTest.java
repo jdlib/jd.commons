@@ -15,72 +15,111 @@ package jd.commons.io;
 
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
-import static jd.commons.io.fluent.FluentIO.*;
-import static org.junit.jupiter.api.Assumptions.*;
 import java.io.IOException;
+import java.nio.file.FileSystemLoopException;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 
 public class FileTreeCopyTest
 {
 	@Test
-	public void testCopy(@FilePathTempDir FilePath tempPath) throws IOException
+	public void testCopy(@FilePathTempDir FilePath temp) throws IOException
 	{
-		FileTreeFs src = new FileTreeFs(tempPath.resolve("src").createDirectory());
-		FilePath out = tempPath.resolve("out").createDirectory();
-		FileTree.of(src.root).setExcludeRoot().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
-		List<String> copies = FileTree.of(out).setExcludeRoot().apply(stream -> stream
-			.map(p -> out.relativize(p).toString().replace('\\', '/'))
-			.collect(Collectors.toList())
-		);
-		expectThat(copies).elems("a.txt", "sub", "sub/b.txt");
+		TestTree.create(temp, "src/a.txt=abc", "src/sub/b.txt=1234567890", "out/");
+		FilePath out = temp.resolve("out");
+		FileTree.of(temp.resolve("src")).setExcludeRoot().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
+		TestTree.expectList(out, "a.txt=abc", "sub/", "sub/b.txt=1234567890");
 
-		FilePath subTarget = out.resolve("sub");
 		// expect copy(StandardCopyOption.COPY_ATTRIBUTES) to set last modified time of directories
-		expectEqual(src.root_sub.attributes().basic().lastModifiedTime(), subTarget.attributes().basic().lastModifiedTime());
+		expectEqual(temp.resolve("src", "sub").attributes().basic().lastModifiedTime(),
+			out.resolve("sub").attributes().basic().lastModifiedTime());
 	}
 
 
 	@Test
 	public void testCopyAttributesWithFilteredParent(@FilePathTempDir FilePath temp) throws IOException
 	{
-		FilePath out  = temp.resolve("out");
-		FilePath src  = temp.resolve("src");
-		src.resolve("b", "c").createDirectories().resolve("f.txt").write().asUtf8().string("f");
+		TestTree.create(temp, "src/b/c/f.txt=f");
+		FilePath out = temp.resolve("out");
 
 		// the filter rejects b: its copy must still be created as parent of c
-		FileTree.of(src).addDirFilter((p,a) -> !p.getName().equals("b")).copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
+		FileTree.of(temp.resolve("src")).addDirFilter((p,a) -> !p.getName().equals("b")).copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
 
-		expectThat(listing(out)).elems("src", "src/b", "src/b/c", "src/b/c/f.txt");
+		TestTree.expectList(out, "src/", "src/b/", "src/b/c/", "src/b/c/f.txt=f");
 	}
 
 
 	@Test
 	public void testCopyKeepsLinks(@FilePathTempDir FilePath base) throws IOException
 	{
-		// the same scenario as in FileTreeCopyLinksTest, but on the default file system
-		try
-		{
-			base.resolve("probe").createSymbolicLink().to(base);
-		}
-		catch (IOException | UnsupportedOperationException e)
-		{
-			assumeTrue(false, "cannot create symbolic link: " + e);
-		}
+		// the same scenario as in FileTreeCopyLinksTest, but on the default file system.
+		// TestTree skips the test if the platform can't create symbolic links
 		FileTreeCopyLinksTest.expectCopyKeepsLinks(base);
+	}
+
+
+	@Test
+	public void testCopyRejectsJunctionLoop(@FilePathTempDir FilePath root) throws IOException
+	{
+		// src/sub/j leads back to src: a walk which enters j descends endlessly
+		TestTree.create(root, "src/a.txt=a", "src/sub/j => ..");
+		// max depth bounds the walk in case the loop is not detected
+		FileTree tree = FileTree.of(root.resolve("src")).setMaxDepth(10);
+		expectError(() -> tree.copy().to(root.resolve("out"))).isA(FileSystemLoopException.class);
 	}
 
 
 	@Test
 	public void testCopyToItselfFails(@FilePathTempDir FilePath dir) throws IOException
 	{
-		FilePath sub = dir.resolve("sub").createDirectory();
+		TestTree.create(dir, "sub/");
+		FilePath sub = dir.resolve("sub");
 		expectError(() -> FileTree.of(dir).copy().to(dir)).isA(IllegalArgumentException.class).message().contains("cannot copy");
 		expectError(() -> FileTree.of(dir).copy().to(sub)).isA(IllegalArgumentException.class).message().contains("cannot copy");
+	}
+
+
+	@Test
+	public void testCopyOntoItselfThroughRootNameFails(@FilePathTempDir FilePath temp) throws IOException
+	{
+		// a/b copied into a lands on a/b: the target a is not inside a/b, but the destination a/b is
+		TestTree.create(temp, "a/b/f.txt=f");
+		FilePath a = temp.resolve("a");
+		FilePath b = a.resolve("b");
+		expectError(() -> FileTree.of(b).copy().to(a)).isA(IllegalArgumentException.class).message().contains("cannot copy");
+		expectError(() -> FileTree.of(b).copy(StandardCopyOption.REPLACE_EXISTING).to(a)).isA(IllegalArgumentException.class);
+		TestTree.expectList(temp, "a/", "a/b/", "a/b/f.txt=f");
+	}
+
+
+	@Test
+	public void testCopyIntoSourceThroughJunctionFails(@FilePathTempDir FilePath temp) throws IOException
+	{
+		// out/a is a junction to a/sub: copying a to out would write a's content into a/sub
+		TestTree.create(temp, "a/f.txt=f", "a/sub/", "out/a => ../a/sub");
+		expectError(() -> FileTree.of(temp.resolve("a")).copy().to(temp.resolve("out"))).isA(IllegalArgumentException.class);
+		TestTree.expectList(temp.resolve("a"), "f.txt=f", "sub/");
+	}
+
+
+	@Test
+	public void testCopyDoesNotDescendIntoImplicitlyCreatedOutput(@FilePathTempDir FilePath temp) throws IOException
+	{
+		// the dir filter rejects xd, so the copy creates out/copy/src/xd only as parent of f.txt.
+		// The junction xj leads to that directory: the copy must not read its own output through it,
+		// and a second run must give the same result.
+		TestTree.create(temp, "out/copy/src/xd/", "src/xd/f.txt=f", "src/xd/xj => ../../out/copy/src/xd");
+		FilePath target = temp.resolve("out", "copy");
+		target.resolve("src").deleteRecursively(); // the junction target only had to exist while creating xj
+		FileTree tree = FileTree.of(temp.resolve("src")).addDirFilter((p,a) -> !p.getName().startsWith("x")).setMaxDepth(12);
+
+		tree.copy(StandardCopyOption.REPLACE_EXISTING).to(target);
+		TestTree.expectList(target, "src/", "src/xd/", "src/xd/f.txt=f");
+		tree.copy(StandardCopyOption.REPLACE_EXISTING).to(target);
+		TestTree.expectList(target, "src/", "src/xd/", "src/xd/f.txt=f");
 	}
 
 
@@ -117,17 +156,14 @@ public class FileTreeCopyTest
 	@Test
 	public void testCopyIncludesNotNormalizedRoot(@FilePathTempDir FilePath temp) throws IOException
 	{
-		FilePath a = temp.resolve("a");
-		a.resolve("sub").createDirectories().resolve("x.txt").write().asUtf8().string("x");
-		a.resolve("y.txt").write().asUtf8().string("y");
-
+		TestTree.create(temp, "a/sub/x.txt=x", "a/y.txt=y");
 		FilePath out = temp.resolve("out");
-		FileTree.of(a.resolve("sub", "..")).copy().to(out);
+		FileTree.of(temp.resolve("a", "sub", "..")).copy().to(out);
 
-		expectThat(listing(out)).elems("a", "a/sub", "a/sub/x.txt", "a/y.txt");
+		TestTree.expectList(out, "a/", "a/sub/", "a/sub/x.txt=x", "a/y.txt=y");
 		// nothing escaped the target: besides the source, temp only contains out
-		expectThat(listing(temp)).elems("a", "a/sub", "a/sub/x.txt", "a/y.txt",
-			"out", "out/a", "out/a/sub", "out/a/sub/x.txt", "out/a/y.txt");
+		TestTree.expectList(temp, "a/", "a/sub/", "a/sub/x.txt=x", "a/y.txt=y",
+			"out/", "out/a/", "out/a/sub/", "out/a/sub/x.txt=x", "out/a/y.txt=y");
 	}
 
 
@@ -142,50 +178,20 @@ public class FileTreeCopyTest
 	}
 
 
-	private static List<String> listing(FilePath dir) throws IOException
+	@Test
+	public void testCopyDoesNotDescendIntoItsOwnOutputThroughJunction(@FilePathTempDir FilePath root) throws IOException
 	{
-		return FileTree.of(dir).setExcludeRoot().apply(stream -> stream
-			.map(p -> dir.relativize(p).toString().replace('\\', '/'))
-			.sorted()
-			.collect(Collectors.toList()));
+		// walkFileTree descends into junctions even without FOLLOW_LINKS
+		TestTree.create(root, "src/file.txt=x", "out/", "src/link => ../out");
+		expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(root.resolve("src")), root.resolve("out"));
 	}
 
 
 	@Test
-	public void testCopyDoesNotDescendIntoItsOwnOutputThroughJunction(@FilePathTempDir FilePath root) throws Exception
+	public void testCopyDoesNotDescendIntoItsOwnOutputThroughFollowedSymlink(@FilePathTempDir FilePath root) throws IOException
 	{
-		IoTestUtil.assumeWindows();
-
-		FilePath src  = root.resolve("src").createDirectory();
-		FilePath out  = root.resolve("out").createDirectory();
-		FilePath link = src.resolve("link");
-		IoTestUtil.createWindowsJunction(link, out); // walkFileTree descends into junctions even without FOLLOW_LINKS
-		try
-		{
-			expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(src), out);
-		}
-		finally
-		{
-			link.deleteIfExists();
-		}
-	}
-
-
-	@Test
-	public void testCopyDoesNotDescendIntoItsOwnOutputThroughFollowedSymlink(@FilePathTempDir FilePath root) throws Exception
-	{
-		FilePath src  = root.resolve("src").createDirectory();
-		FilePath out  = root.resolve("out").createDirectory();
-		FilePath link = src.resolve("link");
-		try
-		{
-			link.createSymbolicLink().to(out);
-		}
-		catch (IOException | UnsupportedOperationException e)
-		{
-			assumeTrue(false, "cannot create symbolic link: " + e);
-		}
-		expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(src).setFollowLinks(), out);
+		TestTree.create(root, "src/file.txt=x", "out/", "src/link -> ../out");
+		expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(root.resolve("src")).setFollowLinks(), root.resolve("out"));
 	}
 
 
@@ -199,27 +205,24 @@ public class FileTreeCopyTest
 	 */
 	private void expectCopyDoesNotDescendIntoItsOwnOutput(FileTree tree, FilePath out) throws IOException
 	{
-		Chars.fromString("x").write().asUtf8().to(tree.getRoot().resolve("file.txt"));
-		FilePath target = out.resolve("copy");
-
 		// max depth limits the walk if the copy falsely descends into its own output (copy/src/link/copy/src/link).
 		tree.setMaxDepth(8);
-		copyAndExpectNoOwnOutput(tree, target);
+		copyAndExpectNoOwnOutput(tree, out);
 
 		// the filter rejects src/link/copy (= the target), but the walk still descends into it:
 		// the output check must also see the directories which the filter rejects
-		copyAndExpectNoOwnOutput(tree.clone().addDirFilter((p,a) -> !p.getName().equals("copy")), target);
+		copyAndExpectNoOwnOutput(tree.clone().addDirFilter((p,a) -> !p.getName().equals("copy")), out);
 	}
 
 
-	private void copyAndExpectNoOwnOutput(FileTree tree, FilePath target) throws IOException
+	private void copyAndExpectNoOwnOutput(FileTree tree, FilePath out) throws IOException
 	{
-		Chars.fromString("old").write().asUtf8().to(target.createDirectories().resolve("old.txt"));
+		TestTree.create(out, "copy/old.txt=old");
+		FilePath target = out.resolve("copy");
 
 		tree.copy().to(target);
-		expectTrue(target.resolve("src", "file.txt").exists());
-		expectTrue(target.resolve("src", "link").isDirectory());
-		expectFalse(target.resolve("src", "link", "copy").exists());
+		// src/link is copied as directory, without the copy target inside it
+		TestTree.expectList(target, "old.txt=old", "src/", "src/file.txt=x", "src/link/");
 		target.deleteRecursively();
 	}
 
@@ -227,8 +230,8 @@ public class FileTreeCopyTest
 	@Test
 	public void testCopyCallsFilterOncePerPath(@FilePathTempDir FilePath root) throws IOException
 	{
-		FilePath src = root.resolve("src").createDirectory();
-		Chars.fromString("x").write().asUtf8().to(src.resolve("file.txt"));
+		TestTree.create(root, "src/file.txt=x");
+		FilePath src = root.resolve("src");
 
 		List<FilePath> filtered = new ArrayList<>();
 		FileTree.of(src).addFilter((p,a) -> filtered.add(p)).copy().to(root.resolve("out"));

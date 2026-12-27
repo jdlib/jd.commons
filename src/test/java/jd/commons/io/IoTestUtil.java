@@ -16,7 +16,10 @@ package jd.commons.io;
 import static org.junit.jupiter.api.Assumptions.*;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.nio.charset.Charset;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
 
 
 class IoTestUtil
@@ -30,32 +33,51 @@ class IoTestUtil
 	}
 
 
-	public static void createWindowsJunction(FilePath junction, FilePath target) throws IOException, InterruptedException
+	/**
+	 * Creates a Windows directory junction with mklink /J.
+	 * Aborts (skips) the test if not running on Windows, or if a path is not on the default
+	 * file system: mklink acts on the real disk.
+	 */
+	public static void createWindowsJunction(Path junction, Path target) throws IOException
 	{
-		if (!OS_WINDOWS)
-			throw new UnsupportedOperationException();
+		assumeTrue(OS_WINDOWS
+			&& (junction.getFileSystem() == FileSystems.getDefault())
+			&& (target.getFileSystem() == FileSystems.getDefault()),
+			"junctions need Windows and the default file system");
 
 		// Convert paths to absolute strings to avoid relative path issues
-		String junctionAbsolute = junction.toAbsolutePath().toString();
-		String targetAbsolute = target.toAbsolutePath().toString();
-
-		Process process = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J", junctionAbsolute, targetAbsolute)
+		Process process = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J",
+				junction.toAbsolutePath().toString(), target.toAbsolutePath().toString())
 			.redirectErrorStream(true)
 			.start();
 
 		process.getOutputStream().close(); // Immediately signal that no input will be sent
 
-		String output;
 		String nativeEncoding = System.getProperty("native.encoding");
-		Charset charset = (nativeEncoding != null)
-		    ? Charset.forName(nativeEncoding)
-		    : Charset.defaultCharset();
-		try (InputStream in = process.getInputStream()) {
-		    output = new String(in.readAllBytes(), charset);
+		Charset charset = (nativeEncoding != null) ? Charset.forName(nativeEncoding) : Charset.defaultCharset();
+		String output;
+		try (InputStream in = process.getInputStream())
+		{
+			output = new String(in.readAllBytes(), charset);
 		}
 
-		int exitCode = process.waitFor();
+		int exitCode;
+		try
+		{
+			exitCode = process.waitFor();
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			throw new InterruptedIOException("interrupted while creating junction " + junction);
+		}
 		if (exitCode != 0)
 			throw new IOException("Failed to create junction (Exit code " + exitCode + "): " + output);
+	}
+
+
+	public static void createWindowsJunction(FilePath junction, FilePath target) throws IOException
+	{
+		createWindowsJunction(junction.toNioPath(), target.toNioPath());
 	}
 }

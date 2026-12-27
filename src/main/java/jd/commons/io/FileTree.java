@@ -382,8 +382,11 @@ public class FileTree implements Cloneable
 				if (!root_.existsNoFollowLinks())
 					return; // nothing to copy
 				FilePath rootTarget = getRootTargetOrFail(target);
-				if (target.isWithin(root_))
-					throw new IllegalArgumentException("cannot copy " + root_ + " into itself: " + target);
+
+				// the copy will go to rootTarget (target/<rootname> or target/ if the root is excluded).
+				// reject it if it is the root or inside it, comparing real paths
+				if (target.isWithin(root_) || rootTarget.isWithin(root_))
+					throw new IllegalArgumentException("cannot copy " + root_ + " into itself: " + rootTarget);
 				if (!target.exists())
 					target.createDirectories();
 				else
@@ -424,6 +427,7 @@ public class FileTree implements Cloneable
 		private final CopyOption[] linkOptions_; // options_ + NOFOLLOW_LINKS: copies a link as a link
 		private final boolean copyAttrs_;
 		private final Set<Path> outputDirs_ = new HashSet<>();
+		private final Set<FilePath> handledDirs_ = new HashSet<>(); // target dirs already created and recorded in outputDirs_
 
 		private CopyVisitor(FilePath target, FilePath rootTarget, CopyOption[] options) throws IOException
 		{
@@ -440,22 +444,44 @@ public class FileTree implements Cloneable
 			FilePath targetDir = targetResolve(dir);
 			if (copyAttrs_ && !targetDir.exists())
 			{
-				targetDir.getParent().createDirectories(); // missing if a filter rejected the parent
+				createDirectories(targetDir.getParent()); // missing if a filter rejected the parent
 				// the tree walk entered dir, so its copy is a directory: follow a linked dir, instead of copying the link
 				Files.copy(dir.toNioPath(), targetDir.toNioPath(), StandardCopyOption.COPY_ATTRIBUTES); // creates an empty dir with attrs
+				recordOutput(targetDir);
 			}
 			else
-				targetDir.createDirectories();
-			outputDirs_.add(targetDir.toNioPath().toRealPath());
+				createDirectories(targetDir);
 
 			return FileVisitResult.CONTINUE;
+		}
+
+		/**
+		 * Creates a directory and its missing parents, and records each one as output, also if it existed:
+		 * the copy writes into it. Parents are created on the side when a filter rejected their source directory.
+		 */
+		private void createDirectories(FilePath dir) throws IOException
+		{
+			if (handledDirs_.contains(dir))
+				return;
+			if (!dir.exists())
+			{
+				createDirectories(dir.getParent()); // ends at the target, which exists
+				dir.createDirectory();
+			}
+			recordOutput(dir);
+		}
+
+		private void recordOutput(FilePath dir) throws IOException
+		{
+			handledDirs_.add(dir);
+			outputDirs_.add(dir.toNioPath().toRealPath());
 		}
 
 		@Override
 		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
 		{
 			FilePath targetFile = targetResolve(file);
-			targetFile.getParent().createDirectories();
+			createDirectories(targetFile.getParent());
 			// the tree walk reports link attributes only for a link it did not follow: copy it as link
 			file.copy(attrs.isSymbolicLink() ? linkOptions_ : options_).to(targetFile);
 			return FileVisitResult.CONTINUE;
@@ -746,7 +772,8 @@ public class FileTree implements Cloneable
 
 
 	// a FileVisitor which forwards to another visitor for all paths which match a filter
-	private class FilterProxy extends ProxyVisitor
+	// package-private for tests
+	class FilterProxy extends ProxyVisitor
 	{
 		private final Set<FilePath> filteredDirectories_ = new HashSet<>();
 
@@ -791,21 +818,33 @@ public class FileTree implements Cloneable
 	 * A FileVisitor which skips the directories a copy has written to
 	 * so that a link inside the source tree into the copy target cannot make the copy
 	 * depend on its output.
+	 * Package-private for tests, which replace the file access by a realPath function.
 	 */
-	private static class SkipOutputProxy extends ProxyVisitor
+	static class SkipOutputProxy extends ProxyVisitor
 	{
 		private final Set<Path> outputDirs_;
+		private final XFunction<FilePath,Path,IOException> realPath_;
 
 		public SkipOutputProxy(FileVisitor<FilePath> inner, Set<Path> outputDirs)
 		{
+			this(inner, outputDirs, dir -> dir.toNioPath().toRealPath());
+		}
+
+		/**
+		 * @param outputDirs the real paths of the directories the copy has written to.
+		 * 		The copy adds to the set while it runs.
+		 */
+		SkipOutputProxy(FileVisitor<FilePath> inner, Set<Path> outputDirs, XFunction<FilePath,Path,IOException> realPath)
+		{
 			super(inner);
 			outputDirs_ = outputDirs;
+			realPath_	= realPath;
 		}
 
 		@Override
 		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 		{
-			return outputDirs_.contains(dir.toNioPath().toRealPath()) ?
+			return outputDirs_.contains(realPath_.apply(dir)) ?
 				FileVisitResult.SKIP_SUBTREE :
 				inner_.preVisitDirectory(dir, attrs);
 		}
@@ -815,12 +854,21 @@ public class FileTree implements Cloneable
 	/**
 	 * Treats links as files: call visitFile of the inner visitor for
 	 * symbolic links or junctions, and does not descend into them.
+	 * Package-private for tests, which replace the file access by a function to read attributes.
 	 */
-	private static class LinksAsFileProxy extends ProxyVisitor
+	static class LinksAsFileProxy extends ProxyVisitor
 	{
+		private final XFunction<FilePath,BasicFileAttributes,IOException> readAttrsNoFollowLinks_;
+
 		public LinksAsFileProxy(FileVisitor<FilePath> inner)
 		{
+			this(inner, file -> Files.readAttributes(file.toNioPath(), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS));
+		}
+
+		LinksAsFileProxy(FileVisitor<FilePath> inner, XFunction<FilePath,BasicFileAttributes,IOException> readAttrsNoFollowLinks)
+		{
 			super(inner);
+			readAttrsNoFollowLinks_ = readAttrsNoFollowLinks;
 		}
 
 		@Override
@@ -851,7 +899,7 @@ public class FileTree implements Cloneable
 		{
 			try
 			{
-				BasicFileAttributes attrs = Files.readAttributes(file.toNioPath(), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+				BasicFileAttributes attrs = readAttrsNoFollowLinks_.apply(file);
 				return FilePath.Type.of(attrs).isLink() ? attrs : null;
 			}
 			catch (IOException e)
@@ -866,14 +914,22 @@ public class FileTree implements Cloneable
 	 * Reports a Junction which leads to a directory the tree walk is currently inside:
 	 * The walk sees a junction as directory and would therefore descend endlessly.
 	 * Reports a FileSystemLoopException to visitFileFailed.
+	 * Package-private for tests, which replace the file access by a realPath function.
 	 */
-	private static class JunctionLoopProxy extends ProxyVisitor
+	static class JunctionLoopProxy extends ProxyVisitor
 	{
 		private final Deque<Path> realDirs_ = new ArrayDeque<>();
+		private final XFunction<FilePath,Path,IOException> realPath_;
 
 		public JunctionLoopProxy(FileVisitor<FilePath> visitor)
 		{
+			this(visitor, dir -> dir.toNioPath().toRealPath());
+		}
+
+		JunctionLoopProxy(FileVisitor<FilePath> visitor, XFunction<FilePath,Path,IOException> realPath)
+		{
 			super(visitor);
+			realPath_ = realPath;
 		}
 
 		@Override
@@ -881,7 +937,7 @@ public class FileTree implements Cloneable
 		{
 			boolean isJunction = FilePath.Type.of(attrs) == FilePath.Type.JUNCTION;
 			Path real = realDirs_.isEmpty() || isJunction ?
-				dir.toNioPath().toRealPath() :								// the root, or the target of a junction
+				realPath_.apply(dir) :										// the root, or the target of a junction
 				realDirs_.peek().resolve(dir.toNioPath().getFileName());	// an ordinary directory: skip file access
 
 			if (isJunction && realDirs_.contains(real))
