@@ -95,6 +95,11 @@ public class IteratorsTest
 		expectEqual("1", it2.next());
 		expectEqual("2", it2.next());
 		expectFalse(it2.hasNext());
+
+		// reject nulls
+		expectError(() -> Iterators.join(List.of(1).iterator(), null))
+			.isA(IllegalArgumentException.class)
+			.message("iterators contains null");
 	}
 
 

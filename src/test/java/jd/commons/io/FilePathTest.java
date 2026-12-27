@@ -319,6 +319,7 @@ public class FilePathTest
 		expectSame(FilePath.EntryType.DIRECTORY, tempDir.getEntryType());
 		expectSame(FilePath.EntryType.REGULAR_FILE, tempFile.getEntryType());
 		expectSame(FilePath.EntryType.NOT_FOUND, tempDir.resolve("not_exists.xyz").getEntryType());
+		expectSame(FilePath.EntryType.OTHER, FilePath.EntryType.of(TestAttrs.other()));
 		expectTrue(FilePath.EntryType.JUNCTION.isLink());
 		expectTrue(FilePath.EntryType.SYMBOLIC_LINK.isLink());
 		expectFalse(FilePath.EntryType.REGULAR_FILE.isLink());
@@ -331,6 +332,7 @@ public class FilePathTest
 		expectSame(FilePath.TargetType.DIRECTORY, tempDir.getTargetType());
 		expectSame(FilePath.TargetType.REGULAR_FILE, tempFile.getTargetType());
 		expectSame(FilePath.TargetType.NOT_FOUND, tempDir.resolve("not_exists.xyz").getTargetType());
+		expectSame(FilePath.TargetType.OTHER, FilePath.TargetType.of(TestAttrs.other()));
 	}
 
 
