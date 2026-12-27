@@ -391,8 +391,14 @@ public interface Utils
 	@SuppressWarnings("varargs")
 	public static <T> HashSet<T> newHashSet(T... values)
 	{
-		HashSet<T> set = new HashSet<>(values.length);
-		Collections.addAll(set, values);
+		HashSet<T> set;
+		if (values != null)
+		{
+			set = new HashSet<>(values.length);
+			Collections.addAll(set, values);
+		}
+		else
+			set = new HashSet<>();
 		return set;
 	}
 

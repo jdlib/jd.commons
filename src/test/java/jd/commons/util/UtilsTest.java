@@ -259,6 +259,7 @@ public class UtilsTest
 	public void testNewHashSet()
 	{
 		expectThat(Utils.newHashSet("a", "b")).contains().exactly("a", "b");
+		expectThat(Utils.newHashSet((String[])null)).empty();
 	}
 
 
