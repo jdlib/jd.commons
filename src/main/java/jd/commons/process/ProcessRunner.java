@@ -683,10 +683,9 @@ public class ProcessRunner
 	/**
 	 * Thrown by {@link ProcessRunner#run()} if the timeout expired.
 	 * It contains the output the program wrote until it was destroyed, which often
-	 * shows why it hung. It is an InterruptedIOException, but the interrupt flag of the
-	 * calling thread is not set: an interrupt throws a plain InterruptedIOException instead.
+	 * shows why it hung.
 	 */
-	public static class TimeoutException extends InterruptedIOException
+	public static class TimeoutException extends IOException
 	{
 		private static final long serialVersionUID = 1L;
 
