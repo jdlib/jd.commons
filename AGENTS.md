@@ -45,7 +45,7 @@ Messages contain values: don't run value-printing checks on personal data.
 Config c = new PropsConfig() / PropsConfig.readProps().from(file) / MapConfig.getenv() / PropsConfig.system()
 c.get("k").value() | .asInt() (trims; throws if missing/malformed) | .asIntOr(8080) (default only if missing/empty; malformed throws)
 .notEmpty().asFile() | .asEnumOr(E.class, d) | c.set("k").to(4.5) | Config.concat(a,b) | c.prefix("app.") (include the dot) | c.immutable() (read-only view)
-asBoolean() ignores case and trims, accepts true/false. PropsConfig reads and writes files as ISO-8859-1 by default; readProps().asUtf8() reads UTF-8, writeProps().asUtf8() writes UTF-8
+asBoolean() ignores case and trims, accepts true/false. PropsConfig reads and writes files as ISO-8859-1 by default; read().asUtf8() reads UTF-8, write().asUtf8() writes UTF-8
 
 ## Checked lambdas
 XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.unchecked(f))
