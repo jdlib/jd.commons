@@ -24,11 +24,11 @@ import java.lang.ProcessBuilder.Redirect;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.check.PathLike;
@@ -71,14 +71,7 @@ public class ProcessRunner
 {
 	private static final byte[] EMPTY = new byte[0];
 	private static final Duration GRACE = Duration.ofSeconds(1);
-	private final List<String> command_;
-	private final File dir_;
-	private final Map<String,String> env_;
-	private final Duration timeout_;
-	private final byte[] input_;
-	private final boolean mergeStderr_;
-	private final boolean inheritOutput_;
-	private final long maxOutput_;
+	private final Spec spec_;
 
 
 	/**
@@ -101,21 +94,13 @@ public class ProcessRunner
 	public static ProcessRunner of(List<String> command)
 	{
 		Check.elems(command, "command").notEmpty().noneNull();
-		return new ProcessRunner(List.copyOf(command), null, Collections.emptyMap(), null, null, false, false, Long.MAX_VALUE);
+		return new ProcessRunner(new Spec(List.copyOf(command)));
 	}
 
 
-	private ProcessRunner(List<String> command, File dir, Map<String,String> env, Duration timeout,
-		byte[] input, boolean mergeStderr, boolean inheritOutput, long maxOutput)
+	private ProcessRunner(Spec spec)
 	{
-		command_ 		= command;
-		dir_			= dir;
-		env_			= env;
-		timeout_		= timeout;
-		input_			= input;
-		mergeStderr_	= mergeStderr;
-		inheritOutput_	= inheritOutput;
-		maxOutput_		= maxOutput;
+		spec_ = spec;
 	}
 
 
@@ -129,7 +114,7 @@ public class ProcessRunner
 	public ProcessRunner dir(File dir)
 	{
 		Check.file(dir, "dir").isDir();
-		return new ProcessRunner(command_, dir, env_, timeout_, input_, mergeStderr_, inheritOutput_, maxOutput_);
+		return with(s -> s.dir = dir);
 	}
 
 
@@ -171,9 +156,9 @@ public class ProcessRunner
 	public ProcessRunner env(String name, String value)
 	{
 		Check.notNull(name, "name");
-		Map<String,String> env = env_ != null ? new LinkedHashMap<>(env_) : new LinkedHashMap<>();
+		Map<String,String> env = new LinkedHashMap<>(spec_.env);
 		env.put(name, value);
-		return new ProcessRunner(command_, dir_, Collections.unmodifiableMap(env), timeout_, input_, mergeStderr_, inheritOutput_, maxOutput_);
+		return with(s -> s.env = env);
 	}
 
 
@@ -190,7 +175,7 @@ public class ProcessRunner
 	{
 		Check.notNull(timeout, "timeout");
 		Check.isFalse(timeout.isNegative() || timeout.isZero(), "timeout <= 0");
-		return new ProcessRunner(command_, dir_, env_, timeout, input_, mergeStderr_, inheritOutput_, maxOutput_);
+		return with(s -> s.timeout = timeout);
 	}
 
 
@@ -204,7 +189,7 @@ public class ProcessRunner
 	public ProcessRunner input(byte[] input)
 	{
 		Check.notNull(input, "input");
-		return new ProcessRunner(command_, dir_, env_, timeout_, input.clone(), mergeStderr_, inheritOutput_, maxOutput_);
+		return with(s -> s.input = input.clone());
 	}
 
 
@@ -232,7 +217,7 @@ public class ProcessRunner
 	@CheckReturnValue
 	public ProcessRunner mergeStderr()
 	{
-		return new ProcessRunner(command_, dir_, env_, timeout_, input_, true, inheritOutput_, maxOutput_);
+		return with(s -> s.mergeStderr = true);
 	}
 
 
@@ -247,7 +232,7 @@ public class ProcessRunner
 	@CheckReturnValue
 	public ProcessRunner inheritOutput()
 	{
-		return new ProcessRunner(command_, dir_, env_, timeout_, input_, mergeStderr_, true, maxOutput_);
+		return with(s -> s.inheritOutput = true);
 	}
 
 
@@ -262,7 +247,15 @@ public class ProcessRunner
 	public ProcessRunner maxOutput(long bytes)
 	{
 		Check.value(bytes, "bytes").greater(0L);
-		return new ProcessRunner(command_, dir_, env_, timeout_, input_, mergeStderr_, inheritOutput_, bytes);
+		return with(s -> s.maxOutput = bytes);
+	}
+
+
+	private ProcessRunner with(Consumer<Spec> change)
+	{
+		Spec spec = spec_.copy();
+		change.accept(spec);
+		return new ProcessRunner(spec);
 	}
 
 
@@ -278,14 +271,14 @@ public class ProcessRunner
 	 */
 	public Result run() throws IOException
 	{
-		Deadline deadline = timeout_ != null ? Deadline.after(timeout_) : Deadline.NONE;
+		Deadline deadline = spec_.timeout != null ? Deadline.after(spec_.timeout) : Deadline.NONE;
 		Process process = start();
 		Runnable destroy = () -> destroyTree(process);
 		boolean ok = false;
 		try
 		{
-			Drain out = inheritOutput_ ? null : new Drain(process.getInputStream(), "stdout of " + program(), maxOutput_, destroy);
-			Drain err = inheritOutput_ || mergeStderr_ ? null : new Drain(process.getErrorStream(), "stderr of " + program(), maxOutput_, destroy);
+			Drain out = spec_.inheritOutput ? null : new Drain(process.getInputStream(), "stdout of " + program(), spec_.maxOutput, destroy);
+			Drain err = spec_.inheritOutput || spec_.mergeStderr ? null : new Drain(process.getErrorStream(), "stderr of " + program(), spec_.maxOutput, destroy);
 			feedInput(process);
 
 			if (!waitFor(process, deadline) || !Drain.join(out, deadline) || !Drain.join(err, deadline))
@@ -295,7 +288,7 @@ public class ProcessRunner
 				Deadline grace = Deadline.after(GRACE);
 				Drain.join(out, grace);
 				Drain.join(err, grace);
-				throw new TimeoutException(program() + " timed out after " + timeout_, Drain.snapshot(out), Drain.snapshot(err));
+				throw new TimeoutException(program() + " timed out after " + spec_.timeout, Drain.snapshot(out), Drain.snapshot(err));
 			}
 
 			Result result = new Result(program(), process.exitValue(), Drain.result(out), Drain.result(err));
@@ -317,24 +310,24 @@ public class ProcessRunner
 
 	private Process start() throws IOException
 	{
-		ProcessBuilder pb = new ProcessBuilder(command_);
-		if (dir_ != null)
-			pb.directory(dir_);
-		if (!env_.isEmpty())
+		ProcessBuilder pb = new ProcessBuilder(spec_.command);
+		if (spec_.dir != null)
+			pb.directory(spec_.dir);
+		if (!spec_.env.isEmpty())
 		{
 			Map<String,String> env = pb.environment();
-			env_.forEach((name, value) -> {
+			spec_.env.forEach((name, value) -> {
 				if (value == null)
 					env.remove(name);
 				else
 					env.put(name, value);
 			});
 		}
-		pb.redirectErrorStream(mergeStderr_);
-		if (inheritOutput_)
+		pb.redirectErrorStream(spec_.mergeStderr);
+		if (spec_.inheritOutput)
 		{
 			pb.redirectOutput(Redirect.INHERIT);
-			if (!mergeStderr_)
+			if (!spec_.mergeStderr)
 				pb.redirectError(Redirect.INHERIT);
 		}
 		return pb.start();
@@ -344,7 +337,7 @@ public class ProcessRunner
 	private void feedInput(Process process) throws IOException
 	{
 		OutputStream stdin = process.getOutputStream();
-		if (input_ == null || input_.length == 0)
+		if (spec_.input == null || spec_.input.length == 0)
 			stdin.close();
 		else
 		{
@@ -352,7 +345,7 @@ public class ProcessRunner
 			startDaemon("stdin", () -> {
 				try (stdin)
 				{
-					stdin.write(input_);
+					stdin.write(spec_.input);
 				}
 				catch (IOException e)
 				{
@@ -385,7 +378,7 @@ public class ProcessRunner
 
 	private String program()
 	{
-		String p = command_.get(0);
+		String p = spec_.command.get(0);
 		int slash = Math.max(p.lastIndexOf('/'), p.lastIndexOf('\\'));
 		return p.substring(slash + 1);
 	}
@@ -403,7 +396,45 @@ public class ProcessRunner
 	@Override
 	public String toString()
 	{
-		return "ProcessRunner[" + program() + ", " + (command_.size() - 1) + " args]";
+		return "ProcessRunner[" + program() + ", " + (spec_.command.size() - 1) + " args]";
+	}
+
+
+	/**
+	 * The settings of a runner. A Spec is changed only in with(), before it is passed
+	 * to the constructor. After that it is never changed, and the final field spec_
+	 * makes it safely visible to other threads.
+	 */
+	private static final class Spec implements Cloneable
+	{
+		final List<String> command;
+		File dir;
+		Map<String,String> env = Map.of();
+		Duration timeout;
+		byte[] input;
+		boolean mergeStderr;
+		boolean inheritOutput;
+		long maxOutput = Long.MAX_VALUE;
+
+
+		Spec(List<String> command)
+		{
+			this.command = command;
+		}
+
+
+		Spec copy()
+		{
+			try
+			{
+				// shallow: env and input are shared, but they are never changed
+				return (Spec)clone();
+			}
+			catch (CloneNotSupportedException e)
+			{
+				throw new AssertionError(e);
+			}
+		}
 	}
 
 

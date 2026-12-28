@@ -38,7 +38,10 @@ public class ProcessRunnerChild
 			case "expect":
 				// exit with 0 only if stdin contains exactly args[1]
 				String in = new String(System.in.readAllBytes(), StandardCharsets.UTF_8);
-				System.exit(in.equals(args[1]) ? 0 : 1);
+				boolean ok = in.equals(args[1]);
+				System.out.print(ok ? "ok" : "mismatch");
+				System.out.flush();
+				System.exit(ok ? 0 : 1);
 				break;
 			case "printsleep":
 				System.out.print("started");
@@ -59,11 +62,11 @@ public class ProcessRunnerChild
 			case "sleep":
 				Thread.sleep(Long.parseLong(args[1]));
 				break;
-			case "env":
-				System.out.print(System.getenv(args[1]));
-				break;
-			case "pwd":
-				System.out.print(new File("").getAbsolutePath());
+			case "info":
+				// the working directory, then the environment variables named by the other args, one per line
+				System.out.println(new File("").getAbsolutePath());
+				for (int i = 1; i < args.length; i++)
+					System.out.println(System.getenv(args[i]));
 				break;
 			case "spawn":
 				// start a grandchild which inherits stdout and sleeps, print its pid, then end

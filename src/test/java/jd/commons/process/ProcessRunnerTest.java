@@ -28,8 +28,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import jd.commons.io.FilePath;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 
 
+// the tests mostly wait for child processes: run them concurrently
+@Execution(ExecutionMode.CONCURRENT)
 public class ProcessRunnerTest
 {
 	private static ProcessRunner child(String... args)
@@ -65,7 +69,8 @@ public class ProcessRunnerTest
 	@Test
 	public void testOutputAndExitCode() throws Exception
 	{
-		ProcessRunner.Result r = child("hello", "3").run();
+		// a huge timeout must not overflow
+		ProcessRunner.Result r = child("hello", "3").timeout(Duration.ofSeconds(Long.MAX_VALUE)).run();
 		expectEqual(3, r.exitCode());
 		expectEqual("out", r.stdout().asUtf8().read().all());
 		expectEqual("err", r.stderr().asUtf8().read().all());
@@ -88,24 +93,13 @@ public class ProcessRunnerTest
 
 
 	@Test
-	public void testMergeStderr() throws Exception
-	{
-		ProcessRunner.Result r = child("hello", "0").mergeStderr().run().checkExit();
-		String out = r.stdout().asUtf8().read().all();
-		expectTrue(out.equals("outerr") || out.equals("errout"));
-		expectEqual(0, r.stderr().read().all().length);
-	}
-
-
-	@Test
 	public void testInput() throws Exception
 	{
 		byte[] input = new byte[300_000];
 		for (int i = 0; i < input.length; i++)
 			input[i] = (byte)i;
 		expectThat(child("echo").input(input).run().checkExit().stdout().read().all()).equal(input);
-		// without input stdin is closed: the child reads EOF instead of waiting
-		expectEqual(0, child("echo").run().checkExit().stdout().read().all().length);
+		// without input stdin is closed: see testInheritOutput
 	}
 
 
@@ -121,46 +115,41 @@ public class ProcessRunnerTest
 	@Test
 	public void testEnvAndDir() throws Exception
 	{
-		expectEqual("v", child("env", "JD_TEST").env("JD_TEST", "v").run().stdout().asUtf8().read().all());
-		expectEqual("null", child("env", "JD_TEST").env("JD_TEST", "v").env("JD_TEST", null).run().stdout().asUtf8().read().all());
-
 		FilePath dir = FilePath.tempDir();
-		expectEqual(dir.toRealPath().toString(), FilePath.of(child("pwd").dir(dir).run().stdout().asUtf8().read().all()).toRealPath().toString());
+		List<String> info = child("info", "JD_TEST", "JD_TEST_REMOVED")
+			.env("JD_TEST", "v")
+			.env("JD_TEST_REMOVED", "v")
+			.env("JD_TEST_REMOVED", null)
+			.dir(dir)
+			.run().checkExit().stdout().asUtf8().read().lines().toList();
+		expectEqual(dir.toRealPath().toString(), FilePath.of(info.get(0)).toRealPath().toString());
+		expectEqual("v", info.get(1));
+		expectEqual("null", info.get(2));
 	}
 
 
 	@Test
 	public void testTimeout() throws Exception
 	{
-		// the timeout first whether or not the child JVM has started yet, so a short timeout is safe here
-		long start = System.nanoTime();
-		ProcessRunner.TimeoutException e = expectTimeout(child("sleep", "30000").timeout(Duration.ofMillis(200)));
-		expectEqual("java timed out after PT0.2S", e.getMessage());
-		expectFalse(Thread.currentThread().isInterrupted());
-		expectTrue(secondsSince(start) < 15);
-	}
-
-
-	@Test
-	public void testTimeoutKeepsOutput() throws Exception
-	{
-		for (long millis = 500; ; millis *=4)
+		// the child prints "started" and sleeps. The output written before the timeout is kept,
+		// but the child JVM must start first: retry with a longer timeout if the machine was slower
+		for (long millis = 200; ; millis *= 4)
 		{
-			ProcessRunner.TimeoutException e = expectTimeout(child("printsleep", "30000").timeout(Duration.ofMillis(millis)));
+			Duration timeout = Duration.ofMillis(millis);
+			long start = System.nanoTime();
+			ProcessRunner.TimeoutException e = expectTimeout(child("printsleep", "30000").timeout(timeout));
+			expectEqual("java timed out after " + timeout, e.getMessage());
+			expectFalse(Thread.currentThread().isInterrupted());
+			expectTrue(secondsSince(start) < 15 + millis / 1000);
+
 			String out = e.getStdout().asUtf8().read().all();
 			if (!out.isEmpty() || millis > 10_000)
 			{
 				expectEqual("started", out);
+				expectEqual(0, e.getStderr().read().all().length);
 				return;
 			}
 		}
-	}
-
-
-	@Test
-	public void testHugeTimeout() throws Exception
-	{
-		expectEqual(0, child("hello", "0").timeout(Duration.ofSeconds(Long.MAX_VALUE)).run().exitCode());
 	}
 
 
@@ -230,19 +219,26 @@ public class ProcessRunnerTest
 	@Test
 	public void testInheritOutput() throws Exception
 	{
+		// the child prints "ok" to the stdout of this process, not into the result.
 		// stdin is still fed or closed: the child exits with 0 only if it reads "abc"
-		expectEqual(0, child("expect", "abc").inheritOutput().input("abc".getBytes(UTF_8)).run().exitCode());
-		expectEqual(1, child("expect", "abc").inheritOutput().run().exitCode());
-
-		ProcessRunner.Result r = child("pwd").inheritOutput().run().checkExit();
+		ProcessRunner.Result r = child("expect", "abc").inheritOutput().input("abc".getBytes(UTF_8)).run();
+		expectEqual(0, r.exitCode());
 		expectEqual(0, r.stdout().read().all().length);
+
+		// without input stdin is closed: the child reads EOF instead of waiting
+		expectEqual(1, child("expect", "abc").inheritOutput().run().exitCode());
 	}
 
 
 	@Test
-	public void testMaxOutput() throws Exception
+	public void testMergeStderrAndMaxOutput() throws Exception
 	{
-		expectEqual("outerr".length(), child("hello", "0").mergeStderr().maxOutput(6).run().stdout().read().all().length);
+		// merged output exactly at the limit
+		ProcessRunner.Result r = child("hello", "0").mergeStderr().maxOutput(6).run().checkExit();
+		String out = r.stdout().asUtf8().read().all();
+		expectTrue(out.equals("outerr") || out.equals("errout"));
+		expectEqual(0, r.stderr().read().all().length);
+
 		expectError(() -> child("hello", "0").mergeStderr().maxOutput(5).run())
 			.isA(IOException.class)
 			.message("stdout of java exceeds the limit of 5 bytes");
