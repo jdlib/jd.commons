@@ -60,7 +60,7 @@
  *
  * File file = ...
  * PropsConfig config = new PropsConfig();
- * config.read().from(file);
+ * config.read().asLatin1().from(file);  // reading bytes needs a charset
  *
  * int itemCount = config.get("itemCount").asInt();
  * config.set("price").to(4.5);
