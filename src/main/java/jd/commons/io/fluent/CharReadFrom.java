@@ -14,6 +14,7 @@ package jd.commons.io.fluent;
 
 
 import java.io.Reader;
+import java.nio.charset.Charset;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import com.google.errorprone.annotations.CheckReturnValue;
@@ -24,10 +25,11 @@ import jd.commons.function.XFunction;
 /**
  * CharReadFrom allows you to specify a {@link CharSource} for char input
  * which is then used to read the content and return a result.
+ * To read byte input, first specify a charset
  * @param<R> the type of the computed result
  * @param<E> the exception thrown by CharReadFrom methods
  */
-public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
+public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>, AsCharset<ByteReadFrom<R,E>>
 {
 	/**
 	 * The handler.
@@ -42,6 +44,20 @@ public class CharReadFrom<R,E extends Exception> implements CharFrom<R,E>
 	public CharReadFrom(IOHandler<CharSource,Reader,R,E> handler)
 	{
 		handler_ = Check.notNull(handler, "handler");
+	}
+
+
+	/**
+	 * Instructs the CharReadFrom to decode byte input using the given charset.
+	 * @param charset a Charset, not null
+	 * @return a new ByteReadFrom builder to specify where to read the byte content from.
+	 */
+	@CheckReturnValue
+	@Override
+	public ByteReadFrom<R,E> as(Charset charset)
+	{
+		Check.notNull(charset, "charset");
+		return new ByteReadFrom<>(new DecodeHandler<>(handler_, charset));
 	}
 
 

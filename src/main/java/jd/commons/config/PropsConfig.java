@@ -15,9 +15,9 @@ package jd.commons.config;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
@@ -29,6 +29,8 @@ import jd.commons.io.fluent.ByteReadFrom;
 import jd.commons.io.fluent.ByteSource;
 import jd.commons.io.fluent.ByteTarget;
 import jd.commons.io.fluent.ByteWriteTo;
+import jd.commons.io.fluent.CharReadFrom;
+import jd.commons.io.fluent.CharSource;
 import jd.commons.io.fluent.IOHandler;
 import jd.commons.io.lib.OpenInputStream;
 import jd.commons.io.lib.OpenOutputStream;
@@ -106,59 +108,66 @@ public class PropsConfig extends Config
 	@CheckReturnValue
 	public PropsRead read()
 	{
-		return new PropsRead(new PropReadHandler());
+		return new PropsRead();
 	}
 
 
 	/**
 	 * PropsRead allows you to define the source where to read the properties from.
+	 * Char sources such as a Reader or a String are read directly.
+	 * Byte source such as a file need a charset first, for example
+	 * {@code read().asUtf8().from(path)}, or {@link #xml()} for an XML source
 	 */
-	public static class PropsRead extends ByteReadFrom<PropsConfig,IOException> implements AsCharset<PropsRead>
+	public class PropsRead extends CharReadFrom<PropsConfig,IOException>
 	{
-		private PropsRead(PropReadHandler handler)
+		private PropsRead()
 		{
-			super(handler);
-		}
-
-		private PropReadHandler propReadHandler()
-		{
-			return (PropReadHandler)handler_;
-		}
-
-		/**
-		 * Instructs the builder to read an XML source.
-		 * @return this
-		 */
-		public PropsRead xml()
-		{
-			propReadHandler().xml_ = true;
-			return this;
+			super(new LoadHandler());
 		}
 
 
 		/**
-		 * Specifies the charset that is used to load the properties.
-		 * By default this equals ISO-8859-1.
-		 * @param charset a Charset, not null
+		 * Instructs the builder to read the properties from a XML.
+		 * XML properties can only be read from byte sources.
+		 * @return a new
+		 * @see Properties#loadFromXML(InputStream)
 		 */
-		@Override
-		public PropsRead as(Charset charset)
+		public ByteReadFrom<PropsConfig,IOException> xml()
 		{
-			propReadHandler().charset_ = Check.notNull(charset, "charset");
-			return this;
+			return new ByteReadFrom<>(new LoadXmlHandler());
 		}
 	}
 
 
-	private class PropReadHandler extends IOHandler<ByteSource,InputStream,PropsConfig,IOException>
+	private class LoadHandler extends IOHandler<CharSource,Reader,PropsConfig,IOException>
 	{
-		private boolean xml_;
-		private Charset charset_;
+		@Override
+		public PropsConfig runSupplier(CharSource source) throws IOException
+		{
+			try (Reader reader = source.getReader())
+			{
+				return runDirect(reader);
+			}
+		}
 
+		@Override
+		public PropsConfig runDirect(Reader reader) throws IOException
+		{
+			props_.load(reader);
+			return PropsConfig.this;
+		}
+	}
+
+
+	/**
+	 * Loads XML Properties from a ByteSource using {@link Properties#loadFromXML(InputStream)}.
+	 * Properties does not have a Reader based load mechanism of XML properties.
+	 */
+	private class LoadXmlHandler extends IOHandler<ByteSource,InputStream,PropsConfig,IOException>
+	{
 		@Override
 		public PropsConfig runSupplier(ByteSource source) throws IOException
 		{
-			checkValid();
 			try (InputStream in = source.getInputStream())
 			{
 				return runDirect(in);
@@ -168,26 +177,8 @@ public class PropsConfig extends Config
 		@Override
 		public PropsConfig runDirect(InputStream in) throws IOException
 		{
-			checkValid();
-			if (xml_)
-				props_.loadFromXML(OpenInputStream.wrap(in)); // loadFromXML closes the stream
-			else if (charset_ == null)
-				props_.load(in);
-			else
-			{
-				try (InputStreamReader reader = new InputStreamReader(OpenInputStream.wrap(in), charset_))
-				{
-					props_.load(reader);
-				}
-			}
+			props_.loadFromXML(OpenInputStream.wrap(in)); // loadFromXML closes the stream
 			return PropsConfig.this;
-		}
-
-
-		private void checkValid()
-		{
-			if (xml_ && charset_ != null)
-				throw new IllegalStateException("can't combine xml loading with a charset");
 		}
 	}
 

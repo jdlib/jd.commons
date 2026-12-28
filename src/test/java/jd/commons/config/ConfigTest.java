@@ -16,6 +16,8 @@ package jd.commons.config;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.FluentIO.*;
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -262,17 +264,51 @@ public class ConfigTest
 		byte[] propsLat1Bytes = pc.write().comment("hello").asLatin1().toByteArray();
 		expectThat(propsBytes).equal(propsLat1Bytes);
 
-
-		PropsConfig pcread1a = PropsConfig.readProps().from(propsBytes);
-		PropsConfig pcread1b = PropsConfig.readProps().from(Bytes.from(propsBytes));
+		PropsConfig pcread1a = PropsConfig.readProps().asLatin1().from(propsBytes);
+		PropsConfig pcread1b = PropsConfig.readProps().asLatin1().from(Bytes.from(propsBytes));
 		PropsConfig pcread1c = PropsConfig.readProps().asAscii().from(Bytes.from(propsBytes));
+		PropsConfig pcread1d = PropsConfig.readProps().fromString(new String(propsBytes, StandardCharsets.ISO_8859_1));
 		PropsConfig pcread2  = PropsConfig.readProps().xml().from(xmlBytes);
-		expectError(() -> PropsConfig.readProps().xml().asUtf8().from(xmlBytes)).message("can't combine xml loading with a charset");
 
 		expectEqual(pc.getProperties(), pcread1a.getProperties());
 		expectEqual(pc.getProperties(), pcread1b.getProperties());
 		expectEqual(pc.getProperties(), pcread1c.getProperties());
+		expectEqual(pc.getProperties(), pcread1d.getProperties());
 		expectEqual(pc.getProperties(), pcread2.getProperties());
+	}
+
+
+	@Test
+	public void testPropsConfigReadCharset() throws Exception
+	{
+		String line = "name=J\u000frgen\n";
+		byte[] utf8 = line.getBytes(StandardCharsets.UTF_8);
+		byte[] latin1 = line.getBytes(StandardCharsets.ISO_8859_1);
+
+		// chars need no charset
+		expectPropsName(PropsConfig.readProps().fromString(line));
+		expectPropsName(PropsConfig.readProps().from(new StringReader(line)));
+
+		// byte sources require the caller to specify a charset
+		expectPropsName(PropsConfig.readProps().asUtf8().from(utf8));
+		expectPropsName(PropsConfig.readProps().asLatin1().from(latin1));
+
+		// charset and error mode can be given in either or
+		expectPropsName(PropsConfig.readProps().asUtf8().unchecked().from(utf8));
+		expectPropsName(PropsConfig.readProps().unchecked().asUtf8().from(utf8));
+
+		// read() fills an existing config
+		PropsConfig pc = new PropsConfig();
+		pc.setValue("alpha", "1");
+		expectSame(pc, pc.read().asUtf8().from(utf8));
+		expectPropsName(pc);
+		expectEqual("1", pc.getValue("alpha"));
+	}
+
+
+	private void expectPropsName(PropsConfig config)
+	{
+		expectEqual("J\u000frgen", config.get("name").value());
 	}
 
 
