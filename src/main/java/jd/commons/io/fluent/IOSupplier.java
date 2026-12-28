@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.IOException;
 import jd.commons.check.Check;
-import jd.commons.util.function.XSupplier;
+import jd.commons.function.XSupplier;
 
 
 class IOSupplier<T> implements XSupplier<T,IOException>

@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.IOException;
 import java.io.Writer;
-import jd.commons.util.function.XSupplier;
+import jd.commons.function.XSupplier;
 
 
 class GenericCharTarget<W extends Writer> extends IOSupplier<W> implements CharTarget

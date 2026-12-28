@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.Closeable;
 import jd.commons.check.Check;
-import jd.commons.util.function.UncheckedException;
+import jd.commons.function.UncheckedException;
 
 
 /**

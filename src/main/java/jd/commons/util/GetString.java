@@ -20,7 +20,7 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.regex.Pattern;
 import jd.commons.check.Check;
-import jd.commons.util.function.XFunction;
+import jd.commons.function.XFunction;
 
 
 /**

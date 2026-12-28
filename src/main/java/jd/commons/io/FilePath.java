@@ -59,6 +59,9 @@ import java.util.stream.StreamSupport;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
 import jd.commons.check.PathLike;
+import jd.commons.function.UncheckedException;
+import jd.commons.function.XConsumer;
+import jd.commons.function.XFunction;
 import jd.commons.io.fluent.AsCharset;
 import jd.commons.io.fluent.ByteReadData;
 import jd.commons.io.fluent.ByteSource;
@@ -68,9 +71,6 @@ import jd.commons.io.fluent.CharReadData;
 import jd.commons.io.fluent.CharWriteData;
 import jd.commons.io.fluent.ErrorFunction;
 import jd.commons.io.fluent.FluentIO;
-import jd.commons.util.function.UncheckedException;
-import jd.commons.util.function.XConsumer;
-import jd.commons.util.function.XFunction;
 
 
 /**

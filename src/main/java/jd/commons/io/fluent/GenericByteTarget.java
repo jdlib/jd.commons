@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import jd.commons.util.function.XSupplier;
+import jd.commons.function.XSupplier;
 
 
 class GenericByteTarget<I extends OutputStream> extends IOSupplier<I> implements ByteTarget

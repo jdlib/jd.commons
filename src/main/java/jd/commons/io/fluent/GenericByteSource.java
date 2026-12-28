@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.IOException;
 import java.io.InputStream;
-import jd.commons.util.function.XSupplier;
+import jd.commons.function.XSupplier;
 
 
 class GenericByteSource<I extends InputStream> extends IOSupplier<I> implements ByteSource

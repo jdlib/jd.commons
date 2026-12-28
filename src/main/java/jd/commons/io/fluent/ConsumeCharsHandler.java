@@ -16,7 +16,7 @@ package jd.commons.io.fluent;
 import java.io.IOException;
 import java.io.Writer;
 import jd.commons.check.Check;
-import jd.commons.util.function.XConsumer;
+import jd.commons.function.XConsumer;
 
 
 class ConsumeCharsHandler extends IOHandler<CharTarget,Writer,Void,IOException>

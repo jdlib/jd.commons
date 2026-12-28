@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.io.Writer;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.util.function.XConsumer;
+import jd.commons.function.XConsumer;
 
 
 /**

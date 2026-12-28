@@ -22,7 +22,7 @@ import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import jd.commons.check.Check;
 import jd.commons.check.PathLike;
-import jd.commons.util.function.XSupplier;
+import jd.commons.function.XSupplier;
 
 
 /**

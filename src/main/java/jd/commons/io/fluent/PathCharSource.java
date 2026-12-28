@@ -20,7 +20,7 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
-import jd.commons.util.function.UncheckedException;
+import jd.commons.function.UncheckedException;
 
 
 class PathCharSource implements CharSource, PathSupplier

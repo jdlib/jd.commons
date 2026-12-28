@@ -15,7 +15,7 @@ package jd.commons.io.fluent;
 
 import java.io.IOException;
 import java.io.Reader;
-import jd.commons.util.function.XSupplier;
+import jd.commons.function.XSupplier;
 
 
 class GenericCharSource<R extends Reader> extends IOSupplier<R> implements CharSource

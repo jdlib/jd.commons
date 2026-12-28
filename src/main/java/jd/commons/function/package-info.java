@@ -11,14 +11,14 @@
  * Copyright the original author or authors.
  */
 /**
- * Package jd.commons.util.function contains counterparts to functional
+ * This package contains counterparts to functional
  * interfaces known from {@code java.util.function}
  * which are allowed to throw checked exceptions. All of these checked counterparts
  * have an additional parameter type to specify the type of thrown Exceptions:
  * <pre><code>
  * import java.io.*;
  * import java.sql.*;
- * import jd.commons.util.function.*;
+ * import jd.commons.function.*;
  *
  * XFunction&lt;File,InputStream,IOException&gt; fopen = FileInputStream::new;
  * XPredicate&lt;ResultSet,SQLException&gt;hasNext = ResultSet::next;
@@ -38,5 +38,5 @@
  * Function&lt;File,InputStream&gt; fopenUnchecked = XFunction.unchecked(fopenChecked);
  * </code></pre>
  */
-package jd.commons.util.function;
+package jd.commons.function;
 

@@ -10,7 +10,7 @@
  *
  * Copyright the original author or authors.
  */
-package jd.commons.util.function;
+package jd.commons.function;
 
 
 import static deepdive.ExpectStatic.*;

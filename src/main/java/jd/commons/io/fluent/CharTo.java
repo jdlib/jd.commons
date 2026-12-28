@@ -15,8 +15,8 @@ package jd.commons.io.fluent;
 
 import java.io.Writer;
 import jd.commons.check.Check;
+import jd.commons.function.XSupplier;
 import jd.commons.io.lib.AppendableWriter;
-import jd.commons.util.function.XSupplier;
 
 
 /**

@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.function.Function;
 import jd.commons.check.Check;
-import jd.commons.util.function.XSupplier;
+import jd.commons.function.XSupplier;
 
 
 interface IOHelper

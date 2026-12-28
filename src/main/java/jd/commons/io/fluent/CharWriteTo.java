@@ -19,8 +19,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
+import jd.commons.function.XFunction;
 import jd.commons.io.lib.FastStringWriter;
-import jd.commons.util.function.XFunction;
 
 
 /**

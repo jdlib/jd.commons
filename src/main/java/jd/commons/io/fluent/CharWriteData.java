@@ -18,9 +18,9 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.util.function.UncheckedException;
-import jd.commons.util.function.XConsumer;
-import jd.commons.util.function.XFunction;
+import jd.commons.function.UncheckedException;
+import jd.commons.function.XConsumer;
+import jd.commons.function.XFunction;
 
 
 /**

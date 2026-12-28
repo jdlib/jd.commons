@@ -18,7 +18,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.util.function.Function;
 import jd.commons.check.Check;
-import jd.commons.util.function.XFunction;
+import jd.commons.function.XFunction;
 
 
 /**
