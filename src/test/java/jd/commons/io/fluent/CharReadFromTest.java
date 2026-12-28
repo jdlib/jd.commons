@@ -20,6 +20,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 
@@ -62,5 +63,33 @@ public class CharReadFromTest
 		expectError(() -> FROM.unchecked().from(throwingSource))
 			.isA(UncheckedIOException.class)
 			.cause(ioe);
+	}
+
+
+	@Test
+	public void testAs() throws Exception
+	{
+		CharReadFrom<String,IOException> readAll = new CharReadFrom<>(new IOHandler<>() {
+			@Override
+			public String runSupplier(CharSource source) throws IOException
+			{
+				try (Reader reader = source.getReader())
+				{
+					return runDirect(reader);
+				}
+			}
+
+			@Override
+			public String runDirect(Reader reader) throws IOException
+			{
+				return new BufferedReader(reader).readLine();
+			}
+		});
+
+		String s = "\u00e4\u20ac";
+		byte[] utf8 = s.getBytes(StandardCharsets.UTF_8);
+		expectEqual(s, readAll.asUtf8().from(utf8));
+		expectEqual("\u00c3\u00a4\u00e2\u0082\u00ac", readAll.asLatin1().from(utf8));
+		expectError(() -> readAll.as(null)).isA(IllegalArgumentException.class).message("charset is null");
 	}
 }
