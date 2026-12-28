@@ -60,7 +60,7 @@ public class FilePathTest
 		Chars.fromString("abc").write().asUtf8().to(tempFile);
 
 		tempLink = tempDir.resolve("test.link");
-		tempLink.createLink().to(tempFile);
+		tempLink.createHardLinkTo(tempFile);
 	}
 
 
@@ -515,7 +515,7 @@ public class FilePathTest
 		{
 			try
 			{
-				symlink.createSymbolicLink().to(tempFile);
+				symlink.createSymbolicLinkTo(tempFile);
 				expectEqual(tempFile, symlink.resolveSymbolicLink());
 				expectSame(FilePath.TargetType.REGULAR_FILE, symlink.getTargetType());
 				expectSame(FilePath.EntryType.SYMBOLIC_LINK, symlink.getEntryType());

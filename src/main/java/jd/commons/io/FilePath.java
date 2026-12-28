@@ -912,37 +912,35 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 
 	/**
-	 * @param attrs attributes for the symbolic link
-	 * @return a Target builder to specify the target of the symbolic link
+	 * Creates a hard link to the given target path.
+	 * @param target the target path, not null
+	 * @return this
+	 * @throws IOException if an I/O error occurs
+	 * @see Files#createLink(Path, Path)
 	 */
 	@CheckReturnValue
-	public FileTarget createSymbolicLink(FileAttribute<?>... attrs)
+	public FilePath createHardLinkTo(FilePath target) throws IOException
 	{
-		return new FilePathTarget()
-		{
-			@Override
-			protected void execute(FilePath target) throws IOException
-			{
-				Files.createSymbolicLink(path_, target.path_, attrs);
-			}
-		};
+		Check.notNull(target, "target");
+		Files.createLink(path_, target.path_);
+		return this;
 	}
 
 
 	/**
-	 * @return a FileTarget to specify the link target.
+	 * Creates a symbolic link to the given target path.
+	 * @param target the target path, not null
+	 * @param attrs attributes for the symbolic link
+	 * @return this
+	 * @throws IOException if an I/O error occurs
+	 * @see Files#createSymbolicLink(Path, Path, FileAttribute...)
 	 */
 	@CheckReturnValue
-	public FileTarget createLink()
+	public FilePath createSymbolicLinkTo(FilePath target, FileAttribute<?>... attrs) throws IOException
 	{
-		return new FilePathTarget()
-		{
-			@Override
-			protected void execute(FilePath target) throws IOException
-			{
-				Files.createLink(path_, target.path_);
-			}
-		};
+		Check.notNull(target, "target");
+		Files.createSymbolicLink(path_, target.path_, attrs);
+		return this;
 	}
 
 

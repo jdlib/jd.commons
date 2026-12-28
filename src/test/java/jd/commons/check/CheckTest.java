@@ -51,7 +51,7 @@ public class CheckTest
 		SOME_LINK = new File(DIR, "abc.link");
 		Chars.fromString("abc").write().asUtf8().to(SOME_FILE);
 		INVALID_FILE = new File(DIR, "xyz123");
-		FilePath.of(SOME_LINK).createLink().to(SOME_FILE);
+		FilePath.of(SOME_LINK).createHardLinkTo(FilePath.of(SOME_FILE));
 	}
 
 
@@ -301,7 +301,7 @@ public class CheckTest
 		Path someFile = SOME_FILE.toPath();
 		Path invalidFile = INVALID_FILE.toPath();
 		Check.path(curDir, LinkOption.NOFOLLOW_LINKS).isDir().exists();
-		Check.path(someFile).isFile().exists(true);
+		Check.path(someFile, (LinkOption[])null).isFile().exists(true);
 		failCheck(() -> Check.path(curDir, "arg").exists(false), "arg " + curDir.toAbsolutePath() + " exists");
 		failCheck(() -> Check.path(curDir).isFile(), curDir.toAbsolutePath() + " is not a file");
 		failCheck(() -> Check.path(curDir).isSymbolicLink(), curDir.toAbsolutePath() + " is not a symbolic link");
