@@ -38,6 +38,9 @@ Easy handling of classpath [resources](Resource.md).
 ### Extended functional interfaces 
 [Counterparts](XInterfaces.md) for `java.util.function` which can throw checked exceptions.
 
+### Elastic thread pools
+[Run tasks](Concurrency.md)] in a pool that grows on demand and queues excess work in FIFO or priority order.
+
 ### Utility classes
 ...contained in the proverbial [util package](Utilities.md).
 
