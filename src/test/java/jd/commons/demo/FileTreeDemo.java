@@ -22,9 +22,9 @@ public class FileTreeDemo
 {
 	public static void run(FilePath src, FilePath target) throws IOException
 	{
-		FileTree tree = FileTree.of(src);
+		FileTree txtFiles = FileTree.of(src).filterFiles((f,a) -> f.getName().endsWith(".txt"));
 
-		tree.addFileFilter((file,attr) -> file.getName().endsWith(".txt")).copy().to(target);
-		tree.setExcludeRoot().delete();
+		txtFiles.copy().to(target);
+		txtFiles.excludeRoot().delete();
 	}
 }

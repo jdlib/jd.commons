@@ -65,7 +65,7 @@ public class FileTreeCopyLinksTest
 		FilePath out = root.resolve("out");
 
 		// COPY_ATTRIBUTES must not recreate the followed link: else the copy is written through it into other
-		FileTree.of(root.resolve("src")).setFollowLinks().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
+		FileTree.of(root.resolve("src")).followLinks().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
 
 		TestTree.expectList(out, "src/", "src/dlink/", "src/dlink/x.txt=x");
 		out.resolve("src", "dlink", "x.txt").write().asUtf8().string("changed");
@@ -80,7 +80,7 @@ public class FileTreeCopyLinksTest
 		FilePath out = root.resolve("out");
 
 		// a followed link whose target is missing can't be followed: it is copied as link
-		FileTree.of(root.resolve("src")).setFollowLinks().copy().to(out);
+		FileTree.of(root.resolve("src")).followLinks().copy().to(out);
 
 		TestTree.expectList(out, "src/", "src/broken -> missing");
 	}

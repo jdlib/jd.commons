@@ -30,7 +30,7 @@ public class FileTreeCopyTest
 	{
 		TestTree.create(temp, "src/a.txt=abc", "src/sub/b.txt=1234567890", "out/");
 		FilePath out = temp.resolve("out");
-		FileTree.of(temp.resolve("src")).setExcludeRoot().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
+		FileTree.of(temp.resolve("src")).excludeRoot().copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
 		TestTree.expectList(out, "a.txt=abc", "sub/", "sub/b.txt=1234567890");
 
 		// expect copy(StandardCopyOption.COPY_ATTRIBUTES) to set last modified time of directories
@@ -46,7 +46,7 @@ public class FileTreeCopyTest
 		FilePath out = temp.resolve("out");
 
 		// the filter rejects b: its copy must still be created as parent of c
-		FileTree.of(temp.resolve("src")).addDirFilter((p,a) -> !p.getName().equals("b")).copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
+		FileTree.of(temp.resolve("src")).filterDirs((p,a) -> !p.getName().equals("b")).copy(StandardCopyOption.COPY_ATTRIBUTES).to(out);
 
 		TestTree.expectList(out, "src/", "src/b/", "src/b/c/", "src/b/c/f.txt=f");
 	}
@@ -67,7 +67,7 @@ public class FileTreeCopyTest
 		// src/sub/j leads back to src: a walk which enters j descends endlessly
 		TestTree.create(root, "src/a.txt=a", "src/sub/j => ..");
 		// max depth bounds the walk in case the loop is not detected
-		FileTree tree = FileTree.of(root.resolve("src")).setMaxDepth(10);
+		FileTree tree = FileTree.of(root.resolve("src")).maxDepth(10);
 		expectError(() -> tree.copy().to(root.resolve("out"))).isA(FileSystemLoopException.class);
 	}
 
@@ -114,7 +114,7 @@ public class FileTreeCopyTest
 		TestTree.create(temp, "out/copy/src/xd/", "src/xd/f.txt=f", "src/xd/xj => ../../out/copy/src/xd");
 		FilePath target = temp.resolve("out", "copy");
 		target.resolve("src").deleteRecursively(); // the junction target only had to exist while creating xj
-		FileTree tree = FileTree.of(temp.resolve("src")).addDirFilter((p,a) -> !p.getName().startsWith("x")).setMaxDepth(12);
+		FileTree tree = FileTree.of(temp.resolve("src")).filterDirs((p,a) -> !p.getName().startsWith("x")).maxDepth(12);
 
 		tree.copy(StandardCopyOption.REPLACE_EXISTING).to(target);
 		TestTree.expectList(target, "src/", "src/xd/", "src/xd/f.txt=f");
@@ -137,13 +137,13 @@ public class FileTreeCopyTest
 		expectEqual(target.resolve(cwdName), fileTreeOf("").getRootTargetOrFail(target));
 		expectEqual(target.resolve("dir"), fileTreeOf("dir/sub/..").getRootTargetOrFail(target));
 
-		expectEqual(target, fileTreeOf("dir").setExcludeRoot().getRootTargetOrFail(target));
+		expectEqual(target, fileTreeOf("dir").excludeRoot().getRootTargetOrFail(target));
 
 		FilePath driveRoot = FilePath.workingDir().getRoot();
 		expectError(() -> FileTree.of(driveRoot).getRootTargetOrFail(target))
 			.isA(IllegalStateException.class)
 			.message().contains("has no name");
-		expectEqual(target, FileTree.of(driveRoot).setExcludeRoot().getRootTargetOrFail(target));
+		expectEqual(target, FileTree.of(driveRoot).excludeRoot().getRootTargetOrFail(target));
 	}
 
 
@@ -172,7 +172,7 @@ public class FileTreeCopyTest
 	{
 		FilePath driveRoot = temp.getRoot();
 		// max depth 0 keeps the walk bounded in case the check is missing
-		expectError(() -> FileTree.of(driveRoot).setMaxDepth(0).copy().to(temp))
+		expectError(() -> FileTree.of(driveRoot).maxDepth(0).copy().to(temp))
 			.isA(IllegalStateException.class)
 			.message().contains("has no name");
 	}
@@ -191,7 +191,7 @@ public class FileTreeCopyTest
 	public void testCopyDoesNotDescendIntoItsOwnOutputThroughFollowedSymlink(@FilePathTempDir FilePath root) throws IOException
 	{
 		TestTree.create(root, "src/file.txt=x", "out/", "src/link -> ../out");
-		expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(root.resolve("src")).setFollowLinks(), root.resolve("out"));
+		expectCopyDoesNotDescendIntoItsOwnOutput(FileTree.of(root.resolve("src")).followLinks(), root.resolve("out"));
 	}
 
 
@@ -206,12 +206,12 @@ public class FileTreeCopyTest
 	private void expectCopyDoesNotDescendIntoItsOwnOutput(FileTree tree, FilePath out) throws IOException
 	{
 		// max depth limits the walk if the copy falsely descends into its own output (copy/src/link/copy/src/link).
-		tree.setMaxDepth(8);
+		tree.maxDepth(8);
 		copyAndExpectNoOwnOutput(tree, out);
 
 		// the filter rejects src/link/copy (= the target), but the walk still descends into it:
 		// the output check must also see the directories which the filter rejects
-		copyAndExpectNoOwnOutput(tree.clone().addDirFilter((p,a) -> !p.getName().equals("copy")), out);
+		copyAndExpectNoOwnOutput(tree.filterDirs((p,a) -> !p.getName().equals("copy")), out);
 	}
 
 
@@ -234,7 +234,7 @@ public class FileTreeCopyTest
 		FilePath src = root.resolve("src");
 
 		List<FilePath> filtered = new ArrayList<>();
-		FileTree.of(src).addFilter((p,a) -> filtered.add(p)).copy().to(root.resolve("out"));
+		FileTree.of(src).filter((p,a) -> filtered.add(p)).copy().to(root.resolve("out"));
 
 		expectEqual(List.of(src, src.resolve("file.txt")), filtered);
 	}
@@ -251,8 +251,8 @@ public class FileTreeCopyTest
 		FilePath root_b = temp.resolve("b", "src");
 		FilePath root_c = temp.resolve("c", "p", "q");
 		expectOverwriteExpected(FileTree.of(root_a), temp.resolve("a"));
-		expectOverwriteExpected(FileTree.of(root_b).setExcludeRoot(), temp.resolve("b"));
-		expectOverwriteExpected(FileTree.of(root_c).setExcludeRoot(), temp.resolve("c"));
+		expectOverwriteExpected(FileTree.of(root_b).excludeRoot(), temp.resolve("b"));
+		expectOverwriteExpected(FileTree.of(root_c).excludeRoot(), temp.resolve("c"));
 		TestTree.expectList(root_a, "f.txt=outer", "x/", "x/f.txt=inner");
 		TestTree.expectList(root_b, "f.txt=outer", "src/", "src/f.txt=inner");
 		TestTree.expectList(root_c, "f.txt=outer", "p/", "p/q/", "p/q/f.txt=inner");

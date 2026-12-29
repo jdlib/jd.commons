@@ -20,12 +20,12 @@ FilePath.of(..) wraps Path; Files.* static methods become instance methods (see 
 - getTargetType() (follows links); isDirectory()/isRegularFile()/existss() follo links
 - children()<.glob("*.txt")><.filter(p)>.toList()/size()/delete()     (non-recursive)
 - write().append() appends to an existing or creates a missing file
-- FileTree setters change the tree: use a new FileTree.of(dir) per operation
+- FileTree is immutable: excludeRoot() | followLinks() | maxDepth(n) | filter/filterFiles/filterDirs(p) return a new tree
 - on Windows deleteRecursively() deletes directory junctions without descending
 - deleteRecursively()  |  delete() (fails on non-empty dir)  |  deleteIfExists()
-- FileTree.of(dir).setExcludeRoot().copy(REPLACE_EXISTING).to(dest)   copies CONTENTS of dir into dest
-  (without setExcludeRoot(): creates dest/<dirName>/...)
-- FileTree.of(dir).addFileFilter((f,attrs) -> ...).toList() / apply(s -> ...) / delete()
+- FileTree.of(dir).excludeRoot().copy(REPLACE_EXISTING).to(dest)   copies CONTENTS of dir into dest
+  (without excludeRoot(): creates dest/<dirName>/...)
+- FileTree.of(dir).filterFiles((f,attrs) -> ...).toList() / apply(s -> ...) / delete()
 - Temp: try (FilePath.Closeable t = FilePath.of(Files.createTempDirectory("x")).toCloseable()) {..}  // deletes recursively
 
 ## Resources

@@ -29,10 +29,12 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
@@ -52,23 +54,59 @@ import jd.commons.util.Utils;
  * <p>
  * A FileTree can be restricted to
  * <ul>
- * <li>{@link #setIncludeRoot(boolean) include} or {@link #setExcludeRoot() exclude} the root
- * <li>only consist of the paths which match a {@link FileTree#addFilter(BiPredicate) filter}
- * <li>include traversal {@link #setOptions(FileVisitOption...) FileVisitOption options}, i.e.
- * 		whether to follow symbolic links (by default links are not followed).
- * <li>only include descendants up to a certain {@link #setMaxDepth(int) directory depth}
+ * <li>{@link #includeRoot(boolean) include} or {@link #excludeRoot() exclude} the root
+ * <li>only consist of the paths which match a {@link FileTree#filter(BiPredicate) filter}
+ * <li>{@link #followLinks() follow symbolic links} (by default links are not followed).
+ * <li>only include descendants up to a certain {@link #maxDepth(int) directory depth}
  * </ul>
  * <p>
  * FileTree allows you to visit or stream the FilePaths contained in the tree,
  * or apply bulk operations like delete, copy to the members of the tree.
+ * <p>
+ * A FileTree is immutable: every configuration method returns a new tree, and
+ * one tree can be used for several operations and from several threads.
+ * <pre>{@code
+ * FileTree txtFiles = FileTree.of(dir).filterFiles((f,attrs) -> f.getName().endsWith(".txt"));
+ * txtFiles.copy().to(target);
+ * List<FilePath> list = txtFiles.excludeRoot().toList(); // txtFiles itself includes the root
+ * }</pre>
  */
 public class FileTree implements Cloneable
 {
 	private final FilePath root_;
-	private int maxDepth_ = Integer.MAX_VALUE;
-	private boolean includeRoot_ = true;
-	private BiPredicate<FilePath,BasicFileAttributes> filter_;
-	private Set<FileVisitOption> options_ = Set.of();
+	private final Spec spec_;
+
+
+	/**
+	 * The settings of a tree. A Spec is changed only in with(), before it is passed
+	 * to the constructor. After that it is never changed, and the final field spec_
+	 * makes it safely visible to other threads.
+	 */
+	private static final class Spec implements Cloneable
+	{
+		int maxDepth = Integer.MAX_VALUE;
+		boolean includeRoot = true;
+		boolean followLinks;
+		BiPredicate<FilePath,BasicFileAttributes> filter;
+
+		Spec copy()
+		{
+			try
+			{
+				return (Spec)clone();
+			}
+			catch (CloneNotSupportedException e)
+			{
+				throw new AssertionError(e);
+			}
+		}
+
+		Set<FileVisitOption> visitOptions()
+		{
+			return followLinks ? EnumSet.of(FileVisitOption.FOLLOW_LINKS) : EnumSet.noneOf(FileVisitOption.class);
+		}
+
+	}
 
 
 	/**
@@ -97,7 +135,7 @@ public class FileTree implements Cloneable
 	 */
 	public static FileTree of(FilePath root)
 	{
-		return new FileTree(root);
+		return new FileTree(root, new Spec());
 	}
 
 
@@ -105,9 +143,10 @@ public class FileTree implements Cloneable
 	 * Creates a new FileTree.
 	 * @param root the root, not null
 	 */
-	protected FileTree(FilePath root)
+	private FileTree(FilePath root, Spec spec)
 	{
 		root_ = Check.notNull(root, "root");
+		spec_ = spec;
 	}
 
 
@@ -130,77 +169,50 @@ public class FileTree implements Cloneable
 	 * A value of {@code 0} means that only the starting root is included. By default the value
 	 * is {@link Integer#MAX_VALUE MAX_VALUE} meaning that all levels should be visited.
 	 * @return the max depth
-	 * @see #setMaxDepth(int)
+	 * @see #maxDepth(int)
 	 */
 	public int getMaxDepth()
 	{
-		return maxDepth_;
+		return spec_.maxDepth;
 	}
 
 
 	/**
-	 * Sets the maximum depth of directories to traverse.
+	 * Returns a tree which traverses directories only up to the given depth.
 	 * @param value a depth value, must be &gt;= 0
-	 * @return this
+	 * @return a new tree
 	 * @see #getMaxDepth()
 	 */
-	public FileTree setMaxDepth(int value)
+	@CheckReturnValue
+	public FileTree maxDepth(int value)
 	{
 		Check.value(value, "maxDepth").greaterEq(0);
-		maxDepth_ = value;
-		return this;
+		return with(s -> s.maxDepth = value);
 	}
 
 
 	/**
-	 * Returns the FileVisitOptions of this tree.
-	 * By default they are empty.
-	 * The options control how the tree is traversed:
-	 * If the options do not contain the {@link FileVisitOption#FOLLOW_LINKS FOLLOW_LINKS} option
-	 * then symbolic links are not followed.
-	 * @return the options
-	 * @see #setOptions(FileVisitOption...)
+	 * Returns if this tree follows symbolic links when it is traversed.
+	 * By default links are not followed.
+	 * @return true if links are followed
+	 * @see #followLinks()
 	 */
-	public Set<FileVisitOption> getOptions()
+	public boolean getFollowLinks()
 	{
-		return options_;
+		return spec_.followLinks;
 	}
 
 
 	/**
-	 * Sets the FileVisitOptions of this tree.
-	 * @param options the options, not null
-	 * @return this
-	 * @see #getOptions()
+	 * Returns a tree which follows symbolic links when it is traversed,
+	 * like {@link FileVisitOption#FOLLOW_LINKS}.
+	 * @return a new tree
+	 * @see #getFollowLinks()
 	 */
-	public FileTree setOptions(FileVisitOption... options)
+	@CheckReturnValue
+	public FileTree followLinks()
 	{
-		Set<FileVisitOption> set = Set.of(Check.notNull(options, "options"));
-		return setOptions(set);
-	}
-
-
-	/**
-	 * Sets the FileVisitOptions of this tree.
-	 * @param options the options, not null
-	 * @return this
-	 * @see #getOptions()
-	 */
-	public FileTree setOptions(Set<FileVisitOption> options)
-	{
-		options_ = Check.notNull(options, "options");
-		return this;
-	}
-
-
-	/**
-	 * Sets the options of this FileTree to {@link FileVisitOption#FOLLOW_LINKS}.
-	 * @return this
-	 * @see #setOptions(FileVisitOption...)
-	 */
-	public FileTree setFollowLinks()
-	{
-		return setOptions(FileVisitOption.FOLLOW_LINKS);
+		return with(s -> s.followLinks = true);
 	}
 
 
@@ -209,101 +221,102 @@ public class FileTree implements Cloneable
 	 */
 	public boolean getIncludeRoot()
 	{
-		return includeRoot_;
+		return spec_.includeRoot;
 	}
 
 
 	/**
-	 * Sets that the root is not reported when {@link #accept(FileVisitor) visited} or {@link #apply(XFunction) streamed}.
-	 * @return this
+	 * Returns a tree which does not report the root when {@link #accept(FileVisitor) visited} or {@link #apply(XFunction) streamed}.
+	 * @return a new tree
 	 */
-	public FileTree setExcludeRoot()
+	@CheckReturnValue
+	public FileTree excludeRoot()
 	{
-		return setIncludeRoot(false);
+		return includeRoot(false);
 	}
 
 
 	/**
-	 * Sets that the root is reported when {@link #accept(FileVisitor) visited} or {@link #apply(XFunction) streamed}.
+	 * Returns a tree which reports the root or not when {@link #accept(FileVisitor) visited} or {@link #apply(XFunction) streamed}.
 	 * @param value true if it should be included
-	 * @return this
+	 * @return a new tree
 	 */
-	public FileTree setIncludeRoot(boolean value)
+	@CheckReturnValue
+	public FileTree includeRoot(boolean value)
 	{
-		includeRoot_ = value;
-		return this;
+		return with(s -> s.includeRoot = value);
 	}
 
 
 	/**
-	 * @return the filter set on this FileTree or null if no filter is set.
+	 * @return the filter of this FileTree or null if it has no filter.
 	 */
 	public BiPredicate<FilePath,BasicFileAttributes> getFilter()
 	{
-		return filter_;
+		return spec_.filter;
 	}
 
 
 	/**
-	 * Adds a new filter for regular files to this FileTree.
-	 * The filter is only applied  to regular files, all other paths, especially directories, are not filtered.
+	 * Returns a tree with an additional filter for regular files.
+	 * The filter is only applied to regular files, all other paths, especially directories, are not filtered.
 	 * @param newFilter a filter, not null
-	 * @return this
-	 * @see #addFilter(BiPredicate)
+	 * @return a new tree
+	 * @see #filter(BiPredicate)
 	 * @see #getFilter()
 	 */
-	public FileTree addFileFilter(BiPredicate<FilePath,BasicFileAttributes> newFilter)
+	@CheckReturnValue
+	public FileTree filterFiles(BiPredicate<FilePath,BasicFileAttributes> newFilter)
 	{
 		Check.notNull(newFilter, "filter");
-		return addFilter((fp,attrs) -> !attrs.isRegularFile() || newFilter.test(fp,attrs));
+		return filter((fp,attrs) -> !attrs.isRegularFile() || newFilter.test(fp,attrs));
 	}
 
 
 	/**
-	 * Adds a new filter for directories to this FileTree. The filter is only applied
+	 * Returns a tree with an additional filter for directories. The filter is only applied
 	 * to directories, all other paths are not filtered.
 	 * Note that if a directory does not match the filter, its subtree is still processed
 	 * (i.e. forwarded to a visitor or contained in the result stream).
 	 * To skip a whole subtree you need to use a {@link #accept(FileVisitor) visitor} instead
 	 * and implement {@link FileVisitor#preVisitDirectory(Object, BasicFileAttributes)} accordingly.
 	 * @param newFilter a filter, not null
-	 * @return this
-	 * @see #addFilter(BiPredicate)
+	 * @return a new tree
+	 * @see #filter(BiPredicate)
 	 * @see #getFilter()
 	 */
-	public FileTree addDirFilter(BiPredicate<FilePath,BasicFileAttributes> newFilter)
+	@CheckReturnValue
+	public FileTree filterDirs(BiPredicate<FilePath,BasicFileAttributes> newFilter)
 	{
 		Check.notNull(newFilter, "filter");
-		return addFilter((fp,attrs) -> !attrs.isDirectory() || newFilter.test(fp,attrs));
+		return filter((fp,attrs) -> !attrs.isDirectory() || newFilter.test(fp,attrs));
 	}
 
 
 	/**
-	 * Adds a new filter to the existing filter of this tree.
+	 * Returns a tree with an additional filter: a path is a member of the new tree if
+	 * the existing filter and the new filter accept it.
 	 * Note that if a directory does not match the filter, its subtree is still processed
 	 * (i.e. forwarded to a visitor or contained in the result stream).
 	 * To skip a whole subtree you need to use a {@link #accept(FileVisitor) visitor} instead
 	 * and implement {@link FileVisitor#preVisitDirectory(Object, BasicFileAttributes)} accordingly.
 	 * @param newFilter a filter, not null
-	 * @return this
+	 * @return a new tree
 	 * @see #getFilter()
 	 */
-	public FileTree addFilter(BiPredicate<FilePath,BasicFileAttributes> newFilter)
+	@CheckReturnValue
+	public FileTree filter(BiPredicate<FilePath,BasicFileAttributes> newFilter)
 	{
 		Check.notNull(newFilter, "newFilter");
-		filter_  = filter_ != null ? filter_.and(newFilter) : newFilter;
-		return this;
+		return with(s -> s.filter = s.filter != null ? s.filter.and(newFilter) : newFilter);
 	}
 
 
-	/**
-	 * Clears the filter of this tree.
-	 * @return this
-	 */
-	public FileTree clearFilter()
+	private FileTree with(Consumer<Spec> change)
 	{
-		filter_ = null;
-		return this;
+		Spec spec = spec_.copy();
+		change.accept(spec);
+		return new FileTree(root_, spec);
 	}
 
 
@@ -314,7 +327,7 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Recursively walks this file tree and invokes the visitor for each path encountered.
-	 * Tree traversal is depth-first, using the {@link #getOptions() options},
+	 * Tree traversal is depth-first, using the {@link #getFollowLinks() link handling},
 	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion} and
 	 * {@link #getFilter() filter settings} of this tree to enumerate its members.
 	 * @param visitor a visitor, not null
@@ -336,13 +349,13 @@ public class FileTree implements Cloneable
 	 */
 	private void walk(FileVisitor<FilePath> visitor, UnaryOperator<FileVisitor<FilePath>> outer) throws IOException
 	{
-		if (!includeRoot_)
+		if (!spec_.includeRoot)
 			visitor = new SkipRootProxy(visitor);
-		if (filter_ != null)
+		if (spec_.filter != null)
 			visitor = new FilterProxy(visitor);
 		if (outer != null)
 			visitor = outer.apply(visitor);
-		Files.walkFileTree(root_.toNioPath(), options_, maxDepth_, new VisitorAdapter(visitor));
+		Files.walkFileTree(root_.toNioPath(), spec_.visitOptions(), spec_.maxDepth, new VisitorAdapter(visitor));
 	}
 
 
@@ -366,7 +379,7 @@ public class FileTree implements Cloneable
 	 * inside the tree points into the target: such a directory is skipped.
 	 * <p>
 	 * The copy follows the same links the walk: a symbolic link which is not followed (all links unless
-	 * {@link FileVisitOption#FOLLOW_LINKS} is set, and broken links) is copied as link,
+	 * {@link #followLinks()} is set, and broken links) is copied as link,
 	 * with its target unchanged. On Windows this requires the privilege to create symbolic links.
 	 * A followed link to a directory is copied as directory. A Windows junction is entered like a directory.
 	 * A junction that leads to a directory the walk is inside (a loop) makes the copy fail with {@link FileSystemLoopException},
@@ -445,11 +458,11 @@ public class FileTree implements Cloneable
 	 */
 	FilePath getRootTargetOrFail(FilePath target)
 	{
-		if (!includeRoot_)
+		if (!spec_.includeRoot)
 			return target;
 		String name = root_.toAbsolutePath().normalize().getName();
 		if (name.isEmpty())
-			throw new IllegalStateException("root " + root_ + " has no name, use setExcludeRoot()");
+			throw new IllegalStateException("root " + root_ + " has no name, use excludeRoot()");
 		return target.resolve(name);
 	}
 
@@ -539,7 +552,7 @@ public class FileTree implements Cloneable
 
 		private FilePath targetResolve(FilePath path)
 		{
-			// the walked paths start with root_, so the relative part never contains ".."
+			// the walked paths start with the root, so the relative part never contains ".."
 			return rootTarget_.resolve(root_.relativize(path));
 		}
 	}
@@ -547,16 +560,16 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Recursively walks this file tree and deletes the files included in this tree.
-	 * Delete does not support FileVisitOption.FOLLOW_LINKS, if it is set an IllegalStateException is thrown.
+	 * Delete does not support {@link #followLinks()}: If it is set an IllegalStateException is thrown.
 	 * @return the number of deleted files and directories
 	 * @throws IOException if an I/O error occurs
-	 * @throws IllegalStateException if FOLLOW_LINKS is set.
+	 * @throws IllegalStateException if the tree follows links
 	 * @see Files#walkFileTree(Path, FileVisitor)
 	 */
 	public int delete() throws IOException
 	{
-		if (options_.contains(FileVisitOption.FOLLOW_LINKS))
-			throw new IllegalStateException("delete does not support FileVisitOption.FOLLOW_LINKS");
+		if (spec_.followLinks)
+			throw new IllegalStateException("delete does not support followLinks()");
 
 		if (!root_.existsNoFollowLinks())
 			return 0;
@@ -598,7 +611,7 @@ public class FileTree implements Cloneable
 			if (e != null)
 				throw e;
 
-			if (filter_ == null || dir.children().isEmpty())
+			if (spec_.filter == null || dir.children().isEmpty())
 			{
 				if (dir.deleteIfExists())
 					count_++;
@@ -611,7 +624,7 @@ public class FileTree implements Cloneable
 	/**
 	 * Passes a Stream of the members of this tree, to a function and returns its result.
 	 * The stream is closed when the function returns.
-	 * Tree traversal is depth-first, using the {@link #getOptions() options},
+	 * Tree traversal is depth-first, using the {#getFollowLinks() link handling},
 	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion} and
 	 * {@link #getFilter() filter settings} of this tree to enumerate its members.
 	 * @throws IOException if an I/O error occurs
@@ -626,12 +639,12 @@ public class FileTree implements Cloneable
 		if (!Files.exists(rootPath))
 			return fn.apply(Stream.empty());
 
-		try (Stream<Path> walk = Files.walk(rootPath, maxDepth_, options_.toArray(FileVisitOption[]::new)))
+		try (Stream<Path> walk = Files.walk(rootPath, spec_.maxDepth, spec_.visitOptions().toArray(FileVisitOption[]::new)))
 		{
 			Stream<FilePath> stream = walk.map(FilePath::of);
-			if (!includeRoot_)
+			if (!spec_.includeRoot)
 				stream = stream.filter(fp -> !root_.equals(fp));
-			if (filter_ != null)
+			if (spec_.filter != null)
 				stream = stream.filter(buildStreamFilter());
 			return fn.apply(stream);
 		}
@@ -644,10 +657,9 @@ public class FileTree implements Cloneable
 
 	private Predicate<FilePath> buildStreamFilter()
 	{
-		boolean followLinks = options_.contains(FileVisitOption.FOLLOW_LINKS);
-		return followLinks ?
-			path -> filter_.test(path, readAttributesFollowLinks(path)) :
-			path -> filter_.test(path, readAttributesNoFollowLinks(path));
+		return spec_.followLinks ?
+			path -> spec_.filter.test(path, readAttributesFollowLinks(path)) :
+			path -> spec_.filter.test(path, readAttributesNoFollowLinks(path));
 	}
 
 
@@ -819,7 +831,7 @@ public class FileTree implements Cloneable
 
 		private boolean filter(FilePath fp,  BasicFileAttributes attrs) throws IOException
 		{
-			return filter_.test(fp, attrs);
+			return spec_.filter.test(fp, attrs);
 		}
 
 		@Override
@@ -996,23 +1008,6 @@ public class FileTree implements Cloneable
 		{
 			realDirs_.pop();
 			return inner_.postVisitDirectory(dir, e);
-		}
-	}
-
-
-	/**
-	 * @return a clone of this FileTree.
-	 */
-	@Override
-	public FileTree clone()
-	{
-		try
-		{
-			return (FileTree)super.clone();
-		}
-		catch (CloneNotSupportedException e)
-		{
-			throw new InternalError(e);
 		}
 	}
 

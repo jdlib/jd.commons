@@ -22,7 +22,10 @@ Given a `FileTree` you can
 - apply to descendants up to a certain depth
 - follow symbolic links
 
-Example: given a FileTree, filter the tree to only include files with a ".txt" extension and then delete those:
+`FileTree` is immutable: each restriction returns a new tree, so a restricted tree can be used for several operations.
 
-	srcTree.addFileFilter((file,attr) -> file.getName().endsWith(".txt")).copy().to(targetDir);
-	srcTree.setExcludeRoot().delete();
+Example: Copy the files with ".txt" extension to a target directory, then delete them in the source:
+
+	FileTree txtFiles = srcTree.filterFiles((file,attr) -> file.getName().endsWith(".txt"));
+	txtFiles.copy().to(targetDir);
+	txtFiles.excludeRoot().delete();

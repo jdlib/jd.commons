@@ -547,7 +547,7 @@ public class FilePathTest
 	@Test
 	public void testTreeList() throws Exception
 	{
-		List<FilePath> list = FileTree.of(tempDir).setMaxDepth(15).toList();
+		List<FilePath> list = FileTree.of(tempDir).maxDepth(15).toList();
 		expectThat(list).contains().exactly(tempDir, tempFile, tempLink);
 	}
 }

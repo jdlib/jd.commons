@@ -330,7 +330,7 @@ public class FileTreeProxyTest
 	public void testFilterProxyWalksRejectedDirectory() throws IOException
 	{
 		// the dir filter rejects r/b, but its content is still walked: only r/b itself is hidden from the inner visitor
-		FileTree tree = FileTree.of(p("r")).addDirFilter((f,a) -> !f.getName().equals("b"));
+		FileTree tree = FileTree.of(p("r")).filterDirs((f,a) -> !f.getName().equals("b"));
 		FileTree.FilterProxy proxy = tree.new FilterProxy(rec);
 
 		proxy.preVisitDirectory(p("r"), TestAttrs.dir());
@@ -347,7 +347,7 @@ public class FileTreeProxyTest
 	public void testFilterProxyPassesErrorOfRejectedDirectory() throws IOException
 	{
 		// an error while reading a rejected directory must not get lost
-		FileTree tree = FileTree.of(p("r")).addDirFilter((f,a) -> !f.getName().equals("b"));
+		FileTree tree = FileTree.of(p("r")).filterDirs((f,a) -> !f.getName().equals("b"));
 		FileTree.FilterProxy proxy = tree.new FilterProxy(rec);
 
 		proxy.preVisitDirectory(p("r/b"), TestAttrs.dir());
@@ -361,7 +361,7 @@ public class FileTreeProxyTest
 	public void testFilterProxyFiltersFiles() throws IOException
 	{
 		// the file filter applies to regular files only, directories pass
-		FileTree tree = FileTree.of(p("r")).addFileFilter((f,a) -> f.getName().endsWith(".txt"));
+		FileTree tree = FileTree.of(p("r")).filterFiles((f,a) -> f.getName().endsWith(".txt"));
 		FileTree.FilterProxy proxy = tree.new FilterProxy(rec);
 
 		proxy.preVisitDirectory(p("r"), TestAttrs.dir());
@@ -380,8 +380,8 @@ public class FileTreeProxyTest
 	{
 		// added filters must all accept a path
 		FileTree tree = FileTree.of(p("r"))
-			.addFileFilter((f,a) -> f.getName().endsWith(".txt"))
-			.addFileFilter((f,a) -> f.getName().startsWith("a"));
+			.filterFiles((f,a) -> f.getName().endsWith(".txt"))
+			.filterFiles((f,a) -> f.getName().startsWith("a"));
 		FileTree.FilterProxy proxy = tree.new FilterProxy(rec);
 
 		proxy.visitFile(p("r/a.txt"), TestAttrs.file());
@@ -396,7 +396,7 @@ public class FileTreeProxyTest
 	public void testFilterProxyPassesFailedFiles() throws IOException
 	{
 		// a failed path has no attributes, so the filter can't decide: the error is always passed
-		FileTree tree = FileTree.of(p("r")).addFileFilter((f,a) -> false);
+		FileTree tree = FileTree.of(p("r")).filterFiles((f,a) -> false);
 		FileTree.FilterProxy proxy = tree.new FilterProxy(rec);
 
 		proxy.visitFileFailed(p("r/x.txt"), new AccessDeniedException("r/x.txt"));
