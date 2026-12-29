@@ -51,12 +51,12 @@ Various implementations for backing data structures are provided:
 	
 	File file = ...
 	PropsConfig config = new PropsConfig();
-	config.read().from(file);
+	config.read().asLatin1().from(file); // reading a byte source needs a charset, there is no default
 	
 	int itemCount = config.get("itemCount").asInt();
 	config.set("price").to(4.5);
 	
-	config.write().to(file);
+	config.write().escaped().asLatin1().to(file); // writing to a byte target needs a charset too
 	
 The system properties can easily be accessed using `PropsConfig`:
 	
