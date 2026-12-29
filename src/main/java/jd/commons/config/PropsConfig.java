@@ -13,39 +13,39 @@
 package jd.commons.config;
 
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.io.Reader;
+import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import java.util.stream.Stream;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.io.fluent.AsCharset;
 import jd.commons.io.fluent.ByteReadFrom;
 import jd.commons.io.fluent.ByteSource;
 import jd.commons.io.fluent.ByteTarget;
 import jd.commons.io.fluent.ByteWriteTo;
 import jd.commons.io.fluent.CharReadFrom;
 import jd.commons.io.fluent.CharSource;
+import jd.commons.io.fluent.CharTarget;
+import jd.commons.io.fluent.CharWriteTo;
 import jd.commons.io.fluent.IOHandler;
 import jd.commons.io.lib.OpenInputStream;
-import jd.commons.io.lib.OpenOutputStream;
 
 
 /**
- * A Config implementation based on a {@link Properties} object.
+ * A {@link Config} implementation based on a {@link Properties} object.
  * Properties can have a default properties that contains default values for any keys not
  * found in the primary Properties and PropsConfig reports keys and values from that
  * default properties if present. Remove and clear affect only the primary properties;
  * values from the defaults stay visible.
  * <p>
  * {@link #read()} and {@link #write()} support serialization of a PropsConfig using the Properties
- * serialization mechanism. Default charset is ISO-8859-1 but can be overriden via {@link PropsRead#as(Charset)}
- * or PropsWrite
+ * serialization mechanism.
  */
 public class PropsConfig extends Config
 {
@@ -194,24 +194,25 @@ public class PropsConfig extends Config
 
 
 	/**
-	 * PropsWrite allows you to define the target where to write the properties
+	 * PropsWrite allows you to define the target where to write the properties to.
+	 * Char targets such as a Writer can be written directly, Byte targets such as a file
+	 * need a charset first, for example {@code write().asUtf8().to(file)}.
 	 */
-	public class PropsWrite extends ByteWriteTo<Void,IOException> implements AsCharset<PropsWrite>
+	public class PropsWrite extends CharWriteTo<Void,IOException>
 	{
 		private PropsWrite()
 		{
-			super(new PropWriteHandler());
+			super(new StoreHandler());
 		}
 
-
-		private PropWriteHandler handler()
+		private StoreHandler handler()
 		{
-			return (PropWriteHandler)handler_;
+			return (StoreHandler)handler_;
 		}
-
 
 		/**
 		 * Instructs the builder to use the given comment.
+		 * @param comment the comment, can be null
 		 * @return this
 		 */
 		public PropsWrite comment(String comment)
@@ -220,39 +221,83 @@ public class PropsConfig extends Config
 			return this;
 		}
 
-
 		/**
-		 * Instructs the builder to write as XML.
-		 * By default the charset used is UTF-8
+		 * Instructs the builder to write escapes (&x92;uXXXX), like {@link Properties#store(OutputStream, String)}:
+		 * keys and values escape all characters below 0x20 and above 0x7E, the comment only characters above 0xFF.
+		 * Keys and values are then pure ASCII, and any ASCII compatible charset, e.g.Latin-1 writes them without loss.
 		 * @return this
-		 * @see Properties#storeToXML(OutputStream, String)
 		 */
-		public PropsWrite xml()
+		public PropsWrite escaped()
 		{
-			handler().xml_ = true;
+			handler().escaped_ = true;
 			return this;
 		}
 
-
 		/**
-		 * Specifies the charset that is used to write the properties.
-		 * By default this equals ISO-8859-1.
-		 * @param charset a Charset, not null
+		 * Instructs the builder to write the properties in XML format using the given charset.
+		 * XML properties can only be written to byte targets.
+		 * @param charset the charset, not null
+		 * @return a new builder to specify the target
+		 * @see Properties#storeToXML(OutputStream, String)
 		 */
-		@Override
-		public PropsWrite as(Charset charset)
+		public ByteWriteTo<Void,IOException> xml(Charset charset)
 		{
-			handler().charset_ = Check.notNull(charset, "charset");
-			return this;
+			Check.notNull(charset, "charset");
+			return new ByteWriteTo<>(new StoreXmlHandler(handler().comment_, charset));
 		}
 	}
 
 
-	private class PropWriteHandler extends IOHandler<ByteTarget,OutputStream,Void,IOException>
+	private class StoreHandler extends IOHandler<CharTarget,Writer,Void,IOException>
 	{
 		private String comment_;
-		private Charset charset_;
-		private boolean xml_;
+		private boolean escaped_;
+
+		@Override
+		public Void runSupplier(CharTarget target) throws IOException
+		{
+			Check.notNull(target, "target");
+			try (Writer writer = target.getWriter())
+			{
+				return runDirect(writer);
+			}
+		}
+
+		@Override
+		public Void runDirect(Writer writer) throws IOException
+		{
+			if (escaped_)
+			{
+				// Properties.store(Writer) does not escape, only store(OutputStream does)
+				// Its output is ASCII so Latin-1 decoding gives the same characters
+				ByteArrayOutputStream out = new ByteArrayOutputStream();
+				props_.store(out, comment_);
+				writer.write(out.toString(StandardCharsets.ISO_8859_1));
+				writer.flush();
+			}
+			else
+
+				props_.store(writer, comment_); // flushes the writer
+			return null;
+		}
+	}
+
+
+	/**
+	 * Stores XML Properties to a ByteTarget using {@link Properties#storeToXML(OutputStream, String, Charset)}.
+	 * Properties does not have a Writer based store mechanism form XML properties.
+	 */
+	private class StoreXmlHandler extends IOHandler<ByteTarget,OutputStream,Void,IOException>
+	{
+		private final String comment_;
+		private final Charset charset_;
+
+
+		public StoreXmlHandler(String comment, Charset charset)
+		{
+			comment_ = comment;
+			charset_ = charset;
+		}
 
 		@Override
 		public Void runSupplier(ByteTarget target) throws IOException
@@ -267,18 +312,7 @@ public class PropsConfig extends Config
 		@Override
 		public Void runDirect(OutputStream out) throws IOException
 		{
-			if (xml_)
-				props_.storeToXML(out, comment_, charset_ != null ? charset_ : StandardCharsets.UTF_8);
-			else if (charset_ == null)
-				props_.store(out, comment_);
-			else
-			{
-				try (OutputStreamWriter writer = new OutputStreamWriter(OpenOutputStream.wrap(out), charset_))
-				{
-					props_.store(writer, comment_);
-				}
-			}
-
+			props_.storeToXML(out, comment_, charset_); // flushes but does not close the stream
 			return null;
 		}
 	}

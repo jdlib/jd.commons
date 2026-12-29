@@ -17,6 +17,7 @@ import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import static jd.commons.io.fluent.FluentIO.*;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,6 +26,7 @@ import javax.naming.CommunicationException;
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NameNotFoundException;
+import org.apache.commons.io.output.ByteArrayOutputStream;
 import org.junit.jupiter.api.Test;
 import jd.commons.mock.Mock;
 
@@ -257,18 +259,20 @@ public class ConfigTest
 			.clear()
 			.get("a", null);
 
-		byte[] propsBytes  = pc.write().comment("hello").toByteArray();
-		byte[] xmlBytes    = pc.write().xml().toByteArray();
-		byte[] xmlLat1Bytes= pc.write().asLatin1().xml().toByteArray();
-		expectThat(xmlBytes).not().equal(xmlLat1Bytes);
-		byte[] propsLat1Bytes = pc.write().comment("hello").asLatin1().toByteArray();
-		expectThat(propsBytes).equal(propsLat1Bytes);
+		byte[] propsBytes  = pc.write().comment("hello").asLatin1().toByteArray();
+		byte[] xmlUtf8Bytes= pc.write().xml(StandardCharsets.UTF_8).toByteArray();
+		ByteArrayOutputStream lat1Out = new ByteArrayOutputStream();
+		pc.write().xml(StandardCharsets.ISO_8859_1).to(() -> lat1Out);
+		byte[] xmlLat1Bytes=  lat1Out.toByteArray();
+		expectThat(xmlUtf8Bytes).not().equal(xmlLat1Bytes);
+		byte[] propsEscBytes = pc.write().comment("hello").escaped().asLatin1().toByteArray();
+		expectThat(propsBytes).equal(propsEscBytes);
 
 		PropsConfig pcread1a = PropsConfig.readProps().asLatin1().from(propsBytes);
 		PropsConfig pcread1b = PropsConfig.readProps().asLatin1().from(Bytes.from(propsBytes));
 		PropsConfig pcread1c = PropsConfig.readProps().asAscii().from(Bytes.from(propsBytes));
 		PropsConfig pcread1d = PropsConfig.readProps().fromString(new String(propsBytes, StandardCharsets.ISO_8859_1));
-		PropsConfig pcread2  = PropsConfig.readProps().xml().from(xmlBytes);
+		PropsConfig pcread2  = PropsConfig.readProps().xml().from(xmlUtf8Bytes);
 
 		expectEqual(pc.getProperties(), pcread1a.getProperties());
 		expectEqual(pc.getProperties(), pcread1b.getProperties());
@@ -306,9 +310,30 @@ public class ConfigTest
 	}
 
 
-	private void expectPropsName(PropsConfig config)
+	private static void expectPropsName(PropsConfig config)
 	{
 		expectEqual("J\u000frgen", config.get("name").value());
+	}
+
+
+	@Test
+	public void testPropsConfigWriteCharset() throws Exception
+	{
+		PropsConfig pc = new PropsConfig();
+		pc.setValue("name", "J\u00fcrgen \u20ac");
+
+		String text = pc.write().toText();
+		expectThat(text).contains("name=J\u00fcrgen \u20ac");
+
+		StringWriter sw = new StringWriter();
+		pc.write().to(sw);
+		expectEqual(withoutTimestamp(text), withoutTimestamp(sw.toString()));
+	}
+
+
+	private static String withoutTimestamp(String s)
+	{
+		return s.replaceFirst("^#.*\\R", "");
 	}
 
 
