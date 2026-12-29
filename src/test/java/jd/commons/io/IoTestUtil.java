@@ -15,11 +15,11 @@ package jd.commons.io;
 
 import static org.junit.jupiter.api.Assumptions.*;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InterruptedIOException;
 import java.nio.charset.Charset;
 import java.nio.file.FileSystems;
 import java.nio.file.Path;
+import java.time.Duration;
+import jd.commons.process.ProcessRunner;
 
 
 class IoTestUtil
@@ -46,33 +46,19 @@ class IoTestUtil
 			"junctions need Windows and the default file system");
 
 		// Convert paths to absolute strings to avoid relative path issues
-		Process process = new ProcessBuilder("cmd.exe", "/c", "mklink", "/J",
+		ProcessRunner.Result result = ProcessRunner.of("cmd.exe", "/c", "mklink", "/J",
 				junction.toAbsolutePath().toString(), target.toAbsolutePath().toString())
-			.redirectErrorStream(true)
-			.start();
+			.mergeStderr()
+			.timeout(Duration.ofSeconds(30))
+			.run();
 
-		process.getOutputStream().close(); // Immediately signal that no input will be sent
-
-		String nativeEncoding = System.getProperty("native.encoding");
-		Charset charset = (nativeEncoding != null) ? Charset.forName(nativeEncoding) : Charset.defaultCharset();
-		String output;
-		try (InputStream in = process.getInputStream())
+		if (result.exitCode() != 0)
 		{
-			output = new String(in.readAllBytes(), charset);
+			String nativeEncoding = System.getProperty("native.encoding");
+			Charset charset = (nativeEncoding != null) ? Charset.forName(nativeEncoding) : Charset.defaultCharset();
+			String output = result.stdout().as(charset).read().all();
+			throw new IOException("Failed to create junction (Exit code " + result.exitCode() + "): " + output);
 		}
-
-		int exitCode;
-		try
-		{
-			exitCode = process.waitFor();
-		}
-		catch (InterruptedException e)
-		{
-			Thread.currentThread().interrupt();
-			throw new InterruptedIOException("interrupted while creating junction " + junction);
-		}
-		if (exitCode != 0)
-			throw new IOException("Failed to create junction (Exit code " + exitCode + "): " + output);
 	}
 
 
