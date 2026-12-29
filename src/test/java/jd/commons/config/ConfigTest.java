@@ -285,7 +285,7 @@ public class ConfigTest
 	@Test
 	public void testPropsConfigReadCharset() throws Exception
 	{
-		String line = "name=J\u000frgen\n";
+		String line = "name=J\u00fcrgen\n";
 		byte[] utf8 = line.getBytes(StandardCharsets.UTF_8);
 		byte[] latin1 = line.getBytes(StandardCharsets.ISO_8859_1);
 
@@ -296,8 +296,9 @@ public class ConfigTest
 		// byte sources require the caller to specify a charset
 		expectPropsName(PropsConfig.readProps().asUtf8().from(utf8));
 		expectPropsName(PropsConfig.readProps().asLatin1().from(latin1));
+		expectEqual("J\u00c3\u00bcrgen", PropsConfig.readProps().asLatin1().from(utf8).get("name").value());
 
-		// charset and error mode can be given in either or
+		// charset and error mode can be given in either order
 		expectPropsName(PropsConfig.readProps().asUtf8().unchecked().from(utf8));
 		expectPropsName(PropsConfig.readProps().unchecked().asUtf8().from(utf8));
 
@@ -312,7 +313,7 @@ public class ConfigTest
 
 	private static void expectPropsName(PropsConfig config)
 	{
-		expectEqual("J\u000frgen", config.get("name").value());
+		expectEqual("J\u00fcrgen", config.get("name").value());
 	}
 
 
@@ -368,7 +369,6 @@ public class ConfigTest
 			.set("a", "1")
 			.get("a", "1");
 	}
-
 
 
 	@Test
