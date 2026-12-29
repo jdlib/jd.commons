@@ -65,7 +65,7 @@
  * int itemCount = config.get("itemCount").asInt();
  * config.set("price").to(4.5);
  *
- * config.write().to(file);
+ * config.write().escaped().asLatin1().to(file);
  * </code></pre>
  * The system properties can easily be accessed using PropsConfig:
  * <pre><code>
