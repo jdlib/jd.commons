@@ -331,7 +331,7 @@ public class BytesTest
 		// exception thrown
 		expectError(() -> Bytes.fromFile("doesnotexist").write().unchecked().toByteArray())
 			.isA(UncheckedIOException.class)
-			.message("java.io.FileNotFoundException: doesnotexist (The system cannot find the file specified)")
+			.message().startsWith("java.io.FileNotFoundException: doesnotexist").back() // rest of message is OS specific
 			.cause()
 			.isA(IOException.class);
 	}

@@ -19,6 +19,7 @@ import static jd.commons.io.fluent.FluentIO.*;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -308,8 +309,10 @@ public class CheckTest
 		failCheck(() -> Check.path(someFile).isDir(), someFile.toAbsolutePath() + " is not a directory");
 		failCheck(() -> Check.path(invalidFile).exists(true), invalidFile.toAbsolutePath() + " does not exist");
 
-		Check.path(FilePath.of(curDir)).isDir().size().equal(0);
-		Check.size(FilePath.of(curDir), "curDir").equal(0);
+		// the size of a directory depends on the filesystem: 0 on NTFS, 4096 on ext4
+		long curDirSize = Files.size(curDir);
+		Check.path(FilePath.of(curDir)).isDir().size().equal(curDirSize);
+		Check.size(FilePath.of(curDir), "curDir").equal(curDirSize);
 		expectError(() -> Check.size(FilePath.of("doesnotexist"), "curDir").equal(0))
 			.isA(IllegalArgumentException.class)
 			.message("can't access size of doesnotexist")
