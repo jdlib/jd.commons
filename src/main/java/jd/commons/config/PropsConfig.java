@@ -222,14 +222,13 @@ public class PropsConfig extends Config
 		}
 
 		/**
-		 * Instructs the builder to write escapes (\\uXXXX), like {@link Properties#store(OutputStream, String)}:
-		 * keys and values escape all characters below 0x20 and above 0x7E, the comment only characters above 0xFF.
-		 * Keys and values are then pure ASCII, and any ASCII compatible charset, e.g.Latin-1 writes them without loss.
+		 * Writes characters outside ASCII as they are not as \\uXXXX escapes.
+		 * Use it only with a charset that can encode every key and value, e.g. UTF-8.
 		 * @return this
 		 */
-		public PropsWrite escaped()
+		public PropsWrite unescaped()
 		{
-			handler().escaped_ = true;
+			handler().escaped_ = false;
 			return this;
 		}
 
@@ -251,7 +250,7 @@ public class PropsConfig extends Config
 	private class StoreHandler extends IOHandler<CharTarget,Writer,Void,IOException>
 	{
 		private String comment_;
-		private boolean escaped_;
+		private boolean escaped_ = true;
 
 		@Override
 		public Void runSupplier(CharTarget target) throws IOException

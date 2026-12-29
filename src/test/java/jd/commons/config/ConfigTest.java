@@ -265,7 +265,7 @@ public class ConfigTest
 		pc.write().xml(StandardCharsets.ISO_8859_1).to(() -> lat1Out);
 		byte[] xmlLat1Bytes=  lat1Out.toByteArray();
 		expectThat(xmlUtf8Bytes).not().equal(xmlLat1Bytes);
-		byte[] propsEscBytes = pc.write().comment("hello").escaped().asLatin1().toByteArray();
+		byte[] propsEscBytes = pc.write().comment("hello").asLatin1().toByteArray();
 		expectThat(withoutTimestamp(propsBytes)).equal(withoutTimestamp(propsEscBytes));
 
 		PropsConfig pcread1a = PropsConfig.readProps().asLatin1().from(propsBytes);
@@ -322,11 +322,11 @@ public class ConfigTest
 		PropsConfig pc = new PropsConfig();
 		pc.setValue("name", "J\u00fcrgen \u20ac");
 
-		String text = pc.write().toText();
+		String text = pc.write().unescaped().toText();
 		expectThat(text).contains("name=J\u00fcrgen \u20ac");
 
 		StringWriter sw = new StringWriter();
-		pc.write().to(sw);
+		pc.write().unescaped().to(sw);
 		expectEqual(withoutTimestamp(text), withoutTimestamp(sw.toString()));
 	}
 
