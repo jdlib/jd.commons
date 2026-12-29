@@ -351,10 +351,17 @@ public class FileTree implements Cloneable
 	 * and then copies the tree, obeying filters, to the new location.
 	 * If the root is included (the default) it is copied to {@code target/<root name>}, where the name
 	 * is taken from the absolute, normalized root path (so {@code .} is named after the working directory).
-	 * A root without name, like {@code /} or {@code C:\} can't be included: The copy fails with
-	 * an IllegalStateException. If the root is excluded its contents are copied into the target.
-	 * If the target equals the root or a subfolder inside the root the copy operation
-	 * fails with an IllegalArgumentException.
+	 * <p>
+	 * The copy operation fails with an IllegalStateException if:
+	 * <ul>
+	 * <li>A root without name, like {@code /} or {@code C:\} can't be included
+	 * </ul>
+	 * The copy operation fails with an IllegalArgumentException:
+	 * <ul>
+	 * <li>If the root is excluded and its contents are copied into the target
+	 * <li>If the target equals the root or a subfolder inside the root
+	 * <li>If the root lies within the target and the copy would overwrite source files, the copy
+	 * </ul>
 	 * The copy never descends into a directory it has written to, even if a link
 	 * inside the tree points into the target: such a directory is skipped.
 	 * <p>
@@ -392,6 +399,9 @@ public class FileTree implements Cloneable
 				// reject it if it is the root or inside it, comparing real paths
 				if (target.isWithin(root_) || rootTarget.isWithin(root_))
 					throw new IllegalArgumentException("cannot copy " + root_ + " into itself: " + rootTarget);
+				// reject it if the root is inside rootTarget and the copy would overwrite source files
+				checkNoOverlap(rootTarget);
+
 				if (!target.exists())
 					target.createDirectories();
 				else
@@ -399,6 +409,25 @@ public class FileTree implements Cloneable
 
 				CopyVisitor visitor = new CopyVisitor(target, rootTarget, options);
 				walk(visitor, inner -> new JunctionLoopProxy(new SkipOutputProxy(inner, visitor.outputDirs_)));
+			}
+
+			/**
+			 * The copy keeps each file's path relative to the root: root/a/b.txt goes to rootTarget/a/b.txt.
+			 * If the root lies inside rootTarget, such a target can be a file of the source tree.
+			 * Example: root dist/app, rootTarget dist. The source file dist/app/app/f.txt is copied
+			 * to dist/app/f.txt and overwrites the source file there.
+			 * This happens whenever the root contains the path from rootTarget down to the root (here: app),
+			 * so the the copy is rejected in this casae only.
+			 */
+			private void checkNoOverlap(FilePath rootTarget) throws IOException
+			{
+				if (!rootTarget.exists() || !root_.isWithin(rootTarget))
+					return;
+				Path rootReal = root_.toNioPath().toRealPath();
+				Path down = rootTarget.toNioPath().toRealPath().relativize(rootReal);
+				Path overlap = rootReal.resolve(down);
+				if (Files.exists(overlap, LinkOption.NOFOLLOW_LINKS))
+					throw new IllegalArgumentException("cannot copy " + root_ + " to " + rootTarget + ": it would overwrite " + overlap);
 			}
 		};
 	}

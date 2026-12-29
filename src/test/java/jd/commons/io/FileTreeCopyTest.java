@@ -238,4 +238,30 @@ public class FileTreeCopyTest
 
 		expectEqual(List.of(src, src.resolve("file.txt")), filtered);
 	}
+
+
+	@Test
+	public void testCopyIntoAncestorFailsIfItWouldOverwriteSource(@FilePathTempDir FilePath temp) throws IOException
+	{
+		TestTree.create(temp,
+			"a/x/x/f.txt=outer", "a/x/x/x/f.txt=inner",
+			"b/src/f.txt=outer", "b/src/src/f.txt=inner",
+			"c/p/q/f.txt=outer", "c/p/q/p/q/f.txt=inner");
+		FilePath root_a = temp.resolve("a", "x", "x");
+		FilePath root_b = temp.resolve("b", "src");
+		FilePath root_c = temp.resolve("c", "p", "q");
+		expectOverwriteExpected(FileTree.of(root_a), temp.resolve("a"));
+		expectOverwriteExpected(FileTree.of(root_b).setExcludeRoot(), temp.resolve("b"));
+		expectOverwriteExpected(FileTree.of(root_c).setExcludeRoot(), temp.resolve("c"));
+		TestTree.expectList(root_a, "f.txt=outer", "x/", "x/f.txt=inner");
+		TestTree.expectList(root_b, "f.txt=outer", "src/", "src/f.txt=inner");
+		TestTree.expectList(root_c, "f.txt=outer", "p/", "p/q/", "p/q/f.txt=inner");
+	}
+
+
+	private static void expectOverwriteExpected(FileTree tree, FilePath target)
+	{
+		expectError(() -> tree.copy(StandardCopyOption.REPLACE_EXISTING).to(target))
+			.isA(IllegalArgumentException.class).message().contains("would overwrite");
+	}
 }
