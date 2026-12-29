@@ -1,0 +1,10 @@
+# store text files with LF
+* text=auto
+
+# shell scripts need LF, also in Windows checkouts
+mvnw text eol=lf
+*.sh text eol=lf
+
+# Windows scripts need CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
