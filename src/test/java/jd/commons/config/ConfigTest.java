@@ -266,7 +266,7 @@ public class ConfigTest
 		byte[] xmlLat1Bytes=  lat1Out.toByteArray();
 		expectThat(xmlUtf8Bytes).not().equal(xmlLat1Bytes);
 		byte[] propsEscBytes = pc.write().comment("hello").escaped().asLatin1().toByteArray();
-		expectThat(propsBytes).equal(propsEscBytes);
+		expectThat(withoutTimestamp(propsBytes)).equal(withoutTimestamp(propsEscBytes));
 
 		PropsConfig pcread1a = PropsConfig.readProps().asLatin1().from(propsBytes);
 		PropsConfig pcread1b = PropsConfig.readProps().asLatin1().from(Bytes.from(propsBytes));
@@ -334,6 +334,12 @@ public class ConfigTest
 	private static String withoutTimestamp(String s)
 	{
 		return s.replaceFirst("^#.*\\R", "");
+	}
+
+
+	private static String withoutTimestamp(byte[] b)
+	{
+		return withoutTimestamp(new String(b, StandardCharsets.ISO_8859_1));
 	}
 
 
