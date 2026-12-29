@@ -47,10 +47,13 @@ c.get("k").value() | .asInt() (trims; throws if missing/malformed) | .asIntOr(80
 .notEmpty().asFile() | .asEnumOr(E.class, d) | c.set("k").to(4.5) | Config.concat(a,b) | c.prefix("app.") (include the dot) | c.immutable() (read-only view)
 asBoolean() ignores case and trims, accepts true/false. 
 
-## Checked lambdas
+## Checked lambdas (package jd.commons.function)
 XFunction<Path,String,IOException> f = Files::readString;  stream.map(XFunction.unchecked(f))
 (XFunction.unchecked(Files::readString) needs a target type, e.g. as argument of map(...));
 UncheckedException.wrap(e) | UncheckedException.wrapCaught(e) | return UncheckedException.rethrow(e, IOException.class), also covers UncheckedIOException
 
-## Prefer plain JDK when
-Files.readString / writeString / readAllLines are enough; reviewers then need no lookup.
+## Processes (package jd.commons.process)
+ProcessRunner.of("git", "status").dir(path).timeout(Duration.ofSeconds(30)).run() (immutable, output collected in memory
+.checkExit() throws ExitException (getResult()) | .exitCode() | .stdout()/.stderr() are ByteSources: .asUtf8().read().all()
+.input(bytes) | .env("K", "v") (null removes) | .mergeStderr() | .maxOutput(bytes) | .inheritOutput() for large output
+timeout -> ProcessRunner.TimeoutException (getStdout() has the partial output
