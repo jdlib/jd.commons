@@ -11,7 +11,7 @@ Maven: io.github.jdlib:jd.commons:1.3.0
 - Result as String: <charSource>.write().toText()   (NOT toString())
 - Error modes (insert before terminal): .unchecked() -> throws only runtime exceptions
   .throwing(MyEx::new)  |  .silent(e -> log.warn("error", e)) -> returns the Exception (null on success); never use silent() without a logger
-- Two-step builders MUST be terminated: copy().to(x) | move().to(x) | createLink().to(x) | copy().toSibling("n")
+- Two-step builders MUST be terminated: copy().to(x) | move().to(x) | copy().toSibling("n")
 
 ## Files
 FilePath.of(..) wraps Path; Files.* static methods become instance methods (see @see Files#...).
