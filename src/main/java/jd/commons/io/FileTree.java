@@ -351,16 +351,16 @@ public class FileTree implements Cloneable
 	 * and then copies the tree, obeying filters, to the new location.
 	 * If the root is included (the default) it is copied to {@code target/<root name>}, where the name
 	 * is taken from the absolute, normalized root path (so {@code .} is named after the working directory).
+	 * If the root is excluded its contents are copied into the target.
 	 * <p>
-	 * The copy operation fails with an IllegalStateException if:
-	 * <ul>
-	 * <li>A root without name, like {@code /} or {@code C:\} can't be included
+	 * The copy operation fails with an IllegalStateException if the root has no name,
+	 * like {@code /} or {@code C:\} and is be included.
 	 * </ul>
-	 * The copy operation fails with an IllegalArgumentException:
+	 * It fails with an IllegalArgumentException if
 	 * <ul>
-	 * <li>If the root is excluded and its contents are copied into the target
-	 * <li>If the target equals the root or a subfolder inside the root
-	 * <li>If the root lies within the target and the copy would overwrite source files, the copy
+	 * <li>the target equals the root or a subfolder inside the root
+	 * <li>the root lies inside the target and the copy would overwrite source files,
+	 * 		e.g. when copying dist/app into dist while dist/app/app exists
 	 * </ul>
 	 * The copy never descends into a directory it has written to, even if a link
 	 * inside the tree points into the target: such a directory is skipped.
