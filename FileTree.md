@@ -5,7 +5,7 @@
 If the root does not exist then the FileTree is empty. If the root is a regular file, the tree consists of just that file. If the root is a directory, the tree consists of the directory and all its descendants.
 
 Given a `FileTree` you can 
-- stream the tree elements
+- list the tree members
 - delete all tree elements
 - copy all tree elements to a target destination
 - visit the tree members, letting you control whether to descend into subtrees or apply changes to visited tree members

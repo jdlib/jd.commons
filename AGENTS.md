@@ -25,7 +25,7 @@ FilePath.of(..) wraps Path; Files.* static methods become instance methods (see 
 - deleteRecursively()  |  delete() (fails on non-empty dir)  |  deleteIfExists()
 - FileTree.of(dir).excludeRoot().copy(REPLACE_EXISTING).to(dest)   copies CONTENTS of dir into dest
   (without excludeRoot(): creates dest/<dirName>/...)
-- FileTree.of(dir).filterFiles((f,attrs) -> ...).toList() / apply(s -> ...)   (filterFiles also tests links)
+- FileTree.of(dir).filterFiles((f,attrs) -> ...).toList() (filterFiles also tests links)
 - delete matching files, keep all dirs: FileTree.of(dir).excludeDirs().filterFiles(..).delete()   (a filtered delete() without excludeDirs() throws)
 - skipDirs((d,attrs) -> d.getName().equals(".git")) prunes subtrees; excludeDirs(): dirs are no members, copy() creates only dirs that receive a file
 - Temp: try (FilePath.Closeable t = FilePath.of(Files.createTempDirectory("x")).toCloseable()) {..}  // deletes recursively

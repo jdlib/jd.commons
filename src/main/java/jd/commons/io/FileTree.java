@@ -58,7 +58,7 @@ import jd.commons.util.Utils;
  * <li>only include descendants up to a certain {@link #maxDepth(int) directory depth}
  * </ul>
  * <p>
- * FileTree allows you to visit or stream the FilePaths contained in the tree,
+ * FileTree allows you to visit or list the FilePaths contained in the tree,
  * or apply bulk operations like delete, copy to the members of the tree.
  * <p>
  * A FileTree is immutable: every configuration method returns a new tree, and
