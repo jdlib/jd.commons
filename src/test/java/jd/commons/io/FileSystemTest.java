@@ -16,8 +16,10 @@ package jd.commons.io;
 import static deepdive.ExpectStatic.*;
 import static deepdive.ExpectThat.*;
 import java.nio.file.FileSystem;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermission;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import jd.commons.check.Check;
 import com.google.common.jimfs.Configuration;
@@ -52,5 +54,13 @@ class FileSystemTest
 
 		expectEqual(file, link.resolveSymbolicLink());
 		Check.path(link, "link").isSymbolicLink();
+
+		// setLastModifiedTime obeys the link options, unlike File.setLastModifiedTime
+		FileTime fileTime = file.attributes().lastModifiedTime();
+		FileTime linkTime = FileTime.from(Instant.parse("2020-01-02T03:04:05Z"));
+		link.attrsNoFollowLinks().setLastModifiedTime(linkTime);
+		expectEqual(linkTime, link.attrsNoFollowLinks().lastModifiedTime());
+		expectEqual(fileTime, file.attributes().lastModifiedTime());
+		expectEqual(fileTime, link.attributes().lastModifiedTime()); // follows the link
 	}
 }

@@ -29,6 +29,8 @@ import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -179,6 +181,18 @@ public class FilePathTest
 		{
 			// fails on windows
 		}
+	}
+
+
+	@Test
+	public void testLastModifiedTime(@FilePathTempDir FilePath dir) throws Exception
+	{
+		FilePath file = dir.resolve("a.txt").createFile();
+		FileTime time = FileTime.from(Instant.parse("2020-01-02T03:04:05Z"));
+		Attributes attrs = file.attributes();
+		expectSame(attrs, attrs.setLastModifiedTime(time));
+		expectEqual(time, attrs.lastModifiedTime());
+		expectEqual(time, attrs.basic().lastModifiedTime());
 	}
 
 

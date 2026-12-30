@@ -37,10 +37,12 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributeView;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.FileAttributeView;
 import java.nio.file.attribute.FileOwnerAttributeView;
+import java.nio.file.attribute.FileTime;
 import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.spi.FileSystemProvider;
 import java.util.ArrayList;
@@ -405,6 +407,34 @@ public class FilePath implements Comparable<FilePath>, PathLike
 		public Map<String,Object> map(String attributes) throws IOException
 		{
 			return Files.readAttributes(path_, attributes, options_);
+		}
+
+
+		/**
+		 * @return the last modified time of this path.
+		 * @throws IOException if an I/O error occurs
+		 * @see Files#getLastModifiedTime(Path, LinkOption...)
+		 */
+		public FileTime lastModifiedTime() throws IOException
+		{
+			return Files.getLastModifiedTime(path_, options_);
+		}
+
+
+		/**
+		 * Sets the last modified time of this path. Unlike {@link Files#setLastModifiedTime(Path, FileTime)}
+		 * it obeys the link options: {@link FilePath#attrsNoFollowLinks()} sets the time of a link itself
+		 * if the file system supports that.
+		 * @param time time, not null
+		 * @return this
+		 * @throws IOException if an I/O error occurs
+		 * @see BasicFileAttributeView#setTimes(FileTime, FileTime, FileTime)
+		 */
+		public Attributes setLastModifiedTime(FileTime time) throws IOException
+		{
+			Check.notNull(time, "time");
+			view(BasicFileAttributeView.class).setTimes(time, null, null);
+			return this;
 		}
 
 
@@ -996,6 +1026,7 @@ public class FilePath implements Comparable<FilePath>, PathLike
 
 	/**
 	 * Recursively walks this file tree and deletes the files included in this tree.
+	 * On Windows, entries with the read-only attribute are deleted too.
 	 * @return the number of deleted files and directories
 	 * @throws IOException if an I/O error occurs
 	 */
