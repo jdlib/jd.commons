@@ -724,7 +724,7 @@ public class FileTree implements Cloneable
 	public List<FilePath> toList() throws IOException
 	{
 		List<FilePath> list = new ArrayList<>();
-		if (Files.exists(root_.toNioPath())) // else the walk would fail
+		if (root_.existsNoFollowLinks()) // else the walk would fail. A broken link is treated as nenber
 			walk(new CollectVisitor(list), null);
 		return list;
 	}

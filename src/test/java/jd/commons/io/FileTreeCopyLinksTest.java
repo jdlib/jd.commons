@@ -13,6 +13,7 @@
 package jd.commons.io;
 
 
+import static deepdive.ExpectThat.*;
 import java.io.IOException;
 import java.nio.file.FileSystem;
 import java.nio.file.StandardCopyOption;
@@ -83,6 +84,19 @@ public class FileTreeCopyLinksTest
 		FileTree.of(root.resolve("src")).followLinks().copy().to(out);
 
 		TestTree.expectList(out, "src/", "src/broken -> missing");
+	}
+
+
+	@Test
+	public void testToListReportsBrokenLinkRoot() throws IOException
+	{
+		// a root which is a broken link exists as link: it is a tree member, like a broken link below the root
+		TestTree.create(root, "src/broken -> missing");
+		FilePath broken = root.resolve("src", "broken");
+
+		expectThat(FileTree.of(broken).toList()).elems(broken);
+		expectThat(FileTree.of(broken).followLinks().toList()).elems(broken);
+		expectThat(FileTree.of(root.resolve("src")).excludeRoot().toList()).elems(broken);
 	}
 
 
