@@ -147,6 +147,7 @@ public class FileTreeTest
 		expectFalse(root.exists());
 	}
 
+
 	@Test
 	public void testFilteredDeleteNeedsExcludeDirs(@FilePathTempDir FilePath root) throws IOException
 	{
@@ -155,6 +156,21 @@ public class FileTreeTest
 		FileTree tree = FileTree.of(root).filterDirs((d,a) -> d.getName().equals("target"));
 		expectError(() -> tree.delete()).isA(IllegalStateException.class).message().contains("excludeDirs()");
 		TestTree.expectList(root, "pom.xml", "src/", "src/Main.java", "target/", "target/Main.class");
+	}
+
+
+	@Test
+	public void testDeleteWithMaxDepthNeedsExcludedDirs(@FilePathTempDir FilePath root) throws IOException
+	{
+		// can't set a depth limit without excludeDirs
+		TestTree.create(root, "a.txt", "sub/b.txt");
+		FileTree tree = FileTree.of(root).maxDepth(1);
+		expectError(() -> tree.delete()).isA(IllegalStateException.class).message().contains("excludeDirs()");
+		TestTree.expectList(root, "a.txt", "sub/", "sub/b.txt");
+
+		// with excludeDirit deletes the files up to the depth limit
+		expectEqual(1, tree.excludeDirs().delete());
+		TestTree.expectList(root, "sub/", "sub/b.txt");
 	}
 
 

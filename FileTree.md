@@ -32,4 +32,4 @@ Example: Copy the files with ".txt" extension to a target directory, then delete
 	txtFiles.copy().to(targetDir); // creates only the directories which contain .txt files
 	txtFiles.delete();             // deletes the .txt files, keeps all directories
 
-A filtered tree can only be deleted if it excludes directories: else `delete()` throws an `IllegalStateException`.
+A tree with a filter or a max depth can only be deleted if it excludes directories: else `delete()` throws an `IllegalStateException`.

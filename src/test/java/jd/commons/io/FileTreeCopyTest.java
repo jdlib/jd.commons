@@ -40,6 +40,32 @@ public class FileTreeCopyTest
 
 
 	@Test
+	public void testCopyWithMaxDepthCreatesDirsAtTheLimit(@FilePathTempDir FilePath temp) throws IOException
+	{
+		TestTree.create(temp, "src/a.txt=a","src/sub/b.txt=b");
+		FilePath src  = temp.resolve("src");
+		FilePath out  = temp.resolve("out");
+		FileTree tree = FileTree.of(src).excludeRoot().maxDepth(1);
+
+		// at the depth limit the walk reports sub/ to visitFile, without entering it: the copy creates it empty
+		tree.copy().to(out);
+		TestTree.expectList(out, "a.txt=a", "sub/");
+
+		// over a full copy, where sub/ is not empty
+		FileTree.of(src).excludeRoot().copy(StandardCopyOption.REPLACE_EXISTING).to(out);
+		tree.copy(StandardCopyOption.REPLACE_EXISTING).to(out);
+		TestTree.expectList(out, "a.txt=a", "sub/", "sub/b.txt=b");
+
+		// with attributes
+		FilePath outAttrs = temp.resolve("outAttrs");
+		tree.copy(StandardCopyOption.COPY_ATTRIBUTES).to(outAttrs);
+		TestTree.expectList(outAttrs, "a.txt=a", "sub/");
+		expectEqual(temp.resolve("src", "sub").attributes().basic().lastModifiedTime(),
+			outAttrs.resolve("sub").attributes().basic().lastModifiedTime());
+	}
+
+
+	@Test
 	public void testCopyAttributesWithFilteredParent(@FilePathTempDir FilePath temp) throws IOException
 	{
 		TestTree.create(temp, "src/b/c/f.txt=f");

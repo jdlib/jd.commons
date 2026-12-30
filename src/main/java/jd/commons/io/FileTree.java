@@ -179,6 +179,8 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Returns a tree which traverses directories only up to the given depth.
+	 * A directory at the depth limit is a member of the tree, but it is not entered.
+	 * {@link #copy(CopyOption...)} creates it emptry, {@link #delete()} needs {@link #excludeDirs()}.
 	 * @param value a depth value, must be &gt;= 0
 	 * @return a new tree
 	 * @see #getMaxDepth()
@@ -442,7 +444,8 @@ public class FileTree implements Cloneable
 	 * If the root is excluded its contents are copied into the target.
 	 * {@link #skipDirs(BiPredicate) Skipped directories} are not copied. If the tree
 	 * {@link #excludeDirs() excludes directories}, a directory is only created in the target
-	 * when a file is copied into it.
+	 * when a file is copied into it. A directory at {@link #maxDepth(int) depth limit} is copied
+	 * as empty directory.
 	 * <p>
 	 * The copy operation fails with an IllegalStateException if the root has no name,
 	 * like {@code /} or {@code C:\}, and is included.
@@ -604,6 +607,13 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
 		{
+			// the walk reports a directory at the depth limit here, without entering it: create it empty
+			if (isDirectory(attrs))
+			{
+				preVisitDirectory(file, attrs);
+				return postVisitDirectory(file, null);
+			}
+
 			FilePath targetFile = targetResolve(file);
 			createDirectories(targetFile.getParent());
 			// the tree walk reports link attributes only for a link it did not follow: copy it as link
@@ -648,10 +658,13 @@ public class FileTree implements Cloneable
 	 * <pre>{@code
 	 * FileTree.of(dir).excludeDirs().filterFiles((f,attrs) -> f.getName().endsWith(".tmp")).delete();
 	 * }</pre>
+	 * The same holds for a tree with a {@link #maxDepth(int) max depth}: the directories at the depth limit
+	 * are not entered, so they could not be deleted. With {@link FileTree#excludeDirs()} the delete deletes
+	 * the files up to the depth itself.
 	 * Delete does not support {@link #followLinks()}.
 	 * @return the number of deleted files and directories
 	 * @throws IOException if an I/O error occurs
-	 * @throws IllegalStateException if the tree follows links, or has a filter but does not exclude directories
+	 * @throws IllegalStateException if the tree follows links, or has a filter or a max depth but does not exclude directories
 	 * @see Files#walkFileTree(Path, FileVisitor)
 	 */
 	public int delete() throws IOException
@@ -660,6 +673,8 @@ public class FileTree implements Cloneable
 			throw new IllegalStateException("delete does not support followLinks()");
 		if (spec_.filter != null && !spec_.excludeDirs)
 			throw new IllegalStateException("a filtered delete() needs excludeDirs(), else it is unclear which directories to delete");
+		if (spec_.maxDepth != Integer.MAX_VALUE && !spec_.excludeDirs)
+			throw new IllegalStateException("a delete() with maxDepths needs excludeDirs(), else it fails on the non-empty directories at the depth limit");
 
 		if (!root_.existsNoFollowLinks())
 			return 0;
