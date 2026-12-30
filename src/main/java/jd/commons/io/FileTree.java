@@ -326,7 +326,7 @@ public class FileTree implements Cloneable
 	 * regular files, symbolic links, junctions and other entries. Directories are still traversed,
 	 * but they are not members of the tree:
 	 * <ul>
-	 * <li>{@link #toList()}, and {@link #accept(FileVisitor)} report no directories
+	 * <li>{@link #toList()} and {@link #accept(FileVisitor)} report no directories
 	 * <li>{@link #copy(CopyOption...)} creates a directory in the target only when it copies a file into it
 	 * <li>{@link #delete()} deletes no directories
 	 * </ul>
