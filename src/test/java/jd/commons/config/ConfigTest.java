@@ -332,9 +332,10 @@ public class ConfigTest
 	}
 
 
+	// removes all comment lines: with comment(...) the timestamp is the second line
 	private static String withoutTimestamp(String s)
 	{
-		return s.replaceFirst("^#.*\\R", "");
+		return s.replaceAll("(?m)^#.*\\R", "");
 	}
 
 
