@@ -52,6 +52,10 @@ For the default settings use `ElasticExecutors.newPriorityThreadPool(2, 8)`. The
 
 If the thread factory throws or a thread fails to start during submission, the submitter receives the failure unless a worker or `shutdownNow()` has already claimed the task. The pool treats a null thread as a `RejectedExecutionException`.
 
+If the task was already claimed, submission returns normally, because throwing would report a task as rejected that runs anyway or that `shutdownNow()` returns.
+The pool then logs the failure to `System.Logger` named `jd.commons.concurrent.WorkerPool`: an `Error` at level `ERROR`, any other exception at
+`WARNING`.
+
 As with `ThreadPoolExecutor`, a failed worker start can leave queued tasks waiting for a later submission to start a worker. This can also happen when a replacement worker fails to start. With queued work and no workers, orderly shutdown and `close()` can wait indefinitely. Use `shutdownNow()` to drain the queue in that case.
 
 ### Wrapped futures
