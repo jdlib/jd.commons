@@ -15,6 +15,7 @@ package jd.commons.io;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.CopyOption;
 import java.nio.file.FileSystemLoopException;
 import java.nio.file.FileVisitOption;
@@ -26,6 +27,7 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.DosFileAttributeView;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -633,7 +635,7 @@ public class FileTree implements Cloneable
 			if (e != null)
 				throw e;
 			if (copyAttrs_) // adding children may have changed modified time
-				Files.setLastModifiedTime(targetResolve(dir).toNioPath(), Files.getLastModifiedTime(dir.toNioPath()));
+				targetResolve(dir).attributes().setLastModifiedTime(dir.attributes().lastModifiedTime());
 			return FileVisitResult.CONTINUE;
 		}
 
@@ -647,7 +649,8 @@ public class FileTree implements Cloneable
 
 	/**
 	 * Recursively walks this file tree and deletes its members. Links and junctions are deleted,
-	 * not their targets. A directory is deleted after its contents. If the tree
+	 * not their targets. A directory is deleted after its contents. On Windows, entries with
+	 * the read-only attribute are deleted too. If the tree
 	 * {@link #skipDirs(BiPredicate) skips directories}, a directory is only deleted if it is empty then:
 	 * skipped directories and the directories which contain them stay.
 	 * <p>
@@ -689,7 +692,6 @@ public class FileTree implements Cloneable
 	{
 		private int count_;
 
-
 		@Override
 		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
 		{
@@ -699,8 +701,7 @@ public class FileTree implements Cloneable
 		@Override
 		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
 		{
-			if (file.deleteIfExists())
-				count_++;
+			deleteEntry(file);
 			return FileVisitResult.CONTINUE;
 		}
 
@@ -718,11 +719,42 @@ public class FileTree implements Cloneable
 
 			// filtered trees exclude directories, so only skipped directories can keep a directory from being empty
 			if (spec_.skipDirs == null || dir.children().isEmpty())
-			{
-				if (dir.deleteIfExists())
-					count_++;
-			}
+				deleteEntry(dir);
 			return FileVisitResult.CONTINUE;
+		}
+
+		private void deleteEntry(FilePath path) throws IOException
+		{
+			boolean deleted;
+			try
+			{
+				deleted = path.deleteIfExists();
+			}
+			catch (AccessDeniedException e)
+			{
+				DosFileAttributeView dos = path.attrsNoFollowLinks().view(DosFileAttributeView.class);
+				if (dos == null || !dos.readAttributes().isReadOnly())
+					throw e;
+				dos.setReadOnly(false);
+				try
+				{
+					deleted = path.deleteIfExists();
+				}
+				catch (IOException e2)
+				{
+					try
+					{
+						dos.setReadOnly(true);
+					}
+					catch (IOException e3)
+					{
+						e2.addSuppressed(e3);
+					}
+					throw e2;
+				}
+			}
+			if (deleted)
+				count_++;
 		}
 	}
 

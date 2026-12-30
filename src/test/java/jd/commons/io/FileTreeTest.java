@@ -234,6 +234,20 @@ public class FileTreeTest
 
 
 	@Test
+	public void testDeleteRemovesReadOnlyEntrues(@FilePathTempDir FilePath root) throws IOException
+	{
+		IoTestUtil.assumeWindows();
+		FilePath repo = root.resolve("repo");
+		TestTree.create(repo, ".git/objects/ab/cdef=x", "ro.txt=y");
+		for (FilePath p : List.of(repo.resolve(".git", "objects", "ab", "cdef"), repo.resolve("ro.txt"), repo.resolve(".git", "objects")))
+			p.attributes().set("dos:readonly", true);
+
+		expectEqual(6, FileTree.of(repo).delete()); // repo, .git, objects, ab, cdef, ro.txt
+		expectFalse(repo.existsNoFollowLinks());
+	}
+
+
+	@Test
 	public void testDeleteRemovesDanglingJunction(@FilePathTempDir FilePath root) throws IOException
 	{
 		// the tree walk fails to open a junction whose target is missing: delete must still remove it and go on
