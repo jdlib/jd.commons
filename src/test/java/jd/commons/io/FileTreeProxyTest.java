@@ -360,7 +360,7 @@ public class FileTreeProxyTest
 	@Test
 	public void testFilterProxyFiltersFiles() throws IOException
 	{
-		// the file filter applies to regular files only, directories pass
+		// the file filter applies to all entries which are not directories, directories pass
 		FileTree tree = FileTree.of(p("r")).filterFiles((f,a) -> f.getName().endsWith(".txt"));
 		FileTree.FilterProxy proxy = tree.new FilterProxy(rec);
 
@@ -402,6 +402,59 @@ public class FileTreeProxyTest
 		proxy.visitFileFailed(p("r/x.txt"), new AccessDeniedException("r/x.txt"));
 
 		expectThat(rec.log).elems("failed r/x.txt AccessDeniedException");
+	}
+
+
+	@Test
+	public void testFilterProxyFiltersLinksAsFiles() throws IOException
+	{
+		// the file filter tests every entry which is not a directory, the directory filter none of them
+		FileTree.FilterProxy proxy = FileTree.of(p("r")).filterFiles((f,a) -> false).new FilterProxy(rec);
+		proxy.visitFile(p("r/link"), TestAttrs.symlink());
+		proxy.visitFile(p("r/j"), TestAttrs.junction());
+		proxy.visitFile(p("r/x"), TestAttrs.other());
+		expectThat(rec.log).empty();
+
+		proxy = FileTree.of(p("r")).filterDirs((f,a) -> false).new FilterProxy(rec);
+		proxy.visitFile(p("r/link"), TestAttrs.symlink());
+		proxy.visitFile(p("r/j"), TestAttrs.junction());
+		expectThat(rec.log).elems("file r/link", "file r/j");
+	}
+
+
+	@Test
+	public void testFilterProxyExcludesDirs() throws IOException
+	{
+		// excluded directories are hidden but walked, also a directory at max depth which the walk reports as file
+		FileTree.FilterProxy proxy = FileTree.of(p("r")).excludeDirs().new FilterProxy(rec);
+
+		expectSame(FileVisitResult.CONTINUE, proxy.preVisitDirectory(p("r"), TestAttrs.dir()));
+		expectSame(FileVisitResult.CONTINUE, proxy.preVisitDirectory(p("r/sub"), TestAttrs.dir()));
+		proxy.visitFile(p("r/sub/a.txt"), TestAttrs.file());
+		proxy.visitFile(p("r/sub/deep"), TestAttrs.dir());
+		proxy.visitFile(p("r/sub/link"), TestAttrs.symlink());
+		proxy.postVisitDirectory(p("r/sub"), null);
+		proxy.postVisitDirectory(p("r"), null);
+
+		expectThat(rec.log).elems("file r/sub/a.txt", "file r/sub/link");
+	}
+
+
+	@Test
+	public void testFilterProxySkipsDirs() throws IOException
+	{
+		// a skipped directory is not entered and not reported, the root is never skipped
+		FileTree.FilterProxy proxy = FileTree.of(p("r")).skipDirs((d,a) -> true).new FilterProxy(rec);
+
+		expectSame(FileVisitResult.CONTINUE, proxy.preVisitDirectory(p("r"), TestAttrs.dir()));
+		expectSame(FileVisitResult.SKIP_SUBTREE, proxy.preVisitDirectory(p("r/sub"), TestAttrs.dir()));
+		expectSame(FileVisitResult.SKIP_SUBTREE, proxy.preVisitDirectory(p("r/j"), TestAttrs.junction()));
+		proxy.visitFile(p("r/deep"), TestAttrs.dir());		// a directory at max depth
+		proxy.visitFile(p("r/j2"), TestAttrs.junction());	// a junction which LinksAsFileProxy reports as file
+		proxy.visitFile(p("r/a.txt"), TestAttrs.file());
+		proxy.postVisitDirectory(p("r"), null);
+
+		expectThat(rec.log).elems("pre r", "file r/a.txt", "post r");
 	}
 
 

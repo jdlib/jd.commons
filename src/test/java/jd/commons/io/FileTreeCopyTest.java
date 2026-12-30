@@ -259,6 +259,27 @@ public class FileTreeCopyTest
 	}
 
 
+	@Test
+	public void testCopyExcludeDirsCreatesOnlyDirsWithFiles(@FilePathTempDir FilePath temp) throws IOException
+	{
+		// s2 and s3 contain no .txt file, so they are not created
+		TestTree.create(temp, "src/a.txt=a", "src/b.dat=b", "src/s1/c.txt=c", "src/s2/d.dat=d", "src/s3/", "src/s4/deep/e.txt=e");
+		FilePath out = temp.resolve("out");
+		FileTree.of(temp.resolve("src")).excludeDirs().filterFiles((f,a) -> f.getName().endsWith(".txt")).copy().to(out);
+		TestTree.expectList(out, "src/", "src/a.txt=a", "src/s1/", "src/s1/c.txt=c", "src/s4/", "src/s4/deep/", "src/s4/deep/e.txt=e");
+	}
+
+
+	@Test
+	public void testCopySkipsDirs(@FilePathTempDir FilePath temp) throws IOException
+	{
+		TestTree.create(temp, "src/a.txt=a", "src/.git/config=c", "src/sub/.git/x=x", "src/sub/b.txt=b");
+		FilePath out = temp.resolve("out");
+		FileTree.of(temp.resolve("src")).excludeRoot().skipDirs((d,a) -> d.getName().equals(".git")).copy().to(out);
+		TestTree.expectList(out, "a.txt=a", "sub/", "sub/b.txt=b");
+	}
+
+
 	private static void expectOverwriteExpected(FileTree tree, FilePath target)
 	{
 		expectError(() -> tree.copy(StandardCopyOption.REPLACE_EXISTING).to(target))

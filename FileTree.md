@@ -18,6 +18,8 @@ Given a `FileTree` you can
 	
 `FileTree` lets you restrict operations on the tree to
 - exclude the root
+- exclude directories, so that it consists of files and links only
+- skip directories together with their subtrees
 - apply to descendants matching a filter
 - apply to descendants up to a certain depth
 - follow symbolic links
@@ -26,6 +28,8 @@ Given a `FileTree` you can
 
 Example: Copy the files with ".txt" extension to a target directory, then delete them in the source:
 
-	FileTree txtFiles = srcTree.filterFiles((file,attr) -> file.getName().endsWith(".txt"));
-	txtFiles.copy().to(targetDir);
-	txtFiles.excludeRoot().delete();
+	FileTree txtFiles = srcTree.excludeDirs().filterFiles((file,attr) -> file.getName().endsWith(".txt"));
+	txtFiles.copy().to(targetDir); // creates only the directories which contain .txt files
+	txtFiles.delete();             // deletes the .txt files, keeps all directories
+
+A filtered tree can only be deleted if it excludes directories: else `delete()` throws an `IllegalStateException`.

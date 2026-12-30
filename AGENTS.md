@@ -20,12 +20,14 @@ FilePath.of(..) wraps Path; Files.* static methods become instance methods (see 
 - getTargetType() (follows links); isDirectory()/isRegularFile()/existss() follo links
 - children()<.glob("*.txt")><.filter(p)>.toList()/size()/delete()     (non-recursive)
 - write().append() appends to an existing or creates a missing file
-- FileTree is immutable: excludeRoot() | followLinks() | maxDepth(n) | filter/filterFiles/filterDirs(p) return a new tree
+- FileTree is immutable: excludeRoot() | excludeDirs() | skipDirs(p) | followLinks() | maxDepth(n) | filter/filterFiles/filterDirs(p) return a new tree
 - on Windows deleteRecursively() deletes directory junctions without descending
 - deleteRecursively()  |  delete() (fails on non-empty dir)  |  deleteIfExists()
 - FileTree.of(dir).excludeRoot().copy(REPLACE_EXISTING).to(dest)   copies CONTENTS of dir into dest
   (without excludeRoot(): creates dest/<dirName>/...)
-- FileTree.of(dir).filterFiles((f,attrs) -> ...).toList() / apply(s -> ...) / delete()
+- FileTree.of(dir).filterFiles((f,attrs) -> ...).toList() / apply(s -> ...)   (filterFiles also tests links)
+- delete matching files, keep all dirs: FileTree.of(dir).excludeDirs().filterFiles(..).delete()   (a filtered delete() without excludeDirs() throws)
+- skipDirs((d,attrs) -> d.getName().equals(".git")) prunes subtrees; excludeDirs(): dirs are no members, copy() creates only dirs that receive a file
 - Temp: try (FilePath.Closeable t = FilePath.of(Files.createTempDirectory("x")).toCloseable()) {..}  // deletes recursively
 
 ## Resources

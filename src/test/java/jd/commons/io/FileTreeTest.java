@@ -70,6 +70,12 @@ public class FileTreeTest
 		expectEqual(Integer.MAX_VALUE, tree.getMaxDepth());
 		expectEqual(15, tree.maxDepth(15).getMaxDepth());
 
+		expectFalse(tree.getExcludeDirs());
+		expectTrue(tree.excludeDirs().getExcludeDirs());
+
+		expectNull(tree.getSkipDirs());
+		expectNotNull(tree.skipDirs((d,a) -> true).getSkipDirs());
+
 		expectEqual("Tree[" + base + ']', tree.toString());
 	}
 
@@ -96,6 +102,13 @@ public class FileTreeTest
 			.contains().exactly(base_atxt, base_sub, base_sub_btxt);
 		expectThat(tree.filterDirs((f,a) -> !f.getName().equals("sub")).toList())
 			.contains().exactly(base, base_atxt, base_sub_btxt);
+		expectThat(tree.excludeDirs().toList())
+			.contains().exactly(base_atxt, base_sub_btxt);
+		expectThat(tree.skipDirs((d,a) -> d.getName().equals("sub")).toList())
+			.contains().exactly(base, base_atxt);
+		// the root is never skipped
+		expectThat(tree.skipDirs((d,a) -> true).toList())
+			.contains().exactly(base, base_atxt);
 		// empty tree
 		expectThat(FileTree.of(base.resolve("doesnotexist")).toList()).empty();
 		// coverage for follow-links filter
@@ -127,7 +140,7 @@ public class FileTreeTest
 		TestTree.create(root, "a.txt", "b.txt", "sub/a.txt", "sub/b.txt");
 
 		FileTree tree = FileTree.of(root);
-		tree.filterFiles((p,a) -> p.getName().equals("a.txt")).delete();
+		tree.excludeDirs().filterFiles((p,a) -> p.getName().equals("a.txt")).delete();
 		TestTree.expectList(root, "b.txt", "sub/", "sub/b.txt");
 
 		expectEqual(4, tree.delete()); // <tempdir>/sub/b.txt, <tempdir>/sub/, <tempdir>/b.txt, <tempdir>/
@@ -135,12 +148,53 @@ public class FileTreeTest
 	}
 
 	@Test
-	public void testDeleteFiltered(@FilePathTempDir FilePath root) throws IOException
+	public void testFilteredDeleteNeedsExcludeDirs(@FilePathTempDir FilePath root) throws IOException
 	{
-		TestTree.create(root, "sub/");
-		FileTree tree = FileTree.of(root).excludeRoot().filterDirs((fp,attr) -> false);
-		expectEqual(0, tree.delete());
-		TestTree.expectList(root, "sub/");
+		// a directory filter accepts all files: the delete would delete pom.xml and src/Main.java
+		TestTree.create(root, "pom.xml", "src/Main.java", "target/Main.class");
+		FileTree tree = FileTree.of(root).filterDirs((d,a) -> d.getName().equals("target"));
+		expectError(() -> tree.delete()).isA(IllegalStateException.class).message().contains("excludeDirs()");
+		TestTree.expectList(root, "pom.xml", "src/", "src/Main.java", "target/", "target/Main.class");
+	}
+
+
+	@Test
+	public void testDeleteFilesKeepsDirectories(@FilePathTempDir FilePath root) throws IOException
+	{
+		// a file filter accepts all directories: excludeDirs() keeps them, also the empty ones
+		TestTree.create(root, "a.txt", "b.dat", "sub/c.txt", "empty/");
+		expectEqual(2, FileTree.of(root).excludeDirs().filterFiles((f,a) -> f.getName().endsWith(".txt")).delete());
+		TestTree.expectList(root, "b.dat", "empty/", "sub/");
+	}
+
+
+	@Test
+	public void testDeleteFilesTestsSymbolicLinks(@FilePathTempDir FilePath root) throws IOException
+	{
+		// the file filter also tests links: a link it rejects stays. TestTree skips the test if links can't be created
+		TestTree.create(root, "a.txt", "link -> a.txt");
+		expectEqual(1, FileTree.of(root).excludeDirs().filterFiles((f,a) -> f.getName().endsWith(".txt")).delete());
+		TestTree.expectList(root, "link -> a.txt");
+	}
+
+
+	@Test
+	public void testDeleteFilesTestsJunctions(@FilePathTempDir FilePath root) throws IOException
+	{
+		// the file filter also tests junctions: a junction it rejects stays
+		TestTree.create(root, "a.txt", "sub/b.txt", "j => sub");
+		expectEqual(2, FileTree.of(root).excludeDirs().filterFiles((f,a) -> f.getName().endsWith(".txt")).delete());
+		TestTree.expectList(root, "j => sub", "sub/");
+	}
+
+
+	@Test
+	public void testDeleteKeepsSkippedDirs(@FilePathTempDir FilePath root) throws IOException
+	{
+		// keep/ stays, and with it the root which contains it
+		TestTree.create(root, "a.txt", "keep/k.txt", "sub/b.txt");
+		expectEqual(3, FileTree.of(root).skipDirs((d,a) -> d.getName().equals("keep")).delete()); // a.txt, sub/b.txt, sub/
+		TestTree.expectList(root, "keep/", "keep/k.txt");
 	}
 
 
