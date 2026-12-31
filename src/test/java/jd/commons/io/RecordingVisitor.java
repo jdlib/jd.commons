@@ -14,90 +14,69 @@ package jd.commons.io;
 
 
 import java.io.IOException;
-import java.nio.file.FileVisitResult;
-import java.nio.file.FileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 
 /**
- * A FileVisitor for proxy tests: logs every call as "pre x", "file x", "failed x Exception" or "post x",
- * with "/" as separator, and returns CONTINUE unless a result was scripted for preVisitDirectory, visitFile
- * or visitFileFailed.
+ * A FileTree.Visitor for tests: logs every call as "visit x", "exit x", "failed x Exception" or "pruned x",
+ * with "/" as separator. Names are relative to the given root ("." for the root itself), or the full paths.
  */
-final class RecordingVisitor implements FileVisitor<FilePath>
+final class RecordingVisitor implements FileTree.Visitor
 {
 	final List<String> log = new ArrayList<>();
-	private final Map<String,FileVisitResult> preVisitResults_ = new HashMap<>();
-	private final Map<String,FileVisitResult> visitFileResults_ = new HashMap<>();
-	private final Map<String,FileVisitResult> visitFileFailedResults_ = new HashMap<>();
+	private final FilePath root_;
 
 
-	/**
-	 * Scripts the result of preVisitDirectory for a directory.
-	 * @return this
-	 */
-	RecordingVisitor onPreVisit(String dir, FileVisitResult result)
+	RecordingVisitor()
 	{
-		preVisitResults_.put(dir, result);
-		return this;
+		this(null);
 	}
 
 
 	/**
-	 * Scripts the result of visitFile for a path.
-	 * @return this
+	 * @param root if not null, paths are logged relative to it
 	 */
-	RecordingVisitor onVisitFile(String file, FileVisitResult result)
+	RecordingVisitor(FilePath root)
 	{
-		visitFileResults_.put(file, result);
-		return this;
-	}
-
-
-	/**
-	 * Scripts the result of visitFileFailed for a path.
-	 * @return this
-	 */
-	RecordingVisitor onVisitFileFailed(String file, FileVisitResult result)
-	{
-		visitFileFailedResults_.put(file, result);
-		return this;
+		root_ = root;
 	}
 
 
 	@Override
-	public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs)
+	public void visit(FileTree.Entry entry)
 	{
-		log.add("pre " + name(dir));
-		return preVisitResults_.getOrDefault(name(dir), FileVisitResult.CONTINUE);
+		log.add("visit " + label(entry.getPath()));
 	}
 
 
 	@Override
-	public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs)
+	public void exit(FileTree.Entry dir)
 	{
-		log.add("file " + name(file));
-		return visitFileResults_.getOrDefault(name(file), FileVisitResult.CONTINUE);
+		log.add("exit " + label(dir.getPath()));
 	}
 
 
 	@Override
-	public FileVisitResult visitFileFailed(FilePath file, IOException e)
+	public void failed(FilePath path, IOException e)
 	{
-		log.add("failed " + name(file) + " " + e.getClass().getSimpleName());
-		return visitFileFailedResults_.getOrDefault(name(file), FileVisitResult.CONTINUE);
+		log.add("failed " + label(path) + " " + e.getClass().getSimpleName());
 	}
 
 
 	@Override
-	public FileVisitResult postVisitDirectory(FilePath dir, IOException e)
+	public void pruned(FileTree.Entry dir)
 	{
-		log.add("post " + name(dir) + (e != null ? " " + e.getClass().getSimpleName() : ""));
-		return FileVisitResult.CONTINUE;
+		log.add("pruned " + label(dir.getPath()));
+	}
+
+
+	private String label(FilePath p)
+	{
+		if (root_ == null)
+			return name(p);
+		String rel = name(root_.relativize(p));
+		return rel.isEmpty() ? "." : rel;
 	}
 
 

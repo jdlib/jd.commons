@@ -22,8 +22,10 @@ public class FileTreeDemo
 {
 	public static void run(FilePath src, FilePath target) throws IOException
 	{
-		FileTree txtFiles = FileTree.of(src).excludeDirs().filterFiles((f,a) -> f.getName().endsWith(".txt"));
+		FileTree txtFiles = FileTree.of(src).excludeDirs().filterFiles(e -> e.getName().endsWith(".txt"));
 
+		// two walks, not an atomic move: a file which appears or changes in between may be deleted without being copied.
+		// Use this only on input no other process changes
 		txtFiles.copy().to(target);
 		txtFiles.delete();
 	}

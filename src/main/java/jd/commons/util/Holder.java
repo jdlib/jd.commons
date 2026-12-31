@@ -14,6 +14,7 @@ package jd.commons.util;
 
 
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -115,6 +116,15 @@ public class Holder<V> implements Consumer<V>, Supplier<V>
 	public boolean has(V test)
 	{
 		return Objects.equals(value_, test);
+	}
+
+
+	/**
+	 * @return an Optional for the holder value.
+	 */
+	public Optional<V> toOptional()
+	{
+		return Optional.ofNullable(value_);
 	}
 
 

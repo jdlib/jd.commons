@@ -15,33 +15,24 @@ package jd.commons.io;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.AccessDeniedException;
 import java.nio.file.CopyOption;
+import java.nio.file.FileSystemException;
 import java.nio.file.FileSystemLoopException;
 import java.nio.file.FileVisitOption;
-import java.nio.file.FileVisitResult;
-import java.nio.file.FileVisitor;
-import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.nio.file.attribute.DosFileAttributeView;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
-import java.util.EnumSet;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.function.BiPredicate;
+import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.function.UnaryOperator;
+import java.util.function.Predicate;
 import com.google.errorprone.annotations.CheckReturnValue;
 import jd.commons.check.Check;
-import jd.commons.function.XFunction;
-import jd.commons.util.Utils;
+import jd.commons.function.XPredicate;
+import jd.commons.util.Holder;
 
 
 /**
@@ -52,26 +43,29 @@ import jd.commons.util.Utils;
  * <p>
  * A FileTree can be restricted to
  * <ul>
- * <li>{@link #includeRoot(boolean) include} or {@link #excludeRoot() exclude} the root
- * <li>only consist of the paths which match a {@link FileTree#filter(BiPredicate) filter}
+ * <li>{@link #excludeRoot() exclude} the root
+ * <li>only consist of the files and directories which match a {@link #filterFiles(Predicate) file filter}
+ * 		or {@link #filterDirs(Predicate) directory filter}
  * <li>{@link #excludeDirs() exclude directories}, so that it consists of files and links only
- * <li>{@link #skipDirs(BiPredicate) skip directories} together with their subtrees
+ * <li>{@link #pruneDirs(Predicate) prune directories} together with their subtrees
  * <li>{@link #followLinks() follow symbolic links} (by default links are not followed).
  * <li>only include descendants up to a certain {@link #maxDepth(int) directory depth}
  * </ul>
  * <p>
- * FileTree allows you to visit or list the FilePaths contained in the tree,
- * or apply bulk operations like delete, copy to the members of the tree.
+ * FileTree allows you to {@link #accept(Visitor) visit}, {@link #toList() list} or {@link #findFirst(Predicate) search}
+ * the members of the tree, or apply bulk operations like {@link #delete() delete} and {@link #copy(CopyOption...) copy} to them.
+ * Each member is described by an {@link Entry}: its path, its path relative to the root, its depth and its attributes.
+ * Every operation sees the same members, so {@link #toList()} previews what copy and delete act on.
  * <p>
  * A FileTree is immutable: every configuration method returns a new tree, and
  * one tree can be used for several operations and from several threads.
  * <pre>{@code
- * FileTree txtFiles = FileTree.of(dir).filterFiles((f,attrs) -> f.getName().endsWith(".txt"));
+ * FileTree txtFiles = FileTree.of(dir).filterFiles(e -> e.getName().endsWith(".txt"));
  * txtFiles.copy().to(target);
  * List<FilePath> list = txtFiles.excludeRoot().toList(); // txtFiles itself includes the root
  * }</pre>
  */
-public class FileTree implements Cloneable
+public class FileTree
 {
 	private final FilePath root_;
 	private final Spec spec_;
@@ -88,8 +82,9 @@ public class FileTree implements Cloneable
 		boolean includeRoot = true;
 		boolean followLinks;
 		boolean excludeDirs;
-		BiPredicate<FilePath,BasicFileAttributes> filter;
-		BiPredicate<FilePath,BasicFileAttributes> skipDirs;
+		Predicate<Entry> fileFilter;
+		Predicate<Entry> dirFilter;
+		Predicate<Entry> pruneDirs;
 
 		Spec copy()
 		{
@@ -102,12 +97,6 @@ public class FileTree implements Cloneable
 				throw new AssertionError(e);
 			}
 		}
-
-		Set<FileVisitOption> visitOptions()
-		{
-			return followLinks ? EnumSet.of(FileVisitOption.FOLLOW_LINKS) : EnumSet.noneOf(FileVisitOption.class);
-		}
-
 	}
 
 
@@ -208,8 +197,8 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Returns a tree which follows symbolic links when it is traversed,
-	 * like {@link FileVisitOption#FOLLOW_LINKS}.
+	 * Returns a tree which follows symbolic links and Windows junctions when it is traversed,
+	 * like {@link FileVisitOption#FOLLOW_LINKS}. Without it, both are leaves of the tree.
 	 * @return a new tree
 	 * @see #getFollowLinks()
 	 */
@@ -221,7 +210,8 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * @return if this tree reports the root when {@link #accept(FileVisitor) visited}.
+	 * @return if the root is a member of this tree. By default it is.
+	 * @see #excludeRoot()
 	 */
 	public boolean getIncludeRoot()
 	{
@@ -230,88 +220,81 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Returns a tree which does not report the root when {@link #accept(FileVisitor) visited}.
+	 * Returns a tree whose root is no member: operations act on the content of the root.
+	 * If the root is a symbolic link or junction to a directory, the tree then consists of the content
+	 * of that directory, reported below the root: list, copy and delete act on the content, and keep the link.
+	 * Only the root link is followed this way.
+	 * An error opening or reading the excluded root is still reported, like any error.
 	 * @return a new tree
 	 */
 	@CheckReturnValue
 	public FileTree excludeRoot()
 	{
-		return includeRoot(false);
+		return with(s -> s.includeRoot = false);
 	}
 
 
 	/**
-	 * Returns a tree which reports the root or not when {@link #accept(FileVisitor) visited}.
-	 * @param value true if it should be included
-	 * @return a new tree
+	 * @return the filter for entries which are no directories, or null if it has none.
+	 * @see #filterFiles(Predicate)
 	 */
-	@CheckReturnValue
-	public FileTree includeRoot(boolean value)
+	public Predicate<Entry> getFileFilter()
 	{
-		return with(s -> s.includeRoot = value);
-	}
-
-
-	/**
-	 * @return the filter of this FileTree or null if it has no filter.
-	 */
-	public BiPredicate<FilePath,BasicFileAttributes> getFilter()
-	{
-		return spec_.filter;
+		return spec_.fileFilter;
 	}
 
 
 	/**
 	 * Returns a tree with an additional filter for all entries which are not directories:
 	 * regular files, symbolic links, junctions and other entries. Directories are not filtered.
-	 * @param newFilter a filter, not null
+	 * If the tree {@link #followLinks() follows links}, a link to a directory is a directory.
+	 * If filterFiles is called several times, an entry must match each filter.
+	 * Example:
+	 * <pre>{@code
+	 * FileTree.of(dir).filterFiles(e -> e.getName().endsWith(".txt"))
+	 * }</pre>
+	 * @param filter a filter, not null
 	 * @return a new tree
-	 * @see #filter(BiPredicate)
-	 * @see #getFilter()
+	 * @see #getFileFilter()
 	 */
 	@CheckReturnValue
-	public FileTree filterFiles(BiPredicate<FilePath,BasicFileAttributes> newFilter)
+	public FileTree filterFiles(Predicate<Entry> filter)
 	{
-		Check.notNull(newFilter, "filter");
-		return filter((fp,attrs) -> isDirectory(attrs) || newFilter.test(fp,attrs));
+		Check.notNull(filter, "filter");
+		return with(s -> s.fileFilter = and(s.fileFilter, filter));
 	}
 
 
 	/**
-	 * Returns a tree with an additional filter for directories. The filter is only applied
-	 * to directories, all other paths, including links and junctions, are not filtered.
-	 * Note that if a directory does not match the filter, its subtree is still processed
-	 * (i.e. forwarded to a visitor or contained in the result stream).
-	 * To skip a whole subtree use {@link #skipDirs(BiPredicate)}, to exclude all directories
-	 * use {@link #excludeDirs()}.
-	 * @param newFilter a filter, not null
-	 * @return a new tree
-	 * @see #filter(BiPredicate)
-	 * @see #getFilter()
+	 * @return the filter for directories, or null if it has none.
+	 * @see #filterDirs(Predicate)
 	 */
-	@CheckReturnValue
-	public FileTree filterDirs(BiPredicate<FilePath,BasicFileAttributes> newFilter)
+	public Predicate<Entry> getDirFilter()
 	{
-		Check.notNull(newFilter, "filter");
-		return filter((fp,attrs) -> !isDirectory(attrs) || newFilter.test(fp,attrs));
+		return spec_.dirFilter;
 	}
 
 
 	/**
-	 * Returns a tree with an additional filter: a path is a member of the new tree if
-	 * the existing filter and the new filter accept it.
-	 * Note that if a directory does not match the filter, its subtree is still processed
-	 * (i.e. forwarded to a visitor or contained in the result stream).
-	 * To skip a whole subtree use {@link #skipDirs(BiPredicate)}.
-	 * @param newFilter a filter, not null
+	 * Returns a tree with an additional filter for directories. All other entries, including links and junctions,
+	 * are not filtered. A directory which does not match the filter is no member, but its subtree is still walked:
+	 * its content can be members. To prune a whole subtree use {@link #pruneDirs(Predicate)}, to exclude all directories
+	 * use {@link #excludeDirs()}. If filterDirs is called several times, a directory must match each filter.
+	 * @param filter a filter, not null
 	 * @return a new tree
-	 * @see #getFilter()
+	 * @see #getDirFilter()
 	 */
 	@CheckReturnValue
-	public FileTree filter(BiPredicate<FilePath,BasicFileAttributes> newFilter)
+	public FileTree filterDirs(Predicate<Entry> filter)
 	{
-		Check.notNull(newFilter, "newFilter");
-		return with(s -> s.filter = s.filter != null ? s.filter.and(newFilter) : newFilter);
+		Check.notNull(filter, "filter");
+		return with(s -> s.dirFilter = and(s.dirFilter, filter));
+	}
+
+
+	private static Predicate<Entry> and(Predicate<Entry> existing, Predicate<Entry> added)
+	{
+		return existing != null ? existing.and(added) : added;
 	}
 
 
@@ -330,13 +313,13 @@ public class FileTree implements Cloneable
 	 * regular files, symbolic links, junctions and other entries. Directories are still traversed,
 	 * but they are not members of the tree:
 	 * <ul>
-	 * <li>{@link #toList()} and {@link #accept(FileVisitor)} report no directories
+	 * <li>{@link #toList()} and {@link #accept(Visitor)} report no directories
 	 * <li>{@link #copy(CopyOption...)} creates a directory in the target only when it copies a file into it
 	 * <li>{@link #delete()} deletes no directories
 	 * </ul>
 	 * Example: copy the .txt files below src, creating only the directories which contain such files:
 	 * <pre>{@code
-	 * FileTree.of(src).excludeDirs().filterFiles((f,attrs) -> f.getName().endsWith(".txt")).copy().to(target);
+	 * FileTree.of(src).excludeDirs().filterFiles(e -> e.getName().endsWith(".txt")).copy().to(target);
 	 * }</pre>
 	 * @return a new tree
 	 */
@@ -348,45 +331,38 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * @return the predicate which decides which directories are skipped, or null if no directories are skipped.
-	 * @see #skipDirs(BiPredicate)
+	 * @return the predicate which decides which directories are pruned, or null if no directories are pruned.
+	 * @see #pruneDirs(Predicate)
 	 */
-	public BiPredicate<FilePath,BasicFileAttributes> getSkipDirs()
+	public Predicate<Entry> getPruneDirs()
 	{
-		return spec_.skipDirs;
+		return spec_.pruneDirs;
 	}
 
 
 	/**
-	 * Returns a tree which skips the directories the predicate accepts, together with everything below them:
+	 * Returns a tree which prunes the directories the predicate accepts, together with everything below them:
 	 * they are not traversed and are no members of the tree. Copy leaves them out, delete leaves them
 	 * (and the directories which contain them) in place.
-	 * The predicate is tested for every directory the traversal would enter, including junctions,
-	 * but never for the root. If skipDirs is called several times, a directory is skipped
+	 * The predicate is tested for every directory the traversal would enter, for a directory at the depth limit,
+	 * and for junctions also when the tree does not follow links, so that a pruned junction is no member either.
+	 * If the tree follows links, it is also tested for a link which can't be followed because it loops or its target
+	 * is missing: the entry then describes the link itself, and a pruned one causes no error.
+	 * It is never tested for the root. If pruneDirs is called several times, a directory is pruned
 	 * if any of the predicates accepts it.
 	 * Example:
 	 * <pre>{@code
-	 * FileTree.of(project).skipDirs((d,attrs) -> d.getName().equals(".git")).copy().to(backup);
+	 * FileTree.of(project).pruneDirs(e -> e.getName().equals(".git")).copy().to(backup);
 	 * }</pre>
-	 * @param skip a predicate which returns true for directories to skip, not null
+	 * @param prune a predicate which returns true for directories to prune, not null
 	 * @return a new tree
-	 * @see #getSkipDirs()
+	 * @see #getPruneDirs()
 	 */
 	@CheckReturnValue
-	public FileTree skipDirs(BiPredicate<FilePath,BasicFileAttributes> skip)
+	public FileTree pruneDirs(Predicate<Entry> prune)
 	{
-		Check.notNull(skip, "skip");
-		return with(s -> s.skipDirs = s.skipDirs != null ? s.skipDirs.or(skip) : skip);
-	}
-
-
-	/**
-	 * Returns if the attributes describe a directory: links to directories and junctions
-	 * are no directories, unless the walk follows links and reports the attributes of the target.
-	 */
-	private static boolean isDirectory(BasicFileAttributes attrs)
-	{
-		return FilePath.EntryType.of(attrs) == FilePath.EntryType.DIRECTORY;
+		Check.notNull(prune, "prune");
+		return with(s -> s.pruneDirs = s.pruneDirs != null ? s.pruneDirs.or(prune) : prune);
 	}
 
 
@@ -404,37 +380,70 @@ public class FileTree implements Cloneable
 
 
 	/**
-	 * Recursively walks this file tree and invokes the visitor for each path encountered.
-	 * Tree traversal is depth-first, using the {@link #getFollowLinks() link handling},
-	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion} and
-	 * {@link #getFilter() filter settings}, {@link #getExcludeDirs() excluded} and
-	 * {@link #getSkipDirs() skipped directories} of this tree to enumerate its members.
+	 * Walks this tree depth-first and reports its members to the visitor, see {@link Visitor}.
+	 * The members follow from the {@link #getFollowLinks() link handling}, {@link #getMaxDepth() max depth},
+	 * {@link #getIncludeRoot() root inclusion}, {@link #getFileFilter() file} and {@link #getDirFilter() directory filters},
+	 * {@link #getExcludeDirs() excluded} and {@link #getPruneDirs() pruned directories} of this tree.
+	 * If the root does not exist, the tree is empty and the visitor is not called.
+	 * Since Visitor has one abstract method, a lambda can visit the members:
+	 * <pre>{@code
+	 * tree.accept(e -> System.out.println(e.getRelativePath()));
+	 * }</pre>
 	 * @param visitor a visitor, not null
-	 * @throws IOException if an I/O error occurs
+	 * @throws IOException if an I/O error occurs, or the visitor throws it
 	 */
-	public void accept(FileVisitor<FilePath> visitor) throws IOException
+	public void accept(Visitor visitor) throws IOException
 	{
 		Check.notNull(visitor, "visitor");
-		walk(visitor, null);
+		if (!isRootMissing())
+			walk(visitor, null);
 	}
 
 
 	/**
-	 * Walks the tree. Root inclusion, filter, excluded and skipped directories are applied here.
-	 * @param visitor a visitor
-	 * @param outer optional outermost wrapper around the whole visitor chain: It sees every
-	 * 		every visited path
-	 * @throws IOException
+	 * Returns the first member which the predicate accepts, in the order of {@link #accept(Visitor)}.
+	 * The walk ends when it is found.
+	 * @param predicate a predicate, not null
+	 * @return the entry of the member, or empty if no member matches
+	 * @throws IOException if an I/O error occurs before the member is found
 	 */
-	private void walk(FileVisitor<FilePath> visitor, UnaryOperator<FileVisitor<FilePath>> outer) throws IOException
+	public Optional<Entry> findFirst(Predicate<Entry> predicate) throws IOException
 	{
-		if (!spec_.includeRoot)
-			visitor = new SkipRootProxy(visitor);
-		if (spec_.filter != null || spec_.excludeDirs || spec_.skipDirs != null)
-			visitor = new FilterProxy(visitor);
-		if (outer != null)
-			visitor = outer.apply(visitor);
-		Files.walkFileTree(root_.toNioPath(), spec_.visitOptions(), spec_.maxDepth, new VisitorAdapter(visitor));
+		Check.notNull(predicate, "predicate");
+		if (isRootMissing())
+			return Optional.empty();
+		Holder<Entry> found = new Holder<>();
+		Holder<FileTreeWalk> walk = new Holder<>();
+		walk.set(new FileTreeWalk(this, entry -> {
+			if (predicate.test(entry)) // stop() ends the walk before another visit
+			{
+				found.set(entry);
+				walk.get().stop();
+			}
+		}));
+		walk.get().run();
+		return found.toOptional();
+	}
+
+
+	/**
+	 * Returns if the root is missing: then the tree is empty, and every operation does nothing.
+	 * A broken link exists as link. Unlike {@link FilePath#existsNoFollowLinks()} this is false if the
+	 * root can't be read, for example when access is denied: then the operation runs and reports the error.
+	 */
+	boolean isRootMissing()
+	{
+		return root_.getEntryType() == FilePath.EntryType.NOT_FOUND;
+	}
+
+
+	/**
+	 * Walks the tree, see {@link FileTreeWalk}.
+	 * @param ignore null, or ignores the directories it accepts: they are not reported, and not walked
+	 */
+	void walk(Visitor visitor, XPredicate<FilePath,IOException> ignore) throws IOException
+	{
+		new FileTreeWalk(this, visitor).ignore(ignore).run();
 	}
 
 
@@ -444,7 +453,7 @@ public class FileTree implements Cloneable
 	 * If the root is included (the default) it is copied to {@code target/<root name>}, where the name
 	 * is taken from the absolute, normalized root path (so {@code .} is named after the working directory).
 	 * If the root is excluded its contents are copied into the target.
-	 * {@link #skipDirs(BiPredicate) Skipped directories} are not copied. If the tree
+	 * {@link #pruneDirs(Predicate) Pruned directories} are not copied. If the tree
 	 * {@link #excludeDirs() excludes directories}, a directory is only created in the target
 	 * when a file is copied into it. A directory at {@link #maxDepth(int) depth limit} is copied
 	 * as empty directory.
@@ -460,690 +469,283 @@ public class FileTree implements Cloneable
 	 * The copy never descends into a directory it has written to, even if a link
 	 * inside the tree points into the target: such a directory is skipped.
 	 * <p>
+	 * The target itself may be reached through a link. Below the target the copy merges into existing
+	 * directories, but never writes through a symbolic link or junction, which could lead outside the target:
+	 * if a link or a file is where the copy needs a directory, the copy fails with a {@link FileSystemException}.
+	 * A directory where the copy writes a file is never replaced, even with {@link StandardCopyOption#REPLACE_EXISTING}:
+	 * the copy fails with a {@link FileSystemException} too.
+	 * <p>
 	 * The copy follows the same links the walk: a symbolic link which is not followed (all links unless
 	 * {@link #followLinks()} is set, and broken links) is copied as link,
 	 * with its target unchanged. On Windows this requires the privilege to create symbolic links.
-	 * A followed link to a directory is copied as directory. A Windows junction is entered like a directory.
-	 * A junction that leads to a directory the walk is inside (a loop) makes the copy fail with {@link FileSystemLoopException},
-	 * a junction whose target is missing with a {@link NoSuchFileException}.
+	 * A followed link to a directory is copied as directory.
+	 * A Windows junction is a leaf like a symbolic link unless the tree follows links, but the copy can't recreate it:
+	 * a junction which is a member of the tree makes the copy fail with a {@link FileSystemException}. Exclude it with
+	 * a {@link #filterFiles(Predicate) filter} or {@link #pruneDirs(Predicate) pruneDirs}, or follow links to copy its content.
+	 * A followed link or junction which leads to a directory the walk is inside (a loop) makes the copy fail
+	 * with a {@link FileSystemLoopException}, a followed junction whose target is missing with a {@link NoSuchFileException}.
+	 * <p>
+	 * An entry which is neither a directory, a regular file nor a link, like a device, a named pipe, a socket,
+	 * or on Windows a file reparse point such as an app execution alias, makes the copy fail with a {@link FileSystemException}
+	 * before it is opened: copying a named pipe would block. Exclude such entries with a filter, for example
+	 * {@code filterFiles(e -> e.getType() != FilePath.EntryType.OTHER)}.
+	 * <p>
+	 * A file which exists in the target makes the copy fail with a {@link java.nio.file.FileAlreadyExistsException}, unless an option says otherwise:
+	 * {@link StandardCopyOption#REPLACE_EXISTING} replaces it, {@link TreeCopyOption#SKIP_EXISTING} keeps it.
+	 * Both apply to files, links and other entries in the target. A directory in the place of a file still makes the copy fail.
+	 * <p>
+	 * With {@link StandardCopyOption#COPY_ATTRIBUTES} a directory the copy creates gets the attributes of its source
+	 * directory, including its last modified time after its content is copied. A directory which already exists in the target
+	 * keeps its attributes. A parent which the copy creates for a directory the tree does not contain gets none from the source.
 	 * <p>
 	 * Files copied before any failure stay in the target.
-	 * @param options the copy options
+	 * @param options the copy options. The builder keeps a copy of the array.
 	 * @return the FileTarget builder
+	 * @throws IllegalArgumentException if the tree {@link #followLinks() follows links} and the options contain
+	 * 		{@link LinkOption#NOFOLLOW_LINKS}: the copy follows the same links as the walk, or if the options contain
+	 * 		both {@link StandardCopyOption#REPLACE_EXISTING} and {@link TreeCopyOption#SKIP_EXISTING}
 	 */
 	@CheckReturnValue
 	public FileTarget copy(CopyOption... options)
 	{
-		return new FileTarget()
-		{
-			@Override
-			public FilePath to(FilePath target) throws IOException
-			{
-				Check.notNull(target, "target");
-				execute(target);
-				return target;
-			}
-
-			private void execute(FilePath target) throws IOException
-			{
-				if (!root_.existsNoFollowLinks())
-					return; // nothing to copy
-				FilePath rootTarget = getRootTargetOrFail(target);
-
-				// the copy will go to rootTarget (target/<rootname> or target/ if the root is excluded).
-				// reject it if it is the root or inside it, comparing real paths
-				if (target.isWithin(root_) || rootTarget.isWithin(root_))
-					throw new IllegalArgumentException("cannot copy " + root_ + " into itself: " + rootTarget);
-				// reject it if the root is inside rootTarget and the copy would overwrite source files
-				checkNoOverlap(rootTarget);
-
-				if (!target.exists())
-					target.createDirectories();
-				else
-					Check.path(target, "target").isDir();
-
-				CopyVisitor visitor = new CopyVisitor(target, rootTarget, options);
-				walk(visitor, inner -> new JunctionLoopProxy(new SkipOutputProxy(inner, visitor.outputDirs_)));
-			}
-
-			/**
-			 * The copy keeps each file's path relative to the root: root/a/b.txt goes to rootTarget/a/b.txt.
-			 * If the root lies inside rootTarget, such a target can be a file of the source tree.
-			 * Example: root dist/app, rootTarget dist. The source file dist/app/app/f.txt is copied
-			 * to dist/app/f.txt and overwrites the source file there.
-			 * This happens whenever the root contains the path from rootTarget down to the root (here: app),
-			 * so the the copy is rejected in this casae only.
-			 */
-			private void checkNoOverlap(FilePath rootTarget) throws IOException
-			{
-				if (!rootTarget.exists() || !root_.isWithin(rootTarget))
-					return;
-				Path rootReal = root_.toNioPath().toRealPath();
-				Path down = rootTarget.toNioPath().toRealPath().relativize(rootReal);
-				Path overlap = rootReal.resolve(down);
-				if (Files.exists(overlap, LinkOption.NOFOLLOW_LINKS))
-					throw new IllegalArgumentException("cannot copy " + root_ + " to " + rootTarget + ": it would overwrite " + overlap);
-			}
-		};
-	}
-
-
-	/**
-	 * Given a user supplied target for a copy, return a root FilePath where the copy is put:
-	 * <ul>
-	 * <li>{@code target/<root-name>} if the root is included, else the target
-	 * <li>the name is taken from the absolute normalized root, so it is also defined
-	 * 		for relative roots and roots containing "." or ".."
-	 * </ul>
-	 * Accesses no files, package-private for tests.
-	 * @throws IllegalStateException if the root has no name and is included
-	 */
-	FilePath getRootTargetOrFail(FilePath target)
-	{
-		if (!spec_.includeRoot)
-			return target;
-		String name = root_.toAbsolutePath().normalize().getName();
-		if (name.isEmpty())
-			throw new IllegalStateException("root " + root_ + " has no name, use excludeRoot()");
-		return target.resolve(name);
-	}
-
-
-	private class CopyVisitor implements FileVisitor<FilePath>
-	{
-		private final FilePath rootTarget_;
-		private final CopyOption[] options_;
-		private final CopyOption[] linkOptions_; // options_ + NOFOLLOW_LINKS: copies a link as a link
-		private final boolean copyAttrs_;
-		private final Set<Path> outputDirs_ = new HashSet<>();
-		private final Set<FilePath> handledDirs_ = new HashSet<>(); // target dirs already created and recorded in outputDirs_
-
-		private CopyVisitor(FilePath target, FilePath rootTarget, CopyOption[] options) throws IOException
-		{
-			rootTarget_ = rootTarget;
-			options_	= options;
-			linkOptions_= Utils.addLast(CopyOption.class, options, LinkOption.NOFOLLOW_LINKS);
-			copyAttrs_	= Utils.contains(StandardCopyOption.COPY_ATTRIBUTES, options);
-			outputDirs_.add(target.toNioPath().toRealPath());
-		}
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			FilePath targetDir = targetResolve(dir);
-			if (copyAttrs_ && !targetDir.exists())
-			{
-				createDirectories(targetDir.getParent()); // missing if a filter rejected the parent
-				// the tree walk entered dir, so its copy is a directory: follow a linked dir, instead of copying the link
-				Files.copy(dir.toNioPath(), targetDir.toNioPath(), StandardCopyOption.COPY_ATTRIBUTES); // creates an empty dir with attrs
-				recordOutput(targetDir);
-			}
-			else
-				createDirectories(targetDir);
-
-			return FileVisitResult.CONTINUE;
-		}
-
-		/**
-		 * Creates a directory and its missing parents, and records each one as output, also if it existed:
-		 * the copy writes into it. Parents are created on the side when a filter rejected their source directory.
-		 */
-		private void createDirectories(FilePath dir) throws IOException
-		{
-			if (handledDirs_.contains(dir))
-				return;
-			if (!dir.exists())
-			{
-				createDirectories(dir.getParent()); // ends at the target, which exists
-				dir.createDirectory();
-			}
-			recordOutput(dir);
-		}
-
-		private void recordOutput(FilePath dir) throws IOException
-		{
-			handledDirs_.add(dir);
-			outputDirs_.add(dir.toNioPath().toRealPath());
-		}
-
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
-		{
-			// the walk reports a directory at the depth limit here, without entering it: create it empty
-			if (isDirectory(attrs))
-			{
-				preVisitDirectory(file, attrs);
-				return postVisitDirectory(file, null);
-			}
-
-			FilePath targetFile = targetResolve(file);
-			createDirectories(targetFile.getParent());
-			// the tree walk reports link attributes only for a link it did not follow: copy it as link
-			file.copy(attrs.isSymbolicLink() ? linkOptions_ : options_).to(targetFile);
-			return FileVisitResult.CONTINUE;
-		}
-
-		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-		{
-			throw e;
-		}
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			if (e != null)
-				throw e;
-			if (copyAttrs_) // adding children may have changed modified time
-				targetResolve(dir).attributes().setLastModifiedTime(dir.attributes().lastModifiedTime());
-			return FileVisitResult.CONTINUE;
-		}
-
-		private FilePath targetResolve(FilePath path)
-		{
-			// the walked paths start with the root, so the relative part never contains ".."
-			return rootTarget_.resolve(root_.relativize(path));
-		}
+		return new FileTreeCopy(this, options);
 	}
 
 
 	/**
 	 * Recursively walks this file tree and deletes its members. Links and junctions are deleted,
-	 * not their targets. A directory is deleted after its contents. On Windows, entries with
+	 * not their targets, except for an {@link #excludeRoot() excluded} root link: then the content of
+	 * the directory it leads to is deleted and the link stays. A directory is deleted after its contents. On Windows, entries with
 	 * the read-only attribute are deleted too. If the tree
-	 * {@link #skipDirs(BiPredicate) skips directories}, a directory is only deleted if it is empty then:
-	 * skipped directories and the directories which contain them stay.
+	 * {@link #pruneDirs(Predicate) prunes directories}, pruned directories and the directories which contain them stay.
 	 * <p>
 	 * A tree with a filter can only be deleted if it {@link #excludeDirs() excludes directories},
 	 * so that the delete never deletes a directory. Without that it would be unclear which directories
-	 * to delete: a {@link #filterFiles(BiPredicate) file filter} accepts all directories,
-	 * a {@link #filterDirs(BiPredicate) directory filter} accepts all files. Example:
+	 * to delete: a {@link #filterFiles(Predicate) file filter} accepts all directories,
+	 * a {@link #filterDirs(Predicate) directory filter} accepts all files. Example:
 	 * <pre>{@code
-	 * FileTree.of(dir).excludeDirs().filterFiles((f,attrs) -> f.getName().endsWith(".tmp")).delete();
+	 * FileTree.of(dir).excludeDirs().filterFiles(e -> e.getName().endsWith(".tmp")).delete();
 	 * }</pre>
 	 * The same holds for a tree with a {@link #maxDepth(int) max depth}: the directories at the depth limit
 	 * are not entered, so they could not be deleted. With {@link FileTree#excludeDirs()} the delete deletes
 	 * the files up to the depth itself.
 	 * Delete does not support {@link #followLinks()}.
+	 * <p>
+	 * Delete refuses a tree whose root is a file system root, like {@code /} or {@code C:\},
+	 * before it deletes anything, whatever the other settings: an excluded root, a filter or a max depth
+	 * would still expose everything below it. This also holds for a root which leads to a file system root
+	 * through {@code ..}, a link or a junction, unless the root is a link and included: then only the link is deleted.
+	 * <p>
+	 * An entry which can't be deleted, or a directory which can't be read, does not stop the delete:
+	 * it goes on with the other members and keeps the directories which contain a failed entry.
+	 * Then it throws the failure: a single one as is, several as {@link FileSystemException} which carries
+	 * the first 64 as {@link Throwable#getSuppressed() suppressed} exceptions.
+	 * <p>
+	 * The delete is not safe against a concurrent change of the tree: if another process replaces a directory
+	 * by a link while the delete walks the tree, the delete may follow the link and delete outside the tree.
+	 * Delete only trees which no untrusted process can write to. {@link java.nio.file.SecureDirectoryStream},
+	 * which would prevent this, is not available on all file systems, for example not on Windows.
 	 * @return the number of deleted files and directories
-	 * @throws IOException if an I/O error occurs
-	 * @throws IllegalStateException if the tree follows links, or has a filter or a max depth but does not exclude directories
-	 * @see Files#walkFileTree(Path, FileVisitor)
+	 * @throws IOException if any member could not be deleted or read
+	 * @throws IllegalStateException if the tree follows links, or has a filter or a max depth but does not exclude directories,
+	 * 		or if its root is a file system root
 	 */
 	public int delete() throws IOException
 	{
-		if (spec_.followLinks)
-			throw new IllegalStateException("delete does not support followLinks()");
-		if (spec_.filter != null && !spec_.excludeDirs)
-			throw new IllegalStateException("a filtered delete() needs excludeDirs(), else it is unclear which directories to delete");
-		if (spec_.maxDepth != Integer.MAX_VALUE && !spec_.excludeDirs)
-			throw new IllegalStateException("a delete() with maxDepths needs excludeDirs(), else it fails on the non-empty directories at the depth limit");
-
-		if (!root_.existsNoFollowLinks())
-			return 0;
-
-		DeleteVisitor visitor = new DeleteVisitor();
-		walk(visitor, LinksAsFileProxy::new);
-		return visitor.count_;
-	}
-
-
-	private class DeleteVisitor implements FileVisitor<FilePath>
-	{
-		private int count_;
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			return FileVisitResult.CONTINUE;
-		}
-
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
-		{
-			deleteEntry(file);
-			return FileVisitResult.CONTINUE;
-		}
-
-		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-		{
-			throw e;
-		}
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			if (e != null)
-				throw e;
-
-			// filtered trees exclude directories, so only skipped directories can keep a directory from being empty
-			if (spec_.skipDirs == null || dir.children().isEmpty())
-				deleteEntry(dir);
-			return FileVisitResult.CONTINUE;
-		}
-
-		private void deleteEntry(FilePath path) throws IOException
-		{
-			boolean deleted;
-			try
-			{
-				deleted = path.deleteIfExists();
-			}
-			catch (AccessDeniedException e)
-			{
-				DosFileAttributeView dos = path.attrsNoFollowLinks().view(DosFileAttributeView.class);
-				if (dos == null || !dos.readAttributes().isReadOnly())
-					throw e;
-				dos.setReadOnly(false);
-				try
-				{
-					deleted = path.deleteIfExists();
-				}
-				catch (IOException e2)
-				{
-					try
-					{
-						dos.setReadOnly(true);
-					}
-					catch (IOException e3)
-					{
-						e2.addSuppressed(e3);
-					}
-					throw e2;
-				}
-			}
-			if (deleted)
-				count_++;
-		}
+		return new FileTreeDelete(this).run();
 	}
 
 
 	/**
-	 * Returns the members of this tree as list.
-	 * Tree traversal is depth-first, using the {@link #getFollowLinks() link handling},
-	 * {@link #getMaxDepth() max depth}, {@link #getIncludeRoot() root inclusion},
-	 * {@link #getFilter() filter settings}, {@link #getExcludeDirs() excluded} and
-	 * {@link #getSkipDirs() skipped directories} of this tree to enumerate its members.
+	 * Returns the paths of the members of this tree as list, in the order of {@link #accept(Visitor)}.
 	 * @return the list, empty if the root does not exist
 	 * @throws IOException if an I/O error occurs
 	 */
 	public List<FilePath> toList() throws IOException
 	{
 		List<FilePath> list = new ArrayList<>();
-		if (root_.existsNoFollowLinks()) // else the walk would fail. A broken link is treated as nenber
-			walk(new CollectVisitor(list), null);
+		accept(entry -> list.add(entry.getPath()));
 		return list;
 	}
 
 
-	private static class CollectVisitor implements FileVisitor<FilePath>
+	/**
+	 * Options of {@link FileTree#copy(CopyOption...)} in addition to the {@link StandardCopyOption standard ones}.
+	 */
+	public enum TreeCopyOption implements CopyOption
 	{
-		private final List<FilePath> list_;
+		/**
+		 * Keeps a file, link or other entry which exists in the target, instead of failing like a copy without options,
+		 * or replacing it like {@link StandardCopyOption#REPLACE_EXISTING}. A directory in the place of a file
+		 * still makes the copy fail. Contradicts REPLACE_EXISTING.
+		 */
+		SKIP_EXISTING
+	}
 
-		CollectVisitor(List<FilePath> list)
+
+	/**
+	 * Describes an entry of a tree walk. The attributes are those the walk read: if the tree
+	 * {@link #followLinks() follows links}, a link which leads somewhere has the attributes and the type of its target.
+	 */
+	public static final class Entry
+	{
+		private final FilePath path_;
+		private final FilePath root_;
+		private final int depth_;
+		private final BasicFileAttributes attrs_;
+		private final FilePath.EntryType type_;
+
+
+		Entry(FilePath path, FilePath root, int depth, BasicFileAttributes attrs)
 		{
-			list_ = list;
+			path_  = path;
+			root_  = root;
+			depth_ = depth;
+			attrs_ = attrs;
+			type_  = FilePath.EntryType.of(attrs);
 		}
 
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs)
+
+		/**
+		 * @return the path. It starts with the root of the tree, also if an excluded root link was followed.
+		 */
+		public FilePath getPath()
 		{
-			list_.add(dir);
-			return FileVisitResult.CONTINUE;
+			return path_;
 		}
 
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs)
+
+		/**
+		 * @return the path relative to the root of the tree. It is empty for the root, and never contains "..".
+		 */
+		public FilePath getRelativePath()
 		{
-			list_.add(file);
-			return FileVisitResult.CONTINUE;
+			return root_.relativize(path_);
 		}
 
+
+		/**
+		 * @return the name of the entry, see {@link FilePath#getName()}
+		 */
+		public String getName()
+		{
+			return path_.getName();
+		}
+
+
+		/**
+		 * @return the depth: 0 for the root, 1 for its children, and so on
+		 */
+		public int getDepth()
+		{
+			return depth_;
+		}
+
+
+		/**
+		 * @return if this is the root of the tree
+		 */
+		public boolean isRoot()
+		{
+			return depth_ == 0;
+		}
+
+
+		/**
+		 * @return the type of the entry. Without {@link FileTree#followLinks()} it is the entry itself, so a link is
+		 * 		{@link FilePath.EntryType#SYMBOLIC_LINK} or {@link FilePath.EntryType#JUNCTION}. With it, a link which
+		 * 		leads somewhere has the type of its target, and only a broken link is a link.
+		 */
+		public FilePath.EntryType getType()
+		{
+			return type_;
+		}
+
+
+		/**
+		 * @return if the entry is a directory of the tree: a directory, or a followed link or junction to one
+		 */
+		public boolean isDirectory()
+		{
+			return type_ == FilePath.EntryType.DIRECTORY;
+		}
+
+
+		/**
+		 * @return the attributes the walk read
+		 */
+		public BasicFileAttributes getAttributes()
+		{
+			return attrs_;
+		}
+
+
 		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
+		public String toString()
+		{
+			return path_.toString();
+		}
+	}
+
+
+	/**
+	 * Receives the members of a tree walk, see {@link FileTree#accept(Visitor)}.
+	 * <ul>
+	 * <li>{@link #visit(Entry)} is called for each member, a directory before its content.
+	 * <li>{@link #exit(Entry)} is called after the content of each member directory, so visit and exit pair up
+	 * 		for every entry whose {@link Entry#isDirectory()} is true. A directory at the depth limit has no content.
+	 * 		A link or junction which is not followed is no directory: it gets no exit.
+	 * <li>{@link #failed(FilePath, IOException)} is called for each error, also for an entry which is no member,
+	 * 		like a hidden directory or an excluded root. By default it throws the error, which ends the walk.
+	 * 		If it returns, the walk goes on. An error while reading a directory comes before that directory's exit.
+	 * <li>{@link #pruned(Entry)} is called for each directory which {@link FileTree#pruneDirs(Predicate)} prunes.
+	 * </ul>
+	 * The walk is depth-first. The order of siblings is that of the file system, and is unspecified.
+	 * The walk can't be steered from the visitor: which entries it reaches is decided by the tree alone,
+	 * so that every operation sees the same members. To end a search early, use {@link FileTree#findFirst(Predicate)}.
+	 */
+	@FunctionalInterface
+	public interface Visitor
+	{
+		/**
+		 * Called for each member.
+		 * @param entry the member
+		 * @throws IOException if the visitor fails: it ends the walk
+		 */
+		void visit(Entry entry) throws IOException;
+
+
+		/**
+		 * Called after the content of a member directory.
+		 * @param dir the directory
+		 * @throws IOException if the visitor fails: it ends the walk
+		 */
+		default void exit(Entry dir) throws IOException
+		{
+		}
+
+
+		/**
+		 * Called for an error: a path whose attributes can't be read, a directory which can't be opened or read,
+		 * or with {@link FileTree#followLinks()} a link which leads to a directory the walk is inside
+		 * ({@link java.nio.file.FileSystemLoopException}). The default implementation throws the error, which ends the walk.
+		 * @param path the path
+		 * @param e the error
+		 * @throws IOException to end the walk
+		 */
+		default void failed(FilePath path, IOException e) throws IOException
 		{
 			throw e;
 		}
 
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			if (e != null)
-				throw e;
-			return FileVisitResult.CONTINUE;
-		}
-	}
-
-
-	// a file visitor for java.nio.file.Path translating Paths to FilePath
-	// package-private for tests
-	static class VisitorAdapter implements FileVisitor<Path>
-	{
-		private final FileVisitor<FilePath> inner_;
-
-
-		public VisitorAdapter(FileVisitor<FilePath> inner)
-		{
-			inner_ = inner;
-		}
-
-
-		@Override
-		public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException
-		{
-			return inner_.preVisitDirectory(FilePath.of(dir), attrs);
-		}
-
-
-		@Override
-		public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException
-		{
-			return inner_.visitFile(FilePath.of(file), attrs);
-		}
-
-
-		@Override
-		public FileVisitResult visitFileFailed(Path file, IOException e) throws IOException
-		{
-			return inner_.visitFileFailed(FilePath.of(file), e);
-		}
-
-
-		@Override
-		public FileVisitResult postVisitDirectory(Path dir, IOException e) throws IOException
-		{
-			return inner_.postVisitDirectory(FilePath.of(dir), e);
-		}
-	}
-
-
-	private static abstract class ProxyVisitor implements FileVisitor<FilePath>
-	{
-		protected final FileVisitor<FilePath> inner_;
-
-		public ProxyVisitor(FileVisitor<FilePath> inner)
-		{
-			inner_ = inner;
-		}
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			return inner_.preVisitDirectory(dir, attrs);
-		}
-
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
-		{
-			return inner_.visitFile(file, attrs);
-		}
-
-		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-		{
-			return inner_.visitFileFailed(file, e);
-		}
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			return inner_.postVisitDirectory(dir, e);
-		}
-	}
-
-
-	// a FileVisitor which continues a path if it equals the root
-	class SkipRootProxy extends ProxyVisitor
-	{
-		public SkipRootProxy(FileVisitor<FilePath> inner)
-		{
-			super(inner);
-		}
-
-		private boolean isRoot(FilePath fp)
-		{
-			return root_.equals(fp);
-		}
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			return isRoot(dir) ? FileVisitResult.CONTINUE : super.preVisitDirectory(dir, attrs);
-		}
-
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
-		{
-			return isRoot(file) ? FileVisitResult.TERMINATE : inner_.visitFile(file, attrs);
-		}
-
-		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-		{
-			if (isRoot(file))
-				throw e;
-			return inner_.visitFileFailed(file, e);
-		}
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			return isRoot(dir) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
-		}
-	}
-
-
-	/**
-	 * A FileVisitor which forwards the members of the tree to another visitor:
-	 * <ul>
-	 * <li>a skipped directory is not entered: preVisitDirectory returns SKIP_SUBTREE
-	 * <li>a directory which is no member (excluded directories, or rejected by the filter)
-	 * 		is hidden from the inner visitor, but its subtree is still walked
-	 * <li>other paths are forwarded if the filter accepts them
-	 * </ul>
-	 * Package-private for tests.
-	 */
-	class FilterProxy extends ProxyVisitor
-	{
-		private final Set<FilePath> hiddenDirs_ = new HashSet<>();
-
-		public FilterProxy(FileVisitor<FilePath> inner)
-		{
-			super(inner);
-		}
-
-		private boolean skip(FilePath dir, BasicFileAttributes attrs)
-		{
-			return spec_.skipDirs != null && !root_.equals(dir) && spec_.skipDirs.test(dir, attrs);
-		}
-
-		private boolean isMember(FilePath fp, BasicFileAttributes attrs)
-		{
-			if (spec_.excludeDirs && isDirectory(attrs))
-				return false;
-			return spec_.filter == null || spec_.filter.test(fp, attrs);
-		}
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			if (skip(dir, attrs))
-				return FileVisitResult.SKIP_SUBTREE;
-			if (isMember(dir, attrs))
-				return inner_.preVisitDirectory(dir, attrs);
-			hiddenDirs_.add(dir);
-			return FileVisitResult.CONTINUE; // a hidden directory is still walked
-		}
 
 		/**
-		 * The walk also reports directories here: a directory at max depth, and a junction
-		 * which LinksAsFileProxy reports as file.
+		 * Called for a directory which {@link FileTree#pruneDirs(Predicate)} prunes: it is no member, and its content is not walked.
+		 * @param dir the directory
+		 * @throws IOException if the visitor fails: it ends the walk
 		 */
-		@Override
-		public FileVisitResult visitFile(FilePath file, BasicFileAttributes attrs) throws IOException
+		default void pruned(Entry dir) throws IOException
 		{
-			if (attrs.isDirectory() && skip(file, attrs))
-				return FileVisitResult.CONTINUE;
-			return isMember(file, attrs) ? inner_.visitFile(file, attrs) : FileVisitResult.CONTINUE;
-		}
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			boolean hidden = hiddenDirs_.remove(dir);
-			return hidden && (e == null) ? FileVisitResult.CONTINUE : inner_.postVisitDirectory(dir, e);
-		}
-	}
-
-
-	/**
-	 * A FileVisitor which skips the directories a copy has written to
-	 * so that a link inside the source tree into the copy target cannot make the copy
-	 * depend on its output.
-	 * Package-private for tests, which replace the file access by a realPath function.
-	 */
-	static class SkipOutputProxy extends ProxyVisitor
-	{
-		private final Set<Path> outputDirs_;
-		private final XFunction<FilePath,Path,IOException> realPath_;
-
-		public SkipOutputProxy(FileVisitor<FilePath> inner, Set<Path> outputDirs)
-		{
-			this(inner, outputDirs, dir -> dir.toNioPath().toRealPath());
-		}
-
-		/**
-		 * @param outputDirs the real paths of the directories the copy has written to.
-		 * 		The copy adds to the set while it runs.
-		 */
-		SkipOutputProxy(FileVisitor<FilePath> inner, Set<Path> outputDirs, XFunction<FilePath,Path,IOException> realPath)
-		{
-			super(inner);
-			outputDirs_ = outputDirs;
-			realPath_	= realPath;
-		}
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			return outputDirs_.contains(realPath_.apply(dir)) ?
-				FileVisitResult.SKIP_SUBTREE :
-				inner_.preVisitDirectory(dir, attrs);
-		}
-	}
-
-
-	/**
-	 * Treats links as files: call visitFile of the inner visitor for
-	 * symbolic links or junctions, and does not descend into them.
-	 * Package-private for tests, which replace the file access by a function to read attributes.
-	 */
-	static class LinksAsFileProxy extends ProxyVisitor
-	{
-		private final XFunction<FilePath,BasicFileAttributes,IOException> readAttrsNoFollowLinks_;
-
-		public LinksAsFileProxy(FileVisitor<FilePath> inner)
-		{
-			this(inner, file -> Files.readAttributes(file.toNioPath(), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS));
-		}
-
-		LinksAsFileProxy(FileVisitor<FilePath> inner, XFunction<FilePath,BasicFileAttributes,IOException> readAttrsNoFollowLinks)
-		{
-			super(inner);
-			readAttrsNoFollowLinks_ = readAttrsNoFollowLinks;
-		}
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			if (!FilePath.EntryType.of(attrs).isLink())
-				return inner_.preVisitDirectory(dir, attrs);
-			FileVisitResult result = inner_.visitFile(dir, attrs);
-			return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
-		}
-
-		/**
-		 * The JDK tree walk opens a junction like a directory before it calls preVisitDirectory.
-		 * If the junction's target is missing, opening fails and the junction is reported to
-		 * visitFileFailed.
-		 */
-		@Override
-		public FileVisitResult visitFileFailed(FilePath file, IOException e) throws IOException
-		{
-			BasicFileAttributes attrs = readLinkAttributes(file);
-			return attrs != null ? inner_.visitFile(file, attrs) : inner_.visitFileFailed(file, e);
-		}
-
-		/**
-		 * Returns the attributes if file is a link, else null.
-		 */
-		private BasicFileAttributes readLinkAttributes(FilePath file)
-		{
-			try
-			{
-				BasicFileAttributes attrs = readAttrsNoFollowLinks_.apply(file);
-				return FilePath.EntryType.of(attrs).isLink() ? attrs : null;
-			}
-			catch (IOException e)
-			{
-				return null;
-			}
-		}
-	}
-
-
-	/**
-	 * Reports a Junction which leads to a directory the tree walk is currently inside:
-	 * The walk sees a junction as directory and would therefore descend endlessly.
-	 * Reports a FileSystemLoopException to visitFileFailed. The junction is never
-	 * entered: If visitFileFailed returns CONTINUE, the walk skips the junction (SKIP_SUBTREE),
-	 * other results are passed on.
-	 * Package-private for tests, which replace the file access by a realPath function.
-	 */
-	static class JunctionLoopProxy extends ProxyVisitor
-	{
-		private final Deque<Path> realDirs_ = new ArrayDeque<>();
-		private final XFunction<FilePath,Path,IOException> realPath_;
-
-		public JunctionLoopProxy(FileVisitor<FilePath> visitor)
-		{
-			this(visitor, dir -> dir.toNioPath().toRealPath());
-		}
-
-		JunctionLoopProxy(FileVisitor<FilePath> visitor, XFunction<FilePath,Path,IOException> realPath)
-		{
-			super(visitor);
-			realPath_ = realPath;
-		}
-
-		@Override
-		public FileVisitResult preVisitDirectory(FilePath dir, BasicFileAttributes attrs) throws IOException
-		{
-			boolean isJunction = FilePath.EntryType.of(attrs) == FilePath.EntryType.JUNCTION;
-			Path real = realDirs_.isEmpty() || isJunction ?
-				realPath_.apply(dir) :										// the root, or the target of a junction
-				realDirs_.peek().resolve(dir.toNioPath().getFileName());	// an ordinary directory: skip file access
-
-			if (isJunction && realDirs_.contains(real))
-			{
-				// don't accept CONTINUE from the inner visitor, since this would enter the junction
-				FileVisitResult result = inner_.visitFileFailed(dir, new FileSystemLoopException(dir.toString()));
-				return result == FileVisitResult.CONTINUE ? FileVisitResult.SKIP_SUBTREE : result;
-			}
-
-			realDirs_.push(real);
-			FileVisitResult result = inner_.preVisitDirectory(dir, attrs);
-			if (result == FileVisitResult.SKIP_SUBTREE || result == FileVisitResult.SKIP_SIBLINGS)
-				realDirs_.pop();
-			return result;
-		}
-
-		@Override
-		public FileVisitResult postVisitDirectory(FilePath dir, IOException e) throws IOException
-		{
-			realDirs_.pop();
-			return inner_.postVisitDirectory(dir, e);
 		}
 	}
 

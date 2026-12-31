@@ -1027,8 +1027,9 @@ public class FilePath implements Comparable<FilePath>, PathLike
 	/**
 	 * Recursively walks this file tree and deletes the files included in this tree.
 	 * On Windows, entries with the read-only attribute are deleted too.
+	 * An entry which can't be deleted does not stop the delete, see {@link FileTree#delete()}.
 	 * @return the number of deleted files and directories
-	 * @throws IOException if an I/O error occurs
+	 * @throws IOException if any entry could not be deleted or read
 	 */
 	public int deleteRecursively() throws IOException
 	{

@@ -20,14 +20,18 @@ FilePath.of(..) wraps Path; Files.* static methods become instance methods (see 
 - getTargetType() (follows links); isDirectory()/isRegularFile()/existss() follo links
 - children()<.glob("*.txt")><.filter(p)>.toList()/size()/delete()     (non-recursive)
 - write().append() appends to an existing or creates a missing file
-- FileTree is immutable: excludeRoot() | excludeDirs() | skipDirs(p) | followLinks() | maxDepth(n) | filter/filterFiles/filterDirs(p) return a new tree
+- FileTree is immutable: excludeRoot() | excludeDirs() | pruneDirs(p) | followLinks() | maxDepth(n) | filterFiles/filterDirs(p) return a new tree
 - on Windows deleteRecursively() deletes directory junctions without descending
 - deleteRecursively()  |  delete() (fails on non-empty dir)  |  deleteIfExists()
+  (tree delete continues after failures, then throws them: several as one FileSystemException with suppressed)
 - FileTree.of(dir).excludeRoot().copy(REPLACE_EXISTING).to(dest)   copies CONTENTS of dir into dest
+  (existing files: fail by default | REPLACE_EXISTING | FileTree.TreeCopyOption.SKIP_EXISTING keeps them)
   (without excludeRoot(): creates dest/<dirName>/...)
-- FileTree.of(dir).filterFiles((f,attrs) -> ...).toList() (filterFiles also tests links)
+- predicates take a FileTree.Entry: getPath() getRelativePath() getName() getDepth() getType() isDirectory() getAttributes()
+- FileTree.of(dir).filterFiles(e -> ...).toList() (filterFiles also tests links) | .findFirst(e -> ...) -> Optional<Entry>
+- tree.accept(e -> ...) is a FileTree.Visitor: visit(entry), optional exit(dir) | failed(path, e) (default throws) | pruned(dir)
 - delete matching files, keep all dirs: FileTree.of(dir).excludeDirs().filterFiles(..).delete()   (a delete() with filter or maxDepth but without excludeDirs() throws)
-- skipDirs((d,attrs) -> d.getName().equals(".git")) prunes subtrees; excludeDirs(): dirs are no members, copy() creates only dirs that receive a file
+- pruneDirs(e -> e.getName().equals(".git")) prunes subtrees; excludeDirs(): dirs are no members, copy() creates only dirs that receive a file
 - Temp: try (FilePath.Closeable t = FilePath.of(Files.createTempDirectory("x")).toCloseable()) {..}  // deletes recursively
 
 ## Resources
