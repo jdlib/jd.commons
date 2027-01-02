@@ -142,6 +142,12 @@ public class PropsConfig extends Config
 	private class LoadHandler extends IOHandler<CharSource,Reader,PropsConfig,IOException>
 	{
 		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
+		@Override
 		public PropsConfig runSupplier(CharSource source) throws IOException
 		{
 			try (Reader reader = source.getReader())
@@ -165,6 +171,12 @@ public class PropsConfig extends Config
 	 */
 	private class LoadXmlHandler extends IOHandler<ByteSource,InputStream,PropsConfig,IOException>
 	{
+		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
 		@Override
 		public PropsConfig runSupplier(ByteSource source) throws IOException
 		{
@@ -253,6 +265,12 @@ public class PropsConfig extends Config
 		private boolean escaped_ = true;
 
 		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
+		@Override
 		public Void runSupplier(CharTarget target) throws IOException
 		{
 			Check.notNull(target, "target");
@@ -291,11 +309,16 @@ public class PropsConfig extends Config
 		private final String comment_;
 		private final Charset charset_;
 
-
 		public StoreXmlHandler(String comment, Charset charset)
 		{
 			comment_ = comment;
 			charset_ = charset;
+		}
+
+		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
 		}
 
 		@Override

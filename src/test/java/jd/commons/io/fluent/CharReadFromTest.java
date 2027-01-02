@@ -30,6 +30,12 @@ public class CharReadFromTest
 	private static final IOHandler<CharSource,Reader,String,Exception> HANDLER = new IOHandler<>()
 	{
 		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
+		@Override
 		public String runSupplier(CharSource arg) throws Exception
 		{
 			try (Reader reader = arg.getReader())
@@ -69,7 +75,14 @@ public class CharReadFromTest
 	@Test
 	public void testAs() throws Exception
 	{
-		CharReadFrom<String,IOException> readAll = new CharReadFrom<>(new IOHandler<>() {
+		CharReadFrom<String,IOException> readAll = new CharReadFrom<>(new IOHandler<>()
+		{
+			@Override
+			public IOHandler<?,?,?,?> getInner()
+			{
+				return null;
+			}
+
 			@Override
 			public String runSupplier(CharSource source) throws IOException
 			{

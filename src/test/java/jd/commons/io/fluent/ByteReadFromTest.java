@@ -26,6 +26,12 @@ public class ByteReadFromTest
 	private static final IOHandler<ByteSource,InputStream,String,Exception> HANDLER = new IOHandler<>()
 	{
 		@Override
+		public IOHandler<?,?,?,?> getInner()
+		{
+			return null;
+		}
+
+		@Override
 		public String runSupplier(ByteSource arg) throws Exception
 		{
 			return runDirect(null);
