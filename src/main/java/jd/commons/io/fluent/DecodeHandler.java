@@ -23,7 +23,7 @@ import java.nio.charset.Charset;
  * Decodes byte input using a charset and forwards to chars to a char handler.
  * @see EncodeHandler
  */
-public class DecodeHandler<R,E extends Exception> extends IOHandler<ByteSource,InputStream,R,E>
+class DecodeHandler<R,E extends Exception> extends IOHandler<ByteSource,InputStream,R,E>
 {
 	private final IOHandler<CharSource,Reader,R,E> charHandler_;
 	private final Charset charset_;
@@ -33,6 +33,16 @@ public class DecodeHandler<R,E extends Exception> extends IOHandler<ByteSource,I
 	{
 		charHandler_ = charHandler;
 		charset_     = charset;
+	}
+
+
+	/**
+	 * Returns the inner IOHandler.
+	 */
+	@Override
+	public IOHandler<?,?,?,?> getInner()
+	{
+		return charHandler_;
 	}
 
 
