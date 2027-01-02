@@ -88,6 +88,7 @@ public interface ByteSource extends ByteWritable, AsCharset<CharSource>
 	 * 		and throws IOExceptions on errors
 	 */
 	@Override
+	@CheckReturnValue
 	public default ByteWriteTo<Void,IOException> write()
 	{
 		return new ByteWriteTo<>(new TransferBytesHandler(this));

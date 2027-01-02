@@ -74,6 +74,7 @@ public interface CharSource extends CharWritable
 	 * 		This initial CharWrite does not return a result
 	 * 		and throws IOExceptions.
 	 */
+	@CheckReturnValue
 	@Override
 	public default CharWriteTo<Void,IOException> write()
 	{
