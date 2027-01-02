@@ -75,7 +75,7 @@ public class ByteWriteTo<R,E extends Exception> implements ByteTo<R,E>
 	 * in a buffering OutputStream, so flushing the stream is needed to write any
 	 * content kept in memory).
 	 * @param out the OutputStream
-	 * @return the number of bytes written
+	 * @return the result of this ByteWriteTo
 	 * @throws E if an error occurs
 	 */
 	@Override
