@@ -27,6 +27,7 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.net.URI;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
@@ -134,7 +135,14 @@ public class BytesTest
 	@Test
 	public void testFactoryFromURI() throws Exception
 	{
-		expectTempFileBytes(Bytes.from(tempFile.toURI()));
+		// URI can be converted to a path
+		ByteSource fileUriSrc = Bytes.from(tempFile.toURI());
+		expectTempFileBytes(fileUriSrc);
+		expectInstance(PathSupplier.class, fileUriSrc);
+
+		URI missing = new URI("x");
+		ByteSource missingSrc = Bytes.from(missing);
+		expectError(() -> missingSrc.getInputStream()).isA( IllegalArgumentException.class);
 	}
 
 

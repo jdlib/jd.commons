@@ -23,6 +23,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
+import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.OpenOption;
 import java.nio.file.Path;
@@ -169,17 +170,18 @@ public interface ByteFrom<R,E extends Exception>
 	public default R from(URI uri) throws E
 	{
 		Check.notNull(uri, "uri");
+		Path path;
 		try
 		{
 			// try to turn into a Path which is preferred
 			// since  we can detect writing a Path into the same Path
-			Path path = Path.of(uri);
-			return from(path);
+			path = Path.of(uri);
 		}
-		catch (RuntimeException e)
+		catch (IllegalArgumentException | FileSystemNotFoundException | SecurityException e)
 		{
-			return from(() -> uri.toURL().openStream());
+			path = null;
 		}
+		return path != null ? from(path) : from(() -> uri.toURL().openStream());
 	}
 
 
