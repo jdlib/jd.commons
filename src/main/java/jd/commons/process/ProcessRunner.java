@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.io.OutputStream;
+import java.io.Serializable;
 import java.lang.ProcessBuilder.Redirect;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -568,16 +569,17 @@ public class ProcessRunner
 	/**
 	 * The result of a program run.
 	 */
-	public static class Result
+	public static class Result implements Serializable
 	{
+		private static final long serialVersionUID = -3605722275627627461L;
+
 		private Result(String program, int exitCode, byte[] stdout, byte[] stderr)
 		{
-			program_	= program;
+			program_		= program;
 			exitCode_	= exitCode;
 			stdout_		= stdout;
 			stderr_		= stderr;
 		}
-
 
 		/**
 		 * @return the exit code of the program.
@@ -586,7 +588,6 @@ public class ProcessRunner
 		{
 			return exitCode_;
 		}
-
 
 		/**
 		 * Returns the output of the program, e.g. {@code result.stdout().asUtf8().read().all()}.
@@ -597,7 +598,6 @@ public class ProcessRunner
 			return Bytes.from(stdout_);
 		}
 
-
 		/**
 		 * Returns the error output of the program, e.g. {@code result.stderr().asUtf8().read().lines().toList()}.
 		 * @return a ByteSource for the error output, which can be read repeatedly
@@ -606,7 +606,6 @@ public class ProcessRunner
 		{
 			return Bytes.from(stderr_);
 		}
-
 
 		/**
 		 * Checks that the exit code is 0.
@@ -617,7 +616,6 @@ public class ProcessRunner
 		{
 			return checkExit(0);
 		}
-
 
 		/**
 		 * Checks that the exit code is one of the given values.
@@ -636,13 +634,11 @@ public class ProcessRunner
 			throw new ExitException(this);
 		}
 
-
 		@Override
 		public String toString()
 		{
 			return program_ + " exited with " + exitCode_;
 		}
-
 
 		private final String program_;
 		private final int exitCode_;
@@ -658,14 +654,13 @@ public class ProcessRunner
 	public static class ExitException extends IOException
 	{
 		private static final long serialVersionUID = 1L;
-
+		private final Result result_;
 
 		private ExitException(Result result)
 		{
 			super(result.toString());
 			result_ = result;
 		}
-
 
 		/**
 		 * @return the result of the run.
@@ -674,9 +669,6 @@ public class ProcessRunner
 		{
 			return result_;
 		}
-
-
-		private final transient Result result_;
 	}
 
 
@@ -689,14 +681,12 @@ public class ProcessRunner
 	{
 		private static final long serialVersionUID = 1L;
 
-
 		private TimeoutException(String message, byte[] stdout, byte[] stderr)
 		{
 			super(message);
 			stdout_ = stdout;
 			stderr_ = stderr;
 		}
-
 
 		/**
 		 * @return the output written until the program was destroyed.
@@ -705,7 +695,6 @@ public class ProcessRunner
 		{
 			return Bytes.from(stdout_);
 		}
-
 
 		/**
 		 * @return the error output written until the program was destroyed.
